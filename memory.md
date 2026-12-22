@@ -126,3 +126,12 @@
 - **Pantallas:** tema único `frontend/gf-theme.js`; helpers `gfApi`, `gfNtfy`, `GastroNotify.pin/choose` en `notifications.js`. Caja reescrita sobre la API (cobro, cambio, cortesía con PIN, corte del día y cierre Z). Avisos con bitácora real de 12 h. Catálogo ajusta existencias con movimiento auditado (`/api/v1/inventory/adjust`).
 - **Probado en producción:** QR → validar → cocina → entregado → cobro con tarjeta → corte ($45, comanda COM-00007). La de prueba COM-00006 se canceló.
 - **Commits:** `5ad0612`, `9de099b`, `13fe958`, `9ce7023`, `2f08bf9`.
+
+## Instancia A La Mexicana (2026-12-22)
+- Contenedor `alamexicana_backend` (misma imagen y código, `mem_limit 256m`, `172.17.0.1:8004`), `.env.alamexicana` (fuera de git: BD `alamexicana_db`, `GF_BRAND=alamexicana`, `NTFY_TOPIC_PREFIX=alm-`).
+- Un `git pull` actualiza las dos instancias; tras cambios de backend reiniciar `gastroflow_backend` **y** `alamexicana_backend`.
+- Volver a dejar la demo limpia: `docker stop alamexicana_backend; docker exec -i gastroflow_db pg_restore -U gastroflow_admin -d alamexicana_db --clean --if-exists < /root/backups_vault/gastroflow_20261222_alm/alamexicana_db_limpia.dump; docker start alamexicana_backend` (ojo: `-i`, si no pg_restore lee vacío).
+- Recargar la carta/precios: `docker exec -e GF_BRAND=alamexicana alamexicana_backend python -m backend.db.seed_alamexicana [--precios]`.
+- NPM: proxy_host 71 / certificado 76 (`npm-76`) dados de alta por SQLite + `certbot` dentro de `smartops-npm` (no hay API documentada). Script: `/root/backups_vault/gastroflow_20261222_alm/npm_add.py`.
+- PIN demo: 1234 gerente Anáhuac, 5678 gerente Las Américas, 2468 dueño. WhatsApp de la demo → 526863290382 (Emilio), nunca al restaurante.
+

@@ -86,10 +86,12 @@
 
 ## Fase 7: Demo a la medida para A La Mexicana (2026-12-22)
 Decisiones de Emilio: instancia aparte (`alamexicana.smartopsia.com`, su propia BD), sistema + página pública nueva, sucursales reales (Anáhuac y Las Américas), precios de referencia marcados.
-- [ ] A. Multi-sucursal en el backend: tabla `branches`, precio por sucursal (`product_branch_prices`), `branch_id` en comandas, cortes, inventario y mermas; encabezado `X-Branch` (vacío = sucursal principal, `ALL` = vista del dueño). La demo genérica queda con una sola sucursal "Matriz".
-- [ ] B. Marca por instancia (`GF_BRAND`): `/brand.js`, colores y nombre en las 7 pantallas, selector de sucursal.
-- [ ] C. Datos: carta real publicada en su sitio (153 platillos, 21 categorías, sin fotos de ellos), precios de referencia, insumos y recetas de ejemplo, personal genérico con PIN.
-- [ ] D. Página pública nueva: inicio, carta por sucursal, buffet/salón (reserva por WhatsApp a número de demo), sucursales. `noindex` y aviso "propuesta".
-- [ ] E. Infra: BD `alamexicana_db` en `gastroflow_db`, contenedor `alamexicana_backend` (256 MB), proxy en NPM, canales `alm-*`.
-- [ ] F. Prueba completa por sucursal y documentación.
+- [x] A. Multi-sucursal en el backend: tabla `branches`, precio por sucursal (`product_branch_prices`), `branch_id` en comandas, cortes, inventario y mermas; encabezado `X-Branch` (vacío = sucursal principal, `ALL` = vista del dueño). La demo genérica queda con una sola sucursal "Matriz".
+- [x] B. Marca por instancia (`GF_BRAND`): `/brand.js`, colores y nombre en las 7 pantallas, selector de sucursal.
+- [x] C. Datos: carta real publicada en su sitio (153 platillos, 21 categorías, sin fotos de ellos), precios de referencia, insumos y recetas de ejemplo, personal genérico con PIN.
+- [x] D. Página pública nueva: inicio, carta por sucursal, buffet/salón (reserva por WhatsApp a número de demo), sucursales. `noindex` y aviso "propuesta".
+- [x] E. Infra: BD `alamexicana_db` en `gastroflow_db`, contenedor `alamexicana_backend` (256 MB), proxy en NPM, canales `alm-*`.
+- [x] F. Prueba completa por sucursal y documentación.
 - Nota: el sitio actual (hecho por un tercero) está preparado para un sistema "RestaIQ" que no existe aún; datos en `/data/sitio.json` y `/data/menu-<suc>.json`.
+- Resultado: https://alamexicana.smartopsia.com (inicio, /carta, /eventos, /sucursales, /sistema). Prueba en producción: folios AME-/ANA-, precio por sucursal, cocina separada, cobros, agotado solo en una sucursal (409), corte por sucursal (CRTE-AME-/CRTE-ANA-) y rechazado en "Todas". BD regresada a limpia después.
+- Respaldo previo: `/root/backups_vault/gastroflow_20261222_alm/` (BD genérica, BD A La Mexicana limpia, base de NPM).
