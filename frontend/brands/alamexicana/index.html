@@ -11,11 +11,12 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/brand.js"></script>
-  <script src="/frontend/brands/alamexicana/site.js?v=1"></script>
+  <script src="/frontend/brands/alamexicana/site.js?v=2"></script>
   <style>
     body { background: #faf7f2; color: #1f1d1b; font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     a:focus-visible, button:focus-visible { outline: 2px solid #c83e2b; outline-offset: 3px; }
     /* Papel picado: guirnalda decorativa hecha con CSS (sin imágenes) */
+    .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
     .picado { height: 34px; background:
       radial-gradient(circle at 50% 0, transparent 9px, var(--c) 10px) 0 0/40px 34px repeat-x;
       -webkit-mask: linear-gradient(#000 0 0); }
@@ -32,37 +33,35 @@
 
     <!-- HERO -->
     <section class="relative overflow-hidden">
-      <div class="flex" aria-hidden="true">
+      <div class="hidden sm:flex" aria-hidden="true">
         <div class="picado flex-1" style="--c:#c83e2b"></div><div class="picado flex-1" style="--c:#2e5a44"></div>
         <div class="picado flex-1" style="--c:#e9a23b"></div><div class="picado flex-1" style="--c:#c83e2b"></div>
       </div>
-      <div class="max-w-6xl mx-auto px-4 pt-10 pb-16 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="max-w-6xl mx-auto px-4 sm:pt-10 pb-12 sm:pb-16 grid lg:grid-cols-12 gap-6 sm:gap-10 items-center">
         <div class="lg:col-span-7">
           <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hoja-50 text-hoja-700 text-xs font-bold"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>Dos sucursales en Mexicali</p>
-          <h1 class="mt-4 font-serif text-[2.6rem] sm:text-6xl leading-[1.02] font-black text-carbon">El auténtico sabor casero de Mexicali, <span class="italic text-chile-500">servido como en casa.</span></h1>
-          <p class="mt-5 text-lg text-carbon-600 max-w-xl">Desayunos completos, birria tradicional, caldos y platillos mexicanos preparados al momento, en porciones generosas. Visítanos en Blvd. Anáhuac o en Calzada de las Américas.</p>
-          <div class="mt-7 flex flex-wrap gap-3">
-            <a href="/carta" class="min-h-[52px] inline-flex items-center gap-2 px-6 rounded-full bg-chile-500 hover:bg-chile-600 text-white font-bold shadow-boton"><i data-lucide="book-open" class="w-5 h-5"></i>Ver la carta</a>
-            <a href="/sucursales" class="min-h-[52px] inline-flex items-center gap-2 px-6 rounded-full bg-white border border-maiz-200 hover:border-carbon-400 font-bold text-carbon"><i data-lucide="navigation" class="w-5 h-5"></i>Cómo llegar</a>
+          <h1 class="mt-3 sm:mt-4 font-serif text-[2.1rem] sm:text-6xl leading-[1.06] sm:leading-[1.02] font-black text-carbon">El auténtico sabor casero de Mexicali, <span class="italic text-chile-500">servido como en casa.</span></h1>
+          <p class="mt-3 sm:mt-5 sm:text-lg text-carbon-600 max-w-xl">Desayunos completos, birria tradicional, caldos y platillos mexicanos preparados al momento, en porciones generosas.<span class="hidden sm:inline"> Visítanos en Blvd. Anáhuac o en Calzada de las Américas.</span></p>
+          <div class="mt-5 sm:mt-7 grid grid-cols-2 sm:flex gap-3">
+            <a href="/carta" class="min-h-[52px] inline-flex items-center justify-center gap-2 px-4 sm:px-6 rounded-full bg-chile-500 hover:bg-chile-600 text-white font-bold shadow-boton"><i data-lucide="book-open" class="w-5 h-5"></i>Ver la carta</a>
+            <a href="/sucursales" class="min-h-[52px] inline-flex items-center justify-center gap-2 px-4 sm:px-6 rounded-full bg-white border border-maiz-200 hover:border-carbon-400 font-bold text-carbon"><i data-lucide="navigation" class="w-5 h-5"></i>Cómo llegar</a>
           </div>
-          <dl class="mt-9 grid grid-cols-3 max-w-md gap-4 text-sm">
+          <dl class="mt-6 sm:mt-9 grid grid-cols-3 max-w-md gap-4 text-sm">
             <div><dt class="text-carbon-500">Abrimos</dt><dd class="font-bold text-carbon">Todos los días</dd></div>
             <div><dt class="text-carbon-500">Horario</dt><dd class="font-bold text-carbon">8 a.m. – 7 p.m.</dd></div>
             <div><dt class="text-carbon-500">Por persona</dt><dd class="font-bold text-carbon">$200 – $300</dd></div>
           </dl>
         </div>
-        <!-- Plato del día: tarjeta tipográfica (sin fotos de stock) -->
-        <div class="lg:col-span-5">
-          <div class="relative rounded-[2rem] bg-chile-500 text-white p-8 shadow-tarjeta tile overflow-hidden">
-            <div class="absolute -right-10 -bottom-10 w-56 h-56 rounded-full bg-chile-600/60" aria-hidden="true"></div>
-            <p class="relative text-xs font-bold uppercase tracking-[.2em] text-chile-100">El favorito de la casa</p>
-            <p id="hero-dish" class="relative mt-3 font-serif text-4xl font-black leading-tight">Chilaquiles suizos gratinados</p>
-            <p id="hero-desc" class="relative mt-3 text-chile-50/90">Con pollo, crema y queso gratinado. Acompañados de frijoles y papas fritas.</p>
-            <div class="relative mt-6 flex items-end justify-between">
-              <div><p class="text-xs text-chile-100">Precio en <span id="hero-branch">tu sucursal</span></p><p id="hero-price" class="font-serif text-4xl font-black">—</p></div>
-              <a href="/carta" class="min-h-[44px] inline-flex items-center gap-1.5 px-4 rounded-full bg-white text-chile-600 font-bold text-sm">Pedir <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+        <!-- Platillo destacado con foto (en celular va arriba del título) -->
+        <div class="order-first lg:order-none lg:col-span-5 -mx-4 sm:mx-0">
+          <a href="/carta" class="block relative overflow-hidden sm:rounded-[2rem] shadow-tarjeta bg-carbon text-white">
+            <img src="/frontend/brands/alamexicana/fotos/chilaquiles.jpg" width="800" height="600" fetchpriority="high" alt="Plato de chilaquiles rojos con huevo estrellado y aguacate" class="w-full h-[270px] sm:h-[420px] object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-4 sm:p-7 pt-20 sm:pt-24 bg-gradient-to-t from-black/85 via-black/55 to-transparent flex items-end justify-between gap-4">
+              <div><p class="text-xs font-bold text-white/85">Recién hechos</p>
+                <p id="hero-dish" class="font-serif text-2xl sm:text-4xl font-black leading-tight">Chilaquiles rojos o verdes</p></div>
+              <div class="shrink-0 text-right"><p class="text-xs text-white/85" id="hero-branch">&nbsp;</p><p id="hero-price" class="font-serif text-3xl sm:text-4xl font-black leading-none mt-1">—</p></div>
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </section>
@@ -72,28 +71,28 @@
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-chile-600 font-bold text-sm">Lo que más se pide</p>
-          <h2 class="font-serif text-4xl font-black text-carbon">Nuestros favoritos</h2>
+          <h2 class="font-serif text-3xl sm:text-4xl font-black text-carbon">Nuestros favoritos</h2>
         </div>
         <div id="fav-toggle"></div>
       </div>
-      <div id="favorites" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite"></div>
-      <p class="mt-3 text-xs text-carbon-500">Precios de referencia de la demostración.</p>
+      <div id="favorites" class="no-bar mt-5 -mx-4 px-4 scroll-px-4 pb-3 flex gap-3 overflow-x-auto snap-x snap-mandatory sm:mx-0 sm:px-0 sm:grid sm:gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible" aria-live="polite"></div>
+      <p class="mt-3 text-xs text-carbon-500">Precios de referencia de la demostración. Fotos ilustrativas.</p>
     </section>
 
     <!-- SUCURSALES -->
-    <section class="max-w-6xl mx-auto px-4 mt-20">
-      <h2 class="font-serif text-4xl font-black text-carbon">Dos casas, la misma tradición</h2>
+    <section class="max-w-6xl mx-auto px-4 mt-14 md:mt-20">
+      <h2 class="font-serif text-3xl sm:text-4xl font-black text-carbon">Dos casas, la misma tradición</h2>
       <p class="mt-2 text-carbon-600">Elige la más cercana. Cada una tiene lo suyo.</p>
       <div id="branches" class="mt-6 grid gap-5 md:grid-cols-2"></div>
     </section>
 
     <!-- SALÓN -->
-    <section class="max-w-6xl mx-auto px-4 mt-20">
-      <div class="rounded-[2rem] bg-hoja-500 text-white p-8 sm:p-12 grid md:grid-cols-5 gap-8 items-center overflow-hidden relative">
+    <section class="max-w-6xl mx-auto px-4 mt-14 md:mt-20">
+      <div class="rounded-[2rem] bg-hoja-500 text-white p-6 sm:p-12 grid md:grid-cols-5 gap-8 items-center overflow-hidden relative">
         <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full bg-hoja-600" aria-hidden="true"></div>
         <div class="relative md:col-span-3">
           <p class="text-hoja-100 font-bold text-sm">Salón privado · Sucursal Las Américas</p>
-          <h2 class="mt-2 font-serif text-4xl font-black leading-tight">¿Festejo o reunión de trabajo?</h2>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-black leading-tight">¿Festejo o reunión de trabajo?</h2>
           <p class="mt-3 text-white/85 max-w-lg">Reserva nuestro salón privado para hasta 40 personas. Nosotros ponemos el sazón, tú disfrutas el evento.</p>
         </div>
         <div class="relative md:col-span-2 flex md:justify-end">
@@ -103,15 +102,15 @@
     </section>
 
     <!-- SERVICIOS -->
-    <section class="max-w-6xl mx-auto px-4 mt-20">
+    <section class="max-w-6xl mx-auto px-4 mt-14 md:mt-20">
       <h2 class="font-serif text-3xl font-black text-carbon">Para que te sientas en casa</h2>
-      <ul class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
-        <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="car" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Estacionamiento gratis</p></li>
-        <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="accessibility" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Acceso para silla de ruedas</p></li>
-        <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="credit-card" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Tarjeta y pago sin contacto</p></li>
-        <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="shopping-bag" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Para llevar</p></li>
-        <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="bike" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">A domicilio <span class="block text-xs font-semibold text-carbon-500">Las Américas</span></p></li>
-        <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="receipt-text" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Facturación en línea</p></li>
+      <ul class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 text-sm">
+        <li class="bg-white rounded-2xl p-3 sm:p-4 border border-maiz-200 flex sm:block items-center gap-3"><i data-lucide="car" class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 text-chile-500"></i><p class="sm:mt-2 font-bold leading-snug">Estacionamiento gratis</p></li>
+        <li class="bg-white rounded-2xl p-3 sm:p-4 border border-maiz-200 flex sm:block items-center gap-3"><i data-lucide="accessibility" class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 text-chile-500"></i><p class="sm:mt-2 font-bold leading-snug">Acceso para silla de ruedas</p></li>
+        <li class="bg-white rounded-2xl p-3 sm:p-4 border border-maiz-200 flex sm:block items-center gap-3"><i data-lucide="credit-card" class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 text-chile-500"></i><p class="sm:mt-2 font-bold leading-snug">Tarjeta y pago sin contacto</p></li>
+        <li class="bg-white rounded-2xl p-3 sm:p-4 border border-maiz-200 flex sm:block items-center gap-3"><i data-lucide="shopping-bag" class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 text-chile-500"></i><p class="sm:mt-2 font-bold leading-snug">Para llevar</p></li>
+        <li class="bg-white rounded-2xl p-3 sm:p-4 border border-maiz-200 flex sm:block items-center gap-3"><i data-lucide="bike" class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 text-chile-500"></i><p class="sm:mt-2 font-bold leading-snug">A domicilio <span class="block text-xs font-semibold text-carbon-500">Las Américas</span></p></li>
+        <li class="bg-white rounded-2xl p-3 sm:p-4 border border-maiz-200 flex sm:block items-center gap-3"><i data-lucide="receipt-text" class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 text-chile-500"></i><p class="sm:mt-2 font-bold leading-snug">Facturación en línea</p></li>
       </ul>
     </section>
   </main>
@@ -121,12 +120,17 @@
   <script>
     const { esc, money } = ALM;
 
+    // Favoritos de la portada y su foto ilustrativa (sin repetir imagen)
+    const FAVORITES = Object.fromEntries([
+      ['Tampiqueña', 'arrachera'], ['Tacos de birria', 'tacobirria'], ['Desayuno Completo #1', 'desayuno'], ['Enchiladas suizas', 'enchiladas'],
+      ['Caldo de res', 'caldo'], ['Hot cakes California', 'hotcakes'], ['Birria de res', 'birria'], ['Sopes', 'sopes'],
+    ].map(([n, f]) => [n, ALM.photoUrl(f)]));
+
     function dishCard(p) {
       const pr = ALM.priceOf(p);
-      const initials = p.name.split(' ').filter(w => w.length > 2).slice(0, 2).map(w => w[0]).join('');
       return `
-        <a href="/carta#${encodeURIComponent(p.sku)}" class="group bg-white rounded-3xl border border-maiz-200 shadow-tarjeta overflow-hidden flex flex-col hover:-translate-y-0.5 transition">
-          <div class="h-28 bg-chile-500 tile grid place-items-center text-white font-serif text-4xl font-black" aria-hidden="true">${esc(initials)}</div>
+        <a href="/carta#${encodeURIComponent(p.sku)}" class="group shrink-0 w-[74%] snap-start sm:w-auto bg-white rounded-3xl border border-maiz-200 shadow-tarjeta overflow-hidden flex flex-col hover:-translate-y-0.5 transition">
+          <img src="${FAVORITES[p.name]}" width="800" height="600" loading="lazy" alt="" class="w-full h-40 object-cover">
           <div class="p-4 flex-1 flex flex-col">
             <p class="text-[11px] font-bold uppercase tracking-wider text-hoja-600">${esc(p.category)}</p>
             <h3 class="mt-1 font-serif text-lg font-extrabold leading-snug text-carbon group-hover:text-chile-600">${esc(p.name)}</h3>
@@ -137,11 +141,11 @@
     }
 
     function renderFavorites() {
-      const featured = ALM.state.products.filter(p => /Desayuno Completo #1|crema suiza con pollo|^Quesabirrias$|^Caldo de res$|^Enchiladas suizas$|^Hot cakes California$|^Tampiqueña$|divorciados/.test(p.name)).slice(0, 8);
+      const featured = Object.keys(FAVORITES).map(n => ALM.state.products.find(p => p.name === n)).filter(Boolean);
       document.getElementById('favorites').innerHTML = featured.map(dishCard).join('');
-      const hero = ALM.state.products.find(p => /crema suiza con pollo/.test(p.name));
+      const hero = ALM.state.products.find(p => /^Chilaquiles rojos/.test(p.name));
       if (hero) {
-        document.getElementById('hero-price').textContent = money(ALM.priceOf(hero).price);
+        document.getElementById('hero-price').textContent = ALM.priceOf(hero).available ? money(ALM.priceOf(hero).price) : 'Agotado';
         document.getElementById('hero-branch').textContent = ALM.state.branch.short_name;
       }
       lucide.createIcons();
@@ -159,7 +163,7 @@
           f.para_llevar && 'Para llevar',
         ].filter(Boolean);
         return `
-          <article class="bg-white rounded-3xl border border-maiz-200 shadow-tarjeta p-6 flex flex-col">
+          <article class="bg-white rounded-3xl border border-maiz-200 shadow-tarjeta p-5 sm:p-6 flex flex-col">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <h3 class="font-serif text-2xl font-black text-carbon">${esc(b.short_name)}</h3>

@@ -10,7 +10,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/brand.js"></script>
-  <script src="/frontend/brands/alamexicana/site.js?v=1"></script>
+  <script src="/frontend/brands/alamexicana/site.js?v=2"></script>
   <style>
     body { background: #faf7f2; color: #1f1d1b; font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     a:focus-visible, button:focus-visible { outline: 2px solid #c83e2b; outline-offset: 3px; }
@@ -18,22 +18,20 @@
 </head>
 <body class="min-h-screen">
   <div id="alm-header"></div>
-  <main class="max-w-6xl mx-auto px-4 pt-10">
+  <main class="max-w-6xl mx-auto px-4 pt-6 sm:pt-10">
     <p class="text-chile-600 font-bold text-sm">Ubicaciones y contacto</p>
-    <h1 class="font-serif text-5xl font-black text-carbon">Nuestras sucursales</h1>
+    <h1 class="font-serif text-4xl sm:text-5xl font-black text-carbon">Nuestras sucursales</h1>
     <p class="mt-2 text-carbon-600">Dos casas en Mexicali, la misma tradición. Elige la más cercana.</p>
-    <div id="list" class="mt-8 space-y-8"></div>
+    <div id="list" class="mt-6 sm:mt-8 space-y-6 sm:space-y-8"></div>
   </main>
   <div id="alm-footer"></div>
 
   <script>
     const { esc } = ALM;
-    const DAY_KEYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
     function card(b) {
       const f = b.features || {};
       const open = ALM.isOpen(b);
-      const today = new Date().getDay();
       const services = [
         ['shopping-bag', 'Para llevar', f.para_llevar], ['bike', 'Servicio a domicilio', f.domicilio],
         ['utensils-crossed', `Buffet ${esc((f.buffet_dias || '').toLowerCase())}`, f.buffet], ['party-popper', `Salón para ${f.salon_capacidad || 40} personas`, f.salon],
@@ -42,32 +40,30 @@
       const mapQ = encodeURIComponent(`${b.address}, ${b.neighborhood || ''}, Mexicali, B.C.`);
       return `
         <article class="bg-white rounded-[2rem] border border-maiz-200 shadow-tarjeta overflow-hidden grid lg:grid-cols-2">
-          <div class="p-6 sm:p-8">
+          <div class="p-5 sm:p-8">
             <div class="flex items-start justify-between gap-3">
-              <h2 class="font-serif text-4xl font-black text-carbon">${esc(b.short_name)}</h2>
+              <h2 class="font-serif text-3xl sm:text-4xl font-black text-carbon">${esc(b.short_name)}</h2>
               <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${open ? 'bg-hoja-50 text-hoja-700' : 'bg-maiz-100 text-carbon-500'}">
                 <span class="w-2 h-2 rounded-full ${open ? 'bg-hoja-500' : 'bg-carbon-400'}"></span>${open ? 'Abierto ahora' : 'Cerrado ahora'}</span>
             </div>
             <p class="mt-2 text-carbon-600">${esc(b.address)}<br>${esc(b.neighborhood || '')}, C.P. ${esc(b.zip_code || '')}, Mexicali, B.C.</p>
             ${b.reference ? `<p class="mt-1 text-sm text-carbon-500">${esc(b.reference)}</p>` : ''}
 
-            <h3 class="mt-6 text-sm font-bold uppercase tracking-wider text-carbon-500">Horario</h3>
-            <table class="mt-2 w-full text-sm">
-              ${DAY_KEYS.map((d, i) => `<tr class="${i === today ? 'font-bold text-carbon' : 'text-carbon-600'}"><td class="py-1">${d}${i === today ? ' (hoy)' : ''}</td><td class="py-1 text-right">${ALM.hour12(b.open_time)} – ${ALM.hour12(b.close_time)}</td></tr>`).join('')}
-            </table>
+            <h3 class="mt-5 text-sm font-bold uppercase tracking-wider text-carbon-500">Horario</h3>
+            <p class="mt-1 font-bold text-carbon">Todos los días, ${ALM.hour12(b.open_time)} – ${ALM.hour12(b.close_time)}</p>
 
-            ${services.length ? `<h3 class="mt-6 text-sm font-bold uppercase tracking-wider text-carbon-500">Servicios</h3>
-            <ul class="mt-2 grid grid-cols-2 gap-2 text-sm">${services.map(s => `<li class="flex items-center gap-2"><i data-lucide="${s[0]}" class="w-4 h-4 text-chile-500"></i>${s[1]}</li>`).join('')}</ul>` : ''}
+            ${services.length ? `<h3 class="mt-5 text-sm font-bold uppercase tracking-wider text-carbon-500">Servicios</h3>
+            <ul class="mt-2 grid grid-cols-2 gap-2 text-sm">${services.map(s => `<li class="flex items-center gap-2"><i data-lucide="${s[0]}" class="w-4 h-4 shrink-0 text-chile-500"></i>${s[1]}</li>`).join('')}</ul>` : ''}
 
-            <div class="mt-7 grid sm:grid-cols-3 gap-2">
-              <a href="tel:${esc((b.phone || '').replace(/\s/g, ''))}" class="min-h-[48px] rounded-2xl bg-chile-500 hover:bg-chile-600 text-white font-bold flex items-center justify-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i>Llamar</a>
+            <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <a href="tel:${esc((b.phone || '').replace(/\s/g, ''))}" class="col-span-2 sm:col-span-1 min-h-[48px] rounded-2xl bg-chile-500 hover:bg-chile-600 text-white font-bold flex items-center justify-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i>Llamar</a>
               <a href="${esc(ALM.mapsLink(b))}" target="_blank" rel="noopener" class="min-h-[48px] rounded-2xl border border-maiz-200 hover:border-carbon-400 font-bold flex items-center justify-center gap-2"><i data-lucide="map" class="w-4 h-4"></i>Google Maps</a>
               <a href="${esc(ALM.wazeLink(b))}" target="_blank" rel="noopener" class="min-h-[48px] rounded-2xl border border-maiz-200 hover:border-carbon-400 font-bold flex items-center justify-center gap-2"><i data-lucide="navigation" class="w-4 h-4"></i>Waze</a>
             </div>
             <p class="mt-3 text-sm text-carbon-500">Teléfono: <a class="font-bold text-carbon" href="tel:${esc((b.phone || '').replace(/\s/g, ''))}">${esc(b.phone)}</a></p>
           </div>
           <iframe title="Mapa de la sucursal ${esc(b.short_name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                  class="w-full min-h-[320px] lg:min-h-full border-0 bg-maiz-100"
+                  class="w-full h-56 sm:h-80 lg:h-full border-0 bg-maiz-100"
                   src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe>
         </article>`;
     }
