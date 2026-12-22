@@ -16,12 +16,12 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Modern GastroNotify Library -->
-  <script src="/frontend/notifications.js"></script>
+  <script src="/frontend/notifications.js?v=20261222b"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script src="/frontend/gf-theme.js"></script>
+  <script src="/frontend/gf-theme.js?v=20261222b"></script>
 
   <style>
     .scrollbar-none::-webkit-scrollbar {
@@ -95,7 +95,7 @@
     </div>
 
     <!-- Product Grid -->
-    <div id="client-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
+    <div id="client-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 [&>*]:min-w-0">
       <!-- Dynamic Products -->
     </div>
   </main>
@@ -327,6 +327,12 @@
       renderClientMenu();
     }
 
+    // Las descripciones internas de ficha técnica no se muestran al comensal
+    function clientDescription(p) {
+      const d = (p.description || '').trim();
+      return (!d || /^ficha t[eé]cnica/i.test(d)) ? 'Preparado al momento.' : d;
+    }
+
     function renderClientMenu() {
       const query = document.getElementById('client-search').value.toLowerCase().trim();
       const container = document.getElementById('client-menu-grid');
@@ -349,7 +355,7 @@
 
         const imageHtml = p.image_url ? `
           <div class="w-full h-28 sm:h-36 bg-slate-100 rounded-xl mb-3 overflow-hidden border border-slate-200/60">
-            <img src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover">
+            <img src="${p.image_url}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover">
           </div>
         ` : `
           <div class="w-full h-28 sm:h-36 bg-slate-100 rounded-xl mb-3 flex items-center justify-center border border-slate-200/60 text-slate-400 group-hover:text-brand-500 transition">
@@ -363,7 +369,7 @@
               ${imageHtml}
               <div class="text-[9px] font-mono font-bold text-brand-600 uppercase tracking-wider">${p.category}</div>
               <h4 class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand-600 transition mt-0.5 line-clamp-1 leading-tight">${p.name}</h4>
-              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">${p.description || 'Preparado fresco al momento.'}</p>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">${clientDescription(p)}</p>
             </div>
 
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center">
@@ -626,6 +632,6 @@
       GastroNotify.show({ title: 'Cuenta solicitada', message: `El mesero lleva tu cuenta (${method.toLowerCase()}).`, type: 'success' });
     }
   </script>
-<script src="/frontend/gf-demo.js" defer></script>
+<script src="/frontend/gf-demo.js?v=20261222b" defer></script>
 </body>
 </html>
