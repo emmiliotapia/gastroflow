@@ -3,59 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GastroFlow OS • Catálogo de Soluciones y Tecnología para Restaurantes</title>
-  <meta name="description" content="Ecosistema tecnológico modular para restaurantes, bares y dark kitchens. Menú QR autoservicio, comanderos móviles, KDS en cocina, POS caja y control de costos.">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#ffffff">
+  <title>GastroFlow OS • Tecnología para restaurantes: menú QR, comandero, KDS y caja</title>
+  <meta name="description" content="Ecosistema modular para restaurantes, bares y dark kitchens. Menú QR, comandero móvil, pantalla de cocina (KDS), caja y control de costos, conectados en tiempo real.">
+  <meta name="theme-color" content="#17130f">
 
-  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Modern GastroNotify Library -->
-  <script src="notifications.js"></script>
-
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              200: '#fed7aa',
-              500: '#f97316', // Vibrant culinary orange
-              600: '#ea580c',
-              700: '#c2410c'
-            },
-            accent: {
-              50: '#ecfdf5',
-              500: '#10b981', // Fresh emerald
-              600: '#059669',
-            },
-            slate: {
-              850: '#151f32',
-              900: '#0f172a',
-            }
+            brand: { 50:'#fff4ec', 100:'#ffe6d4', 200:'#ffc9a3', 400:'#ff8a4c', 500:'#f0641e', 600:'#d4520f', 700:'#a83f0b' },
+            ink:   { DEFAULT:'#17130f', 800:'#231d17', 700:'#2f2720', 600:'#463b31' },
+            paper: '#fbf7f1',
+            herb:  { 50:'#eaf6ef', 500:'#1f8a5b', 600:'#17734b' },
+            accent:{ 50:'#eaf6ef', 500:'#1f8a5b', 600:'#17734b' }
           },
           fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-            outfit: ['Outfit', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          boxShadow: {
-            'subtle': '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05)',
-            'clean': '0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 6px -2px rgba(15, 23, 42, 0.02)',
-            'clean-lg': '0 20px 40px -10px rgba(15, 23, 42, 0.08), 0 8px 12px -3px rgba(15, 23, 42, 0.03)',
-            'glow-orange': '0 12px 30px -6px rgba(249, 115, 22, 0.25)',
+            sans: ['Plus Jakarta Sans','system-ui','sans-serif'],
+            display: ['Bricolage Grotesque','Plus Jakarta Sans','sans-serif'],
+            outfit: ['Bricolage Grotesque','sans-serif'],
+            mono: ['JetBrains Mono','monospace']
           }
         }
       }
@@ -63,1121 +36,959 @@
   </script>
 
   <style>
-    body {
-      background-color: #f8fafc;
-      color: #1e293b;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    :root{
+      --ink:#17130f; --paper:#fbf7f1; --line:#ece3d6; --muted:#6b6158;
+      --brand:#f0641e; --herb:#1f8a5b; --amber:#e8a317; --red:#d9442b;
     }
-    
-    .bg-grid-pattern {
-      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 28px 28px;
+    html,body{ overflow-x:clip; } body{ background:var(--paper); color:var(--ink); font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+    .font-display{ font-family:'Bricolage Grotesque',sans-serif; letter-spacing:-0.02em; }
+    .grain{ background-image: radial-gradient(rgba(23,19,15,.07) 1px, transparent 1px); background-size: 22px 22px; }
+    .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+
+    /* ---------- Dispositivos ---------- */
+    .phone{ width:250px; height:500px; border-radius:38px; background:#0d0b09; padding:9px; box-shadow:0 30px 60px -20px rgba(0,0,0,.55), inset 0 0 0 1.5px #3a322b; position:relative; flex-shrink:0; }
+    .phone::before{ content:''; position:absolute; top:16px; left:50%; transform:translateX(-50%); width:76px; height:20px; border-radius:20px; background:#0d0b09; z-index:5; }
+    .tablet{ width:520px; height:360px; border-radius:26px; background:#0d0b09; padding:11px; box-shadow:0 30px 60px -20px rgba(0,0,0,.55), inset 0 0 0 1.5px #3a322b; flex-shrink:0; }
+    .screen{ width:100%; height:100%; border-radius:30px; overflow:hidden; background:#fff; position:relative; font-size:11px; color:#1d1813; }
+    .tablet .screen{ border-radius:16px; }
+    @media (max-width: 640px){
+      .tablet{ width:330px; height:240px; padding:8px; border-radius:20px; }
+      .tablet .screen{ font-size:8.5px; border-radius:13px; }
     }
 
-    .service-card {
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .service-card:hover {
-      transform: translateY(-4px);
+    /* ---------- Piezas de los clips ---------- */
+    .sb{ height:30px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 18px 4px; font:600 9px 'JetBrains Mono',monospace; color:#1d1813; }
+    .tap{ position:relative; }
+    .tap::after{ content:''; position:absolute; inset:-4px; border-radius:inherit; border:2px solid var(--brand); opacity:0; transform:scale(.85); }
+    .tap.is-tap::after{ animation:tap .55s ease-out; }
+    @keyframes tap{ 0%{opacity:.9; transform:scale(.85)} 100%{opacity:0; transform:scale(1.25)} }
+    .pop{ animation:pop .35s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes pop{ 0%{transform:scale(.6); opacity:0} 100%{transform:scale(1); opacity:1} }
+    .slide-in{ animation:slideIn .45s cubic-bezier(.16,1,.3,1); }
+    @keyframes slideIn{ 0%{transform:translateY(-14px); opacity:0} 100%{transform:translateY(0); opacity:1} }
+    .slide-out{ animation:slideOut .45s ease-in forwards; }
+    @keyframes slideOut{ to{ transform:translateX(120%); opacity:0 } }
+    .fade-up{ animation:fadeUp .5s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes fadeUp{ 0%{transform:translateY(10px); opacity:0} 100%{transform:none; opacity:1} }
+    .t-ok{ background:#eaf6ef; border-color:#9fd4b8 !important; }
+    .t-warn{ background:#fff6e0; border-color:#f1cf7a !important; }
+    .t-late{ background:#fdecea; border-color:#f0a99d !important; }
+    .bar-fill{ transition:width 1.2s cubic-bezier(.16,1,.3,1); }
+
+    /* ---------- Hero: tablero de flujo ---------- */
+    .flow-card{ transition:all .45s cubic-bezier(.16,1,.3,1); }
+    .flow-card.is-on{ border-color:rgba(240,100,30,.65); box-shadow:0 18px 40px -18px rgba(240,100,30,.55); transform:translateY(-3px); background:#fff; }
+    .flow-card.is-done{ opacity:.75; }
+    .seg{ height:4px; border-radius:4px; background:rgba(23,19,15,.12); overflow:hidden; }
+    .seg > i{ display:block; height:100%; width:0; background:var(--brand); }
+    .seg.run > i{ animation:segrun var(--d,2600ms) linear forwards; }
+    .seg.full > i{ width:100%; }
+    @keyframes segrun{ to{ width:100% } }
+
+    /* ---------- Vitrina de módulos ---------- */
+    .mod-tab{ transition:all .25s; }
+    .mod-tab[aria-selected="true"]{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); }
+    .mod-tab[aria-selected="true"] .mod-bar > i{ animation:segrun var(--d,9000ms) linear forwards; }
+    .mod-bar{ height:2px; background:rgba(255,255,255,.1); border-radius:2px; overflow:hidden; }
+    .mod-bar > i{ display:block; height:100%; width:0; background:var(--brand); }
+    .showcase.paused .mod-tab[aria-selected="true"] .mod-bar > i{ animation-play-state:paused; }
+    .stage-glow{ background: radial-gradient(60% 60% at 50% 45%, rgba(240,100,30,.28), transparent 70%); }
+    .no-scrollbar::-webkit-scrollbar{ display:none } .no-scrollbar{ scrollbar-width:none }
+
+    details > summary{ list-style:none; cursor:pointer; }
+    details > summary::-webkit-details-marker{ display:none; }
+    details[open] .chev{ transform:rotate(45deg); }
+
+    @media (prefers-reduced-motion: reduce){
+      *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
 
-  <!-- TOP NOTIFICATION BAR (Sleek, Minimalist & Elegant) -->
-  <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-slate-300 text-xs border-b border-slate-800/80 py-2 px-4 shadow-sm">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+  <!-- ================= NAV ================= -->
+  <header class="sticky top-0 z-40 bg-paper/85 backdrop-blur-lg border-b border-[#ece3d6]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 flex-shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-ink text-brand-400 flex items-center justify-center"><i data-lucide="utensils-crossed" class="w-[18px] h-[18px]"></i></span>
+        <span class="font-display text-lg sm:text-xl font-extrabold whitespace-nowrap">Gastro<span class="text-brand-500">Flow</span> <span class="text-[10px] font-mono font-bold align-middle px-1.5 py-0.5 rounded bg-ink/5 border border-ink/10">OS</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-ink/70">
+        <a href="#modulos" class="hover:text-ink transition">Módulos</a>
+        <a href="#flujo" class="hover:text-ink transition">Cómo funciona</a>
+        <a href="#medida" class="hover:text-ink transition">A tu medida</a>
+        <a href="#precios" class="hover:text-ink transition">Precios</a>
+        <a href="#faq" class="hover:text-ink transition">Preguntas</a>
+      </nav>
       <div class="flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[11px] font-semibold">
-          <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
-          GastroFlow OS 2026
-        </span>
-        <span class="hidden sm:inline text-slate-300 font-medium">Tecnología Inteligente para Restaurantes, Bares y Cadenas.</span>
-      </div>
-      <div class="flex items-center gap-4 text-xs font-semibold">
-        <a href="#soluciones" class="text-brand-400 hover:text-brand-300 transition flex items-center gap-1">
-          <span>Ver Demos Interactivas</span>
-          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        <button onclick="openQuoteWizard()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-ink hover:bg-ink/5 transition">
+          <i data-lucide="calculator" class="w-4 h-4 text-brand-500"></i> Cotizar
+        </button>
+        <a href="#modulos" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ink hover:bg-ink-700 transition">
+          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Ver demos
         </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="relative overflow-hidden grain">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-12 lg:gap-10 items-center">
+      <div class="min-w-0">
+        <span class="eyebrow inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#ece3d6] text-brand-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span> Soluciones a la medida para restaurantes
+        </span>
+        <h1 class="font-display mt-6 text-[2.3rem] leading-[1.04] sm:text-6xl lg:text-[4.1rem] font-extrabold">
+          Del QR de la mesa<br>a la caja, <span class="relative whitespace-nowrap text-brand-500">sin gritos<svg class="absolute -bottom-2 left-0 w-full" height="10" viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M2 7 Q 50 1 100 6 T 198 4" stroke="#f0641e" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><br>ni papelitos.
+        </h1>
+        <p class="mt-6 text-lg text-ink/70 max-w-xl leading-relaxed">
+          Menú QR, comandero, pantalla de cocina, avisos al mesero y caja conectados en tiempo real. Menos pedidos perdidos, mesas que rotan más rápido y el costo real de cada platillo. <b class="text-ink">Todo se adapta 100% a tu operación.</b>
+        </p>
+        <div class="mt-8 flex flex-col sm:flex-row gap-3">
+          <a href="#modulos" class="px-7 py-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold flex items-center justify-center gap-2.5 shadow-[0_14px_30px_-10px_rgba(240,100,30,.6)] transition">
+            <i data-lucide="play-circle" class="w-5 h-5"></i> Ver los demos en acción
+          </a>
+          <button onclick="openQuoteWizard()" class="px-7 py-4 rounded-2xl bg-white hover:bg-[#f4eee5] border border-[#e2d8ca] font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="calculator" class="w-5 h-5 text-brand-500"></i> Calcular mi plan (MXN)
+          </button>
+        </div>
+        <dl class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-5 max-w-xl">
+          <div><dt class="text-[11px] text-ink/50 font-semibold">Sincronización</dt><dd class="font-display text-lg font-bold">&lt; 50 ms</dd></div>
+          <div><dt class="text-[11px] text-ink/50 font-semibold">Sin instalar apps</dt><dd class="font-display text-lg font-bold">100% web</dd></div>
+          <div><dt class="text-[11px] text-ink/50 font-semibold">Si se cae internet</dt><dd class="font-display text-lg font-bold">Sigue local</dd></div>
+          <div><dt class="text-[11px] text-ink/50 font-semibold">Seguridad</dt><dd class="font-display text-lg font-bold">PIN y auditoría</dd></div>
+        </dl>
+      </div>
+
+      <!-- Clip del flujo -->
+      <div id="flujo" class="relative scroll-mt-24 min-w-0">
+        <div class="absolute -inset-6 bg-gradient-to-br from-brand-200/50 via-transparent to-herb-50 rounded-[40px] blur-2xl"></div>
+        <div class="relative bg-[#f6f0e7] border border-[#e6dccd] rounded-[28px] p-4 sm:p-5 shadow-[0_30px_60px_-30px_rgba(23,19,15,.35)]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="eyebrow text-ink/50">Un pedido, en vivo</span>
+            <span class="font-mono text-[11px] font-bold px-2 py-1 rounded-lg bg-ink text-white" id="flow-order">#128 · Mesa 7</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 mb-4" id="flow-segs">
+            <div class="seg"><i></i></div><div class="seg"><i></i></div><div class="seg"><i></i></div><div class="seg"><i></i></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:gap-3">
+            <!-- 1 Mesa -->
+            <div class="flow-card rounded-2xl border border-[#e6dccd] bg-white/60 p-3.5 h-[168px] flex flex-col" data-flow="0">
+              <div class="flex items-center gap-2 mb-2"><span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i></span><span class="text-xs font-bold">1 · Mesa pide</span></div>
+              <div class="flex-1 text-[11px] space-y-1.5" id="fc-0"></div>
+            </div>
+            <!-- 2 Cocina -->
+            <div class="flow-card rounded-2xl border border-[#e6dccd] bg-white/60 p-3.5 h-[168px] flex flex-col" data-flow="1">
+              <div class="flex items-center gap-2 mb-2"><span class="w-6 h-6 rounded-lg bg-herb-50 text-herb-600 flex items-center justify-center"><i data-lucide="chef-hat" class="w-3.5 h-3.5"></i></span><span class="text-xs font-bold">2 · Cocina prepara</span></div>
+              <div class="flex-1 text-[11px]" id="fc-1"></div>
+            </div>
+            <!-- 3 Mesero -->
+            <div class="flow-card rounded-2xl border border-[#e6dccd] bg-white/60 p-3.5 h-[168px] flex flex-col" data-flow="2">
+              <div class="flex items-center gap-2 mb-2"><span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i></span><span class="text-xs font-bold">3 · Mesero recibe aviso</span></div>
+              <div class="flex-1 text-[11px]" id="fc-2"></div>
+            </div>
+            <!-- 4 Caja -->
+            <div class="flow-card rounded-2xl border border-[#e6dccd] bg-white/60 p-3.5 h-[168px] flex flex-col" data-flow="3">
+              <div class="flex items-center gap-2 mb-2"><span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="credit-card" class="w-3.5 h-3.5"></i></span><span class="text-xs font-bold">4 · Caja cobra</span></div>
+              <div class="flex-1 text-[11px]" id="fc-3"></div>
+            </div>
+          </div>
+          <p class="mt-4 text-center text-xs text-ink/60 font-medium h-4" id="flow-caption"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VITRINA DE MÓDULOS ================= -->
+  <section id="modulos" class="bg-ink text-white scroll-mt-16 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-[.06] grain" style="filter:invert(1)"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div class="max-w-2xl">
+          <span class="eyebrow text-brand-400">7 módulos · demos reales · punto de partida</span>
+          <h2 class="font-display text-4xl sm:text-5xl font-extrabold mt-3 leading-[1.05]">Míralo funcionar antes de contratar.</h2>
+          <p class="text-white/60 mt-4 text-base sm:text-lg">Cada módulo trabaja solo o conectado con los demás. Mira el clip y pruébalo en vivo: son las pantallas reales del sistema. Tómalo como guía; lo ajustamos a tu forma de trabajar.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-white/50 font-medium">
+          <button id="sc-toggle" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 hover:bg-white/10 transition" aria-label="Pausar o reanudar">
+            <i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pausar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="showcase grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-8 lg:gap-12" id="showcase">
+        <!-- Pestañas -->
+        <div class="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0 snap-x" role="tablist" id="mod-tabs"></div>
+
+        <!-- Escenario -->
+        <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] gap-8 items-center min-w-0">
+          <div class="relative flex flex-col items-center justify-center min-h-[420px] md:min-h-[540px]">
+            <div class="absolute inset-0 stage-glow pointer-events-none"></div>
+            <div id="stage-device" class="relative"></div>
+            <div class="relative mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[12px] text-white/75 min-h-[30px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span><span id="stage-caption">…</span>
+            </div>
+          </div>
+          <div id="stage-info" class="fade-up"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BENEFICIOS ================= -->
+  <section id="beneficios" class="py-20 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <span class="eyebrow text-brand-600">Impacto en el negocio</span>
+        <h2 class="font-display text-4xl sm:text-5xl font-extrabold mt-3 leading-[1.05]">Hecho con los problemas reales del servicio.</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="rounded-3xl bg-white border border-[#ece3d6] p-8">
+          <div class="font-display text-5xl font-extrabold text-brand-500">30%</div>
+          <h3 class="font-display text-xl font-bold mt-3">Mesas que rotan más rápido</h3>
+          <p class="text-sm text-ink/65 mt-2 leading-relaxed">El cliente pide y paga desde el QR, o el mesero levanta la orden en la mesa sin ir a una terminal fija.</p>
+        </div>
+        <div class="rounded-3xl bg-white border border-[#ece3d6] p-8">
+          <div class="font-display text-5xl font-extrabold text-herb-500">0</div>
+          <h3 class="font-display text-xl font-bold mt-3">Comandas ilegibles o perdidas</h3>
+          <p class="text-sm text-ink/65 mt-2 leading-relaxed">Todo llega a la pantalla de cocina con modificadores claros, en orden de llegada y con semáforo de tiempo.</p>
+        </div>
+        <div class="rounded-3xl bg-ink text-white p-8">
+          <div class="font-display text-5xl font-extrabold text-brand-400">$/g</div>
+          <h3 class="font-display text-xl font-bold mt-3">Costo real por platillo</h3>
+          <p class="text-sm text-white/65 mt-2 leading-relaxed">Recetas costeadas al gramo, mermas registradas y alertas cuando sube un insumo antes de que se coma tu margen.</p>
+        </div>
+      </div>
+
+      <div class="mt-5 grid sm:grid-cols-3 gap-5">
+        <div class="rounded-2xl border border-[#ece3d6] p-5 flex items-center gap-3"><i data-lucide="wifi-off" class="w-5 h-5 text-herb-500"></i><span class="text-sm font-semibold">Funciona local si se cae el internet</span></div>
+        <div class="rounded-2xl border border-[#ece3d6] p-5 flex items-center gap-3"><i data-lucide="smartphone" class="w-5 h-5 text-brand-500"></i><span class="text-sm font-semibold">Usa los celulares y tablets que ya tienes</span></div>
+        <div class="rounded-2xl border border-[#ece3d6] p-5 flex items-center gap-3"><i data-lucide="printer" class="w-5 h-5 text-indigo-500"></i><span class="text-sm font-semibold">Compatible con impresoras térmicas</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= A TU MEDIDA ================= -->
+  <section id="medida" class="pb-20 lg:pb-24 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-[32px] bg-white border border-[#ece3d6] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-10 lg:gap-14">
+        <div class="min-w-0">
+          <span class="eyebrow text-brand-600">Lo que viste es una guía</span>
+          <h2 class="font-display text-4xl sm:text-5xl font-extrabold mt-3 leading-[1.05]">Lo hacemos <span class="text-brand-500">100% a tu medida</span>, en tiempo récord.</h2>
+          <p class="mt-5 text-ink/70 text-lg leading-relaxed">Estos módulos son el punto de partida. Tu restaurante no trabaja igual que otro, así que el sistema se adapta a ti: tu marca, tu menú, tus procesos y los reportes que de verdad usas.</p>
+          <div class="mt-7 flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-full bg-[#f6f0e7] text-sm font-semibold">Tu marca y colores</span>
+            <span class="px-3 py-1.5 rounded-full bg-[#f6f0e7] text-sm font-semibold">Tu menú y recetas</span>
+            <span class="px-3 py-1.5 rounded-full bg-[#f6f0e7] text-sm font-semibold">Tus áreas y estaciones</span>
+            <span class="px-3 py-1.5 rounded-full bg-[#f6f0e7] text-sm font-semibold">Reportes para el dueño</span>
+            <span class="px-3 py-1.5 rounded-full bg-[#f6f0e7] text-sm font-semibold">Varias sucursales</span>
+            <span class="px-3 py-1.5 rounded-full bg-[#f6f0e7] text-sm font-semibold">Conexión con lo que ya usas</span>
+            <span class="px-3 py-1.5 rounded-full bg-brand-50 text-brand-700 text-sm font-bold">+ módulos nuevos que necesites</span>
+          </div>
+        </div>
+        <ol class="min-w-0 space-y-4">
+          <li class="flex gap-4 p-5 rounded-2xl bg-[#faf6f0]"><span class="font-display text-3xl font-extrabold text-brand-500 leading-none w-8">1</span><div><h3 class="font-display text-lg font-bold">Conocemos tu operación</h3><p class="text-sm text-ink/65 mt-1">Vemos cómo fluye un pedido en tu negocio, de la mesa a la caja, y dónde se pierde tiempo o dinero.</p></div></li>
+          <li class="flex gap-4 p-5 rounded-2xl bg-[#faf6f0]"><span class="font-display text-3xl font-extrabold text-brand-500 leading-none w-8">2</span><div><h3 class="font-display text-lg font-bold">Lo adaptamos a ti</h3><p class="text-sm text-ink/65 mt-1">Ajustamos pantallas, flujos y permisos; agregamos lo que haga falta y quitamos lo que no uses.</p></div></li>
+          <li class="flex gap-4 p-5 rounded-2xl bg-ink text-white"><span class="font-display text-3xl font-extrabold text-brand-400 leading-none w-8">3</span><div><h3 class="font-display text-lg font-bold">Arrancas en tiempo récord</h3><p class="text-sm text-white/70 mt-1">Instalamos, capacitamos a tu equipo y te acompañamos en los primeros servicios. Crece contigo cuando lo necesites.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRECIOS ================= -->
+  <section id="precios" class="pb-20 lg:pb-24 scroll-mt-16" >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-[32px] bg-gradient-to-br from-brand-500 to-[#e2471a] text-white p-8 sm:p-12 grid lg:grid-cols-[1.2fr_1fr] gap-10 items-center relative overflow-hidden">
+        <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-white/10"></div>
+        <div class="relative">
+          <span class="eyebrow text-white/80">Precios de referencia · MXN</span>
+          <h2 class="font-display text-4xl sm:text-5xl font-extrabold mt-3 leading-[1.05]">Paga solo los módulos que usas.</h2>
+          <p class="mt-4 text-white/85 text-lg max-w-lg">Empieza con uno y agrega más cuando lo necesites. Con 4 módulos o más, la mensualidad baja 12%. Si lo hacemos a tu medida, te damos una propuesta específica.</p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <button onclick="openQuoteWizard()" class="px-7 py-4 rounded-2xl bg-ink hover:bg-ink-700 text-white font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="calculator" class="w-5 h-5 text-brand-400"></i> Armar mi plan
+            </button>
+            <a href="#modulos" class="px-7 py-4 rounded-2xl bg-white/15 hover:bg-white/25 font-bold flex items-center justify-center gap-2 transition">Ver los módulos primero</a>
+          </div>
+        </div>
+        <div class="relative bg-white text-ink rounded-3xl p-6 shadow-2xl">
+          <div class="flex items-baseline gap-2"><span class="text-sm text-ink/60 font-semibold">Desde</span><span class="font-display text-5xl font-extrabold">$390</span><span class="text-sm text-ink/60 font-semibold">MXN / mes por módulo</span></div>
+          <ul class="mt-5 space-y-2.5 text-sm">
+            <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-herb-500 mt-0.5"></i> Implementación, configuración y capacitación</li>
+            <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-herb-500 mt-0.5"></i> Soporte técnico, actualizaciones y nube incluidos</li>
+            <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-herb-500 mt-0.5"></i> Equipo físico opcional: tablets, impresoras, cajón, acrílicos QR</li>
+            <li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 text-herb-500 mt-0.5"></i> 12% de descuento en paquete de 4+ módulos</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="pb-20 lg:pb-24 scroll-mt-16">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <span class="eyebrow text-brand-600">Preguntas frecuentes</span>
+      <h2 class="font-display text-4xl font-extrabold mt-3 mb-8">Lo que más nos preguntan</h2>
+      <div class="divide-y divide-[#ece3d6] border-y border-[#ece3d6]">
+        <details class="py-5 group"><summary class="flex justify-between items-center gap-4 font-bold">¿Se puede adaptar a mi restaurante?<i data-lucide="plus" class="chev w-5 h-5 text-brand-500 transition"></i></summary><p class="mt-3 text-sm text-ink/65 leading-relaxed">Sí, y es la idea. Lo que ves aquí es una guía: ajustamos pantallas, flujos, reportes y marca a tu operación, y desarrollamos lo que haga falta, en tiempo récord.</p></details>
+        <details class="py-5 group"><summary class="flex justify-between items-center gap-4 font-bold">¿Los demos son el sistema real?<i data-lucide="plus" class="chev w-5 h-5 text-brand-500 transition"></i></summary><p class="mt-3 text-sm text-ink/65 leading-relaxed">Sí. Los botones "Probar en vivo" abren las mismas pantallas que usa un restaurante: menú QR, comandero, cocina, caja, recetas, personal y alertas.</p></details>
+        <details class="py-5 group"><summary class="flex justify-between items-center gap-4 font-bold">¿Tengo que comprar equipo?<i data-lucide="plus" class="chev w-5 h-5 text-brand-500 transition"></i></summary><p class="mt-3 text-sm text-ink/65 leading-relaxed">No. Funciona en cualquier celular, tablet o computadora con navegador. Si lo prefieres, el cotizador incluye tablets de cocina, impresoras térmicas, cajón de dinero y acrílicos QR.</p></details>
+        <details class="py-5 group"><summary class="flex justify-between items-center gap-4 font-bold">¿Qué pasa si se cae el internet?<i data-lucide="plus" class="chev w-5 h-5 text-brand-500 transition"></i></summary><p class="mt-3 text-sm text-ink/65 leading-relaxed">El sistema puede trabajar de forma local dentro de tu restaurante, así que el servicio no se detiene.</p></details>
+        <details class="py-5 group"><summary class="flex justify-between items-center gap-4 font-bold">¿Puedo empezar con un solo módulo?<i data-lucide="plus" class="chev w-5 h-5 text-brand-500 transition"></i></summary><p class="mt-3 text-sm text-ink/65 leading-relaxed">Sí. Cada módulo funciona por separado; puedes iniciar, por ejemplo, con el menú QR o la pantalla de cocina y sumar los demás después.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA FINAL + FOOTER ================= -->
+  <footer class="bg-ink text-white/60 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid lg:grid-cols-[1.3fr_1fr_1fr] gap-10">
+      <div>
+        <h3 class="font-display text-3xl font-extrabold text-white leading-tight">¿Lo armamos para tu restaurante?</h3>
+        <p class="mt-3 text-sm max-w-sm">Arma tu plan en el cotizador y mándanoslo por WhatsApp para recibir la propuesta formal y agendar una demostración.</p>
+        <button onclick="openQuoteWizard()" class="mt-6 px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold inline-flex items-center gap-2 transition"><i data-lucide="message-circle" class="w-4 h-4"></i> Cotizar y enviar por WhatsApp</button>
+      </div>
+      <div>
+        <p class="eyebrow text-white/40 mb-4">Demos en vivo</p>
+        <ul class="space-y-2.5 text-sm font-medium" id="footer-demos"></ul>
+      </div>
+      <div>
+        <p class="eyebrow text-white/40 mb-4">GastroFlow OS</p>
+        <ul class="space-y-2.5 text-sm font-medium">
+          <li><a href="#modulos" class="hover:text-white transition">Módulos</a></li>
+          <li><a href="#flujo" class="hover:text-white transition">Cómo funciona</a></li>
+          <li><a href="#medida" class="hover:text-white transition">A tu medida</a></li>
+          <li><a href="#precios" class="hover:text-white transition">Precios</a></li>
+          <li><a href="#faq" class="hover:text-white transition">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between gap-3 text-xs">
+        <span class="font-display font-bold text-white">Gastro<span class="text-brand-400">Flow</span> OS</span>
+        <span class="font-mono">&copy; 2026 GastroFlow OS. Todos los derechos reservados.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: DEMO EN VIVO ================= -->
+  <div id="live-modal" class="fixed inset-0 z-50 hidden bg-ink/85 backdrop-blur-sm flex-col" role="dialog" aria-modal="true" aria-labelledby="live-title">
+    <div class="flex items-center justify-between gap-3 px-4 sm:px-6 h-16 text-white border-b border-white/10 flex-shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="live-icon" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0"></span>
+        <div class="min-w-0"><p id="live-title" class="font-display font-bold truncate">Demo</p><p class="text-[11px] text-white/50">Demo en vivo · pantalla real del sistema</p></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="hidden sm:flex items-center bg-white/10 rounded-xl p-1" id="live-devices">
+          <button data-dev="phone" class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><i data-lucide="smartphone" class="w-3.5 h-3.5"></i>Celular</button>
+          <button data-dev="tablet" class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><i data-lucide="tablet" class="w-3.5 h-3.5"></i>Tablet</button>
+          <button data-dev="desktop" class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5"><i data-lucide="monitor" class="w-3.5 h-3.5"></i>Pantalla</button>
+        </div>
+        <a id="live-open" href="#" target="_blank" rel="noopener" class="p-2 rounded-xl hover:bg-white/10" title="Abrir en pestaña nueva"><i data-lucide="external-link" class="w-5 h-5"></i></a>
+        <button onclick="closeLive()" class="p-2 rounded-xl hover:bg-white/10" title="Cerrar (Esc)"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+    </div>
+    <div class="flex-1 flex items-center justify-center p-3 sm:p-6 overflow-auto">
+      <div id="live-frame" class="bg-[#0d0b09] p-2.5 shadow-2xl transition-all duration-300 relative" style="border-radius:36px">
+        <div id="live-loading" class="absolute inset-2.5 flex items-center justify-center bg-white text-ink/50 text-sm font-semibold" style="border-radius:inherit">Cargando demo…</div>
+        <iframe id="live-iframe" title="Demo en vivo" class="block bg-white w-full h-full" style="border-radius:28px"></iframe>
       </div>
     </div>
   </div>
 
-  <!-- NAVIGATION BAR (Modern, Premium & Ultra-Clean) -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-lg border-b border-slate-200/80 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      
-      <!-- Brand Logo -->
-      <a href="/" class="flex items-center gap-3 group flex-shrink-0">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-600 via-brand-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 group-hover:shadow-glow-orange transition duration-200">
-          <i data-lucide="utensils" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <span class="font-outfit text-2xl font-black text-slate-900 tracking-tight flex items-center gap-1.5 leading-none">
-            Gastro<span class="text-brand-500">Flow</span>
-            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">OS</span>
-          </span>
-          <p class="text-[11px] text-slate-500 font-medium mt-1">Ecosistema Operativo de Restaurante</p>
-        </div>
-      </a>
-
-      <!-- Desktop Navigation Menu -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
-        <a href="#soluciones" class="hover:text-brand-600 transition py-1">Soluciones</a>
-        
-        <!-- Dropdown Demos Directas -->
-        <div class="relative group">
-          <button class="flex items-center gap-1 hover:text-brand-600 transition py-1">
-            <span>Módulos Demo</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:rotate-180 transition duration-200"></i>
-          </button>
-          <div class="absolute left-0 top-full pt-2 w-64 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition duration-200">
-            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-clean-lg p-2.5 space-y-1">
-              <a href="/cliente" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-brand-600 transition">
-                <i data-lucide="qr-code" class="w-4 h-4 text-brand-500"></i>
-                <div>
-                  <span class="block text-slate-900 font-bold">Menú QR Digital</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Autoservicio para mesas</span>
-                </div>
-              </a>
-              <a href="/pos" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition">
-                <i data-lucide="smartphone" class="w-4 h-4 text-blue-500"></i>
-                <div>
-                  <span class="block text-slate-900 font-bold">Comandero Meseros</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Toma de órdenes en sala</span>
-                </div>
-              </a>
-              <a href="/kds" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition">
-                <i data-lucide="chef-hat" class="w-4 h-4 text-emerald-500"></i>
-                <div>
-                  <span class="block text-slate-900 font-bold">Pantalla Cocina (KDS)</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Comandas en vivo con audio</span>
-                </div>
-              </a>
-              <a href="/cashier" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
-                <i data-lucide="credit-card" class="w-4 h-4 text-indigo-500"></i>
-                <div>
-                  <span class="block text-slate-900 font-bold">Terminal de Caja</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Cobros, propinas y arqueos</span>
-                </div>
-              </a>
-              <a href="/catalogo" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-600 transition">
-                <i data-lucide="scale" class="w-4 h-4 text-purple-500"></i>
-                <div>
-                  <span class="block text-slate-900 font-bold">Escandallos y Recetas</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Costeo de insumos y mermas</span>
-                </div>
-              </a>
-              <a href="/alerts" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-600 transition">
-                <i data-lucide="bell" class="w-4 h-4 text-amber-500"></i>
-                <div>
-                  <span class="block text-slate-900 font-bold">Monitor de Alertas</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Llamados y platos listos</span>
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <a href="#beneficios" class="hover:text-brand-600 transition py-1">Ventajas</a>
-        <button onclick="openQuoteWizard()" class="hover:text-brand-600 transition py-1 text-left font-semibold">Cotizador MXN</button>
-        <a href="#arquitectura" class="hover:text-brand-600 transition py-1">Equipamiento</a>
-      </nav>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-3">
-        <button onclick="openQuoteWizard()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-800 hover:text-brand-600 bg-slate-100 hover:bg-slate-200/80 transition">
-          <i data-lucide="calculator" class="w-4 h-4 text-brand-500"></i>
-          <span>Calcular Plan (MXN)</span>
-        </button>
-        <a href="#soluciones" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-brand-500 hover:bg-brand-600 shadow-glow-orange transition">
-          <span>Explorar Demos</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-
-    </div>
-  </header>
-
-  <!-- HERO SECTION -->
-  <section class="relative pt-16 pb-20 overflow-hidden bg-white border-b border-slate-200/60 bg-grid-pattern">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-      
-      <div class="max-w-3xl mx-auto text-center">
-        <!-- Badge -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200/80 text-brand-700 text-xs font-bold tracking-wide uppercase mb-6">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-500"></i>
-          Ecosistema Operativo Integral para Alimentos & Bebidas
-        </div>
-
-        <!-- Headline -->
-        <h1 class="font-outfit text-4xl sm:text-5xl lg:text-6xl font-black text-slate-950 tracking-tight leading-[1.15]">
-          Todo tu restaurante conectado: <br>
-          <span class="bg-gradient-to-r from-brand-600 via-amber-600 to-brand-500 bg-clip-text text-transparent">del Menú QR a la Cocina y Caja</span>
-        </h1>
-
-        <!-- Subheadline -->
-        <p class="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed font-normal">
-          Diseñado para eliminar pedidos perdidos, reducir tiempos de espera hasta en un 40% y tener control estricto de recetas, costeo de ingredientes y flujo de caja en tiempo real.
-        </p>
-
-        <!-- CTA Buttons -->
-        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a href="#soluciones" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-glow-orange flex items-center justify-center gap-2.5 transition">
-            <i data-lucide="play-circle" class="w-5 h-5"></i>
-            <span>Ver Catálogo de Módulos</span>
-          </a>
-          <button onclick="openQuoteWizard()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-base border border-slate-300 shadow-subtle flex items-center justify-center gap-2 transition active:scale-95">
-            <i data-lucide="calculator" class="w-5 h-5 text-brand-500"></i>
-            <span>Calcular Plan Personalizado (MXN)</span>
-          </button>
-        </div>
-
-        <!-- Trust Badges -->
-        <div class="mt-12 pt-8 border-t border-slate-200/60 grid grid-cols-2 md:grid-cols-4 gap-6 text-left">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-accent-600 flex items-center justify-center flex-shrink-0">
-              <i data-lucide="zap" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Sincronización</p>
-              <p class="text-sm font-bold text-slate-900">WebSocket &lt; 50ms</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
-              <i data-lucide="smartphone" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Sin Apps Pesadas</p>
-              <p class="text-sm font-bold text-slate-900">100% Web / PWA</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-              <i data-lucide="shield-check" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Seguridad Operativa</p>
-              <p class="text-sm font-bold text-slate-900">Auditoría con PIN</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
-              <i data-lucide="pie-chart" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Rentabilidad</p>
-              <p class="text-sm font-bold text-slate-900">Escandallos en Vivo</p>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- SOLUCIONES / CATÁLOGO DE SERVICIOS -->
-  <section id="soluciones" class="py-20 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Section Header -->
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
-        <div>
-          <span class="text-xs font-bold font-mono tracking-wider text-brand-600 uppercase bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
-            Catálogo Comercial de Módulos
-          </span>
-          <h2 class="font-outfit text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
-            Soluciones listas para implantar en tu negocio
-          </h2>
-          <p class="text-slate-600 mt-2 max-w-2xl text-base">
-            Cada módulo funciona de manera autónoma o sincronizada entre sí. Puedes contratar la suite completa o activar únicamente los componentes que tu restaurante necesita.
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-subtle self-start md:self-auto">
-          <button onclick="filterCategory('todos')" class="cat-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white transition" data-category="todos">Todos (5)</button>
-          <button onclick="filterCategory('sala')" class="cat-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition" data-category="sala">Sala & Clientes</button>
-          <button onclick="filterCategory('cocina')" class="cat-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition" data-category="cocina">Cocina & Stock</button>
-          <button onclick="filterCategory('admin')" class="cat-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition" data-category="admin">Caja & Gestión</button>
-        </div>
-      </div>
-
-      <!-- GRID DE SERVICIOS -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="services-grid">
-
-        <!-- 1. MENÚ DIGITAL QR & AUTOPEDIDOS -->
-        <div class="service-card bg-white rounded-2xl border border-slate-200/90 shadow-clean flex flex-col justify-between overflow-hidden" data-category="sala">
-          <div class="p-7">
-            <!-- Header Card -->
-            <div class="flex items-center justify-between mb-5">
-              <div class="w-12 h-12 rounded-xl bg-orange-50 text-brand-500 border border-orange-100 flex items-center justify-center">
-                <i data-lucide="qr-code" class="w-6 h-6"></i>
-              </div>
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                AUTOSERVICIO
-              </span>
-            </div>
-
-            <h3 class="font-outfit text-xl font-bold text-slate-900">Menú Digital & Pedidos QR</h3>
-            <p class="text-xs font-semibold text-brand-600 mb-3">Carta interactiva sin contacto para mesas y terrazas</p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              Permite a los comensales escanear el código QR en mesa, navegar por platillos con fotos en alta definición, filtrar por alérgenos y enviar su comanda directamente a cocina sin esperar al mesero.
-            </p>
-
-            <!-- Feature Checklist -->
-            <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700 font-medium">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Cero descargas: abre directo en Safari/Chrome</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Carrito inteligente con notas de preparación</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Botón de llamado de mesero y solicitud de cuenta</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Actualización instantánea de precios y disponibilidad</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card Footer Action -->
-          <div class="px-7 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-mono">Demo Interactiva</span>
-            <a href="/cliente" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700 hover:underline">
-              <span>Probar Menú QR</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- 2. COMANDERO MÓVIL POS MESEROS -->
-        <div class="service-card bg-white rounded-2xl border border-slate-200/90 shadow-clean flex flex-col justify-between overflow-hidden" data-category="sala">
-          <div class="p-7">
-            <div class="flex items-center justify-between mb-5">
-              <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
-                <i data-lucide="smartphone" class="w-6 h-6"></i>
-              </div>
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                PWA MESEROS
-              </span>
-            </div>
-
-            <h3 class="font-outfit text-xl font-bold text-slate-900">Comandero Móvil para Sala</h3>
-            <p class="text-xs font-semibold text-blue-600 mb-3">Toma de comandas ágil para smartphones o tablets</p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              Dota a tus meseros de una herramienta ligera y rápida para levantar pedidos a pie de mesa, asignar comandas por número de mesa o área, y enviar órdenes a barra o cocina al instante.
-            </p>
-
-            <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700 font-medium">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Compatible con cualquier móvil iOS / Android</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Alertas sonoras y visuales cuando el plato está listo</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Gestión de modificadores (término de carne, salsas, etc.)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Asignación de comanda por zona (Terraza, Salón, Barra)</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-7 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-mono">Demo Interactiva</span>
-            <a href="/pos" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline">
-              <span>Abrir Comandero</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- 3. KDS - MONITOR DE COCINA Y BARRA -->
-        <div class="service-card bg-white rounded-2xl border border-slate-200/90 shadow-clean flex flex-col justify-between overflow-hidden" data-category="cocina">
-          <div class="p-7">
-            <div class="flex items-center justify-between mb-5">
-              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-accent-600 border border-emerald-100 flex items-center justify-center">
-                <i data-lucide="chef-hat" class="w-6 h-6"></i>
-              </div>
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-accent-600 border border-emerald-200">
-                TIEMPO REAL
-              </span>
-            </div>
-
-            <h3 class="font-outfit text-xl font-bold text-slate-900">KDS Cocina & Barra Digital</h3>
-            <p class="text-xs font-semibold text-accent-600 mb-3">Reemplaza los tickets de papel por pantallas inteligentes</p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              Sistema de visualización de comandas en tiempo real vía WebSockets. Organiza las comandas en orden de llegada (FIFO), con semáforo de tiempos para evitar demoras y timbre acústico.
-            </p>
-
-            <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700 font-medium">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Semáforo de tiempos: Verde (OK), Ámbar (Alerta), Rojo (+15 min)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Filtro inteligente por estación: Calientes, Fríos o Bar</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Notificación automática al mesero al pulsar "Listo"</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Ahorro total en impresoras y rollos térmicos</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-7 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-mono">Demo Interactiva</span>
-            <a href="/kds" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-accent-600 hover:text-emerald-700 hover:underline">
-              <span>Abrir Monitor KDS</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- 4. POS CAJA, COBROS & CIERRES -->
-        <div class="service-card bg-white rounded-2xl border border-slate-200/90 shadow-clean flex flex-col justify-between overflow-hidden" data-category="admin">
-          <div class="p-7">
-            <div class="flex items-center justify-between mb-5">
-              <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center">
-                <i data-lucide="credit-card" class="w-6 h-6"></i>
-              </div>
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                PUNTO DE VENTA
-              </span>
-            </div>
-
-            <h3 class="font-outfit text-xl font-bold text-slate-900">Terminal de Caja & Cobros</h3>
-            <p class="text-xs font-semibold text-indigo-600 mb-3">Facturación, división de cuentas y arqueos sin descuadre</p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              Liquidación rápida de cuentas en efectivo, tarjetas o transferencias. Manejo de propinas, cuentas separadas, cortesías autorizadas con PIN de supervisor y arqueo de turnos ciego.
-            </p>
-
-            <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700 font-medium">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Cobro multiformato: Efectivo, Tarjeta, Transferencia</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>División de cuentas entre comensales por ítems</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Seguridad Poka-Yoke: descuentos y anulaciones protegidas por PIN</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Cierre X y Z con resumen de venta y cálculo de propinas</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-7 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-mono">Demo Interactiva</span>
-            <a href="/cashier" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline">
-              <span>Abrir Terminal Caja</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- 5. ESCANDALLOS, COSTOS & INVENTARIOS -->
-        <div class="service-card bg-white rounded-2xl border border-slate-200/90 shadow-clean flex flex-col justify-between overflow-hidden" data-category="cocina">
-          <div class="p-7">
-            <div class="flex items-center justify-between mb-5">
-              <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center">
-                <i data-lucide="scale" class="w-6 h-6"></i>
-              </div>
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                RENTABILIDAD
-              </span>
-            </div>
-
-            <h3 class="font-outfit text-xl font-bold text-slate-900">Escandallos & Fichas Técnicas</h3>
-            <p class="text-xs font-semibold text-purple-600 mb-3">Control de costos de materia prima, recetas y mermas</p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              Digitaliza las recetas maestras de tu chef. Calcula el costo unitario de cada platillo, su margen de contribución real y deduce automáticamente ingredientes del inventario con cada venta.
-            </p>
-
-            <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700 font-medium">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Cálculo automático de costo y margen bruto por platillo</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Registro y bitácora de mermas de cocina</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Catálogo fotográfico y especificaciones de emplatado</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Control de existencias mínimas con alertas de reposición</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-7 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-mono">Demo Interactiva</span>
-            <a href="/catalogo" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-600 hover:text-purple-700 hover:underline">
-              <span>Abrir Fichas y Recetas</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- 6. CONTROL DE PERSONAL Y TURNOS -->
-        <div class="service-card bg-white rounded-2xl border border-slate-200/90 shadow-clean flex flex-col justify-between overflow-hidden" data-category="admin">
-          <div class="p-7">
-            <div class="flex items-center justify-between mb-5">
-              <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center">
-                <i data-lucide="users" class="w-6 h-6"></i>
-              </div>
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                GESTIÓN OPERATIVA
-              </span>
-            </div>
-
-            <h3 class="font-outfit text-xl font-bold text-slate-900">Control de Staff & Turnos</h3>
-            <p class="text-xs font-semibold text-rose-600 mb-3">Roles, permisos de acceso y trazabilidad por usuario</p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              Administración de perfiles (Administrador, Capitán, Mesero, Cocinero, Cajero). Configuración de PINs rápidos para inicio de turno y auditoría completa de acciones realizadas.
-            </p>
-
-            <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700 font-medium">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Control de roles con permisos granulares</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Acceso rápido mediante PIN de 4 dígitos para agilizar turnos</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Historial de auditoría para prevenir fugas internas</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Métricas de productividad y ventas por colaborador</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-7 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-mono">Demo Interactiva</span>
-            <a href="/staff" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline">
-              <span>Abrir Panel Staff</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- 7. ALERTAS OPERATIVAS AL PERSONAL -->
-        <div class="service-card bg-white rounded-2xl border-2 border-brand-500/80 shadow-clean flex flex-col justify-between overflow-hidden" data-category="sala">
-          <div class="p-7">
-            <div class="flex items-center justify-between mb-5">
-              <div class="w-12 h-12 rounded-xl bg-orange-50 text-brand-600 border border-orange-200 flex items-center justify-center">
-                <i data-lucide="bell-ring" class="w-6 h-6 animate-pulse"></i>
-              </div>
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                COMUNICACIÓN EN VIVO
-              </span>
-            </div>
-
-            <h3 class="font-outfit text-xl font-bold text-slate-900">Avisos Inmediatos al Personal</h3>
-            <p class="text-xs font-semibold text-brand-600 mb-3">Notificaciones al instante en los teléfonos de meseros y cocina</p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-5">
-              Mantiene conectado a todo el equipo de servicio. Cada vez que un comensal pide atención desde su mesa, un platillo sale de cocina o un ingrediente se está agotando, el responsable recibe una notificación al instante sin gritos ni timbres molestos.
-            </p>
-
-            <div class="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700 font-medium">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Canales separados por área: Meseros, Cocina, Barra y Almacén</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Notificación con vibración y sonido al celular del mesero</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Reduce tiempos muertos entre que el plato sale y se entrega</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
-                <span>Panel en vivo para ver el flujo de llamados y respuestas</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-7 py-4 bg-orange-50/60 border-t border-orange-100 flex items-center justify-between">
-            <span class="text-xs text-brand-700 font-mono font-bold">Monitor en Vivo</span>
-            <a href="/alerts" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-black text-brand-600 hover:text-brand-700 hover:underline">
-              <span>Ver Monitor de Alertas</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- BENEFICIOS CLAVE PARA NEGOCIOS GASTRONÓMICOS -->
-  <section id="beneficios" class="py-20 bg-white border-y border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="text-center max-w-3xl mx-auto mb-16">
-        <span class="text-xs font-bold font-mono tracking-wider text-brand-600 uppercase bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
-          Impacto en Rentabilidad
-        </span>
-        <h2 class="font-outfit text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
-          ¿Por qué los restaurantes eligen esta solución?
-        </h2>
-        <p class="text-slate-600 mt-3 text-base">
-          Desarrollado resolviendo los cuellos de botella reales que sufren los gerentes y chefs día a día en el servicio.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        
-        <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/80">
-          <div class="w-12 h-12 rounded-xl bg-orange-100 text-brand-600 flex items-center justify-center mb-6">
-            <i data-lucide="timer" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-outfit text-xl font-bold text-slate-900 mb-2">Rotación 30% más rápida</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Los comensales piden y pagan en segundos desde el QR o el mesero ingresa la orden sin desplazarse a un punto fijo. Menos pasos innecesarios = mesas libres más rápido.
-          </p>
-        </div>
-
-        <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/80">
-          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-6">
-            <i data-lucide="ban" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-outfit text-xl font-bold text-slate-900 mb-2">Cero errores de comanda</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Elimina la letra ilegible, comandas extraviadas y el ruido de comanderas ruidosas. Todo aparece claramente en la pantalla KDS con especificaciones exactas.
-          </p>
-        </div>
-
-        <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/80">
-          <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-6">
-            <i data-lucide="trending-up" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-outfit text-xl font-bold text-slate-900 mb-2">Control de Merma y Margen</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Conoce el costo exacto de cada plato hasta el último gramo de ingrediente. Detecta incrementos de insumos y mermas sospechosas antes de que afecten tus ganancias.
-          </p>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- MODAL / WIZARD INTERACTIVO DE COTIZACIÓN (EN PESOS MEXICANOS MXN) -->
-  <div id="quote-wizard-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200 shadow-2xl animate-fade-in">
-      
-      <!-- Wizard Header -->
-      <div class="p-5 sm:p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/70">
+  <!-- ================= MODAL: COTIZADOR (sin cambios de lógica) ================= -->
+  <div id="quote-wizard-modal" class="fixed inset-0 bg-ink/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200 shadow-2xl">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex justify-between items-center bg-paper">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 text-brand-600 flex items-center justify-center">
-            <i data-lucide="calculator" class="w-5 h-5"></i>
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-ink text-brand-400 flex items-center justify-center"><i data-lucide="calculator" class="w-5 h-5"></i></div>
           <div>
-            <div class="flex items-center gap-2">
-              <h3 class="font-outfit text-lg sm:text-xl font-bold text-slate-900">Cotizador de Plan GastroFlow</h3>
-              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">PESOS MEXICANOS (MXN)</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display text-lg sm:text-xl font-bold">Cotizador de Plan GastroFlow</h3>
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-herb-50 text-herb-600 border border-emerald-200">MXN</span>
             </div>
-            <p class="text-xs text-slate-500">Configura tu plan paso a paso según las necesidades de tu restaurante o bar</p>
+            <p class="text-xs text-slate-500">Configura tu plan paso a paso según tu restaurante o bar</p>
           </div>
         </div>
         <button onclick="closeQuoteWizard()" class="text-slate-400 hover:text-slate-700 p-1 rounded-xl hover:bg-slate-100 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <!-- Wizard Step Indicator -->
-      <div class="px-6 py-3 bg-slate-100/70 border-b border-slate-200/80 flex items-center justify-between text-xs font-bold font-mono">
-        <div id="step-tab-1" class="flex items-center gap-2 text-brand-600 cursor-pointer" onclick="goToWizardStep(1)">
-          <span class="w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center text-[11px]">1</span>
-          <span class="hidden sm:inline">Módulos de Software</span>
-        </div>
-        <div class="w-8 sm:w-16 h-0.5 bg-slate-300" id="step-line-1"></div>
-        <div id="step-tab-2" class="flex items-center gap-2 text-slate-400 cursor-pointer" onclick="goToWizardStep(2)">
-          <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[11px]">2</span>
-          <span class="hidden sm:inline">Equipos & Hardware</span>
-        </div>
-        <div class="w-8 sm:w-16 h-0.5 bg-slate-300" id="step-line-2"></div>
-        <div id="step-tab-3" class="flex items-center gap-2 text-slate-400 cursor-pointer" onclick="goToWizardStep(3)">
-          <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[11px]">3</span>
-          <span class="hidden sm:inline">Resumen & Cotización</span>
-        </div>
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between text-xs font-bold font-mono">
+        <div id="step-tab-1" class="flex items-center gap-2 text-brand-600 cursor-pointer" onclick="goToWizardStep(1)"><span class="w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center text-[11px]">1</span><span class="hidden sm:inline">Módulos de Software</span></div>
+        <div class="w-8 sm:w-16 h-0.5 bg-slate-300"></div>
+        <div id="step-tab-2" class="flex items-center gap-2 text-slate-400 cursor-pointer" onclick="goToWizardStep(2)"><span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[11px]">2</span><span class="hidden sm:inline">Equipos & Hardware</span></div>
+        <div class="w-8 sm:w-16 h-0.5 bg-slate-300"></div>
+        <div id="step-tab-3" class="flex items-center gap-2 text-slate-400 cursor-pointer" onclick="goToWizardStep(3)"><span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[11px]">3</span><span class="hidden sm:inline">Resumen & Cotización</span></div>
       </div>
 
-      <!-- Wizard Steps Content -->
-      <div class="p-6 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
-
-        <!-- PASO 1: MÓDULOS DIGITALES -->
+      <div class="p-6 overflow-y-auto flex-1 space-y-4">
         <div id="wizard-step-1" class="space-y-3">
           <div class="flex justify-between items-center mb-1">
-            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              <i data-lucide="layers" class="w-4 h-4 text-brand-500"></i> Selecciona los Módulos de Software que Requiere tu Operación
-            </h4>
+            <h4 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-brand-500"></i> Módulos de software para tu operación</h4>
             <span class="text-[11px] text-slate-500 font-mono">Suscripción mensual</span>
           </div>
-
           <div class="space-y-2.5">
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-brand-500 focus:ring-brand-500 border-slate-300 module-check" checked data-setup="2400" data-month="490" data-name="Menú Digital en Mesa (Código QR)">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Menú Digital en Mesa (Código QR)</p>
-                  <p class="text-[11px] text-slate-500">Carta con fotos HD, botones de pedido directo y llamado de mesero</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">$490 MXN<span class="text-[10px] text-slate-400 font-normal">/mes</span></span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-brand-500 focus:ring-brand-500 border-slate-300 module-check" checked data-setup="2900" data-month="590" data-name="Comandero para Celulares de Meseros (POS Móvil)">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Comandero para Meseros (Móvil PWA)</p>
-                  <p class="text-[11px] text-slate-500">Toma de comandas ágil desde cualquier smartphone o tablet en sala</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">$590 MXN<span class="text-[10px] text-slate-400 font-normal">/mes</span></span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-brand-500 focus:ring-brand-500 border-slate-300 module-check" checked data-setup="3500" data-month="690" data-name="Pantalla KDS Cocina y Barra en Vivo">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Pantalla para Cocina y Barra (KDS)</p>
-                  <p class="text-[11px] text-slate-500">Elimina el papel: comanda electrónica con cronómetro y timbres sonoros</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">$690 MXN<span class="text-[10px] text-slate-400 font-normal">/mes</span></span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-brand-500 focus:ring-brand-500 border-slate-300 module-check" checked data-setup="2900" data-month="590" data-name="Punto de Cobro, Caja y Arqueo Blindado">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Punto de Cobro, Caja y Arqueos Z</p>
-                  <p class="text-[11px] text-slate-500">División de cuentas, propinas, tickets térmicos y corte de turno con PIN</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">$590 MXN<span class="text-[10px] text-slate-400 font-normal">/mes</span></span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-brand-500 focus:ring-brand-500 border-slate-300 module-check" data-setup="3900" data-month="690" data-name="Control de Recetas, Escandallos e Inventario">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Control de Recetas, Escandallos y Almacén</p>
-                  <p class="text-[11px] text-slate-500">Cálculo de costo por porción, margen bruto y descuento de inventario automático</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">$690 MXN<span class="text-[10px] text-slate-400 font-normal">/mes</span></span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-brand-500/40 bg-orange-50/40 hover:border-brand-500 cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-brand-500 focus:ring-brand-500 border-slate-300 module-check" checked data-setup="1900" data-month="390" data-name="Notificaciones Push y Alertas (ntfy.sh / n8n)">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Avisos Push Inmediatos (ntfy / n8n)</p>
-                  <p class="text-[11px] text-slate-500">Vibración y alarma en celulares cuando hay platillos listos o llamados de comensales</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-brand-600">$390 MXN<span class="text-[10px] text-brand-400 font-normal">/mes</span></span>
-            </label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-[#f0641e] module-check" checked data-setup="2400" data-month="490" data-name="Menú Digital en Mesa (Código QR)"><div><p class="text-xs sm:text-sm font-bold">Menú Digital en Mesa (Código QR)</p><p class="text-[11px] text-slate-500">Carta con fotos HD, pedido directo y llamado de mesero</p></div></div><span class="text-xs font-mono font-bold">$490<span class="text-[10px] text-slate-400 font-normal">/mes</span></span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-[#f0641e] module-check" checked data-setup="2900" data-month="590" data-name="Comandero para Celulares de Meseros (POS Móvil)"><div><p class="text-xs sm:text-sm font-bold">Comandero para Meseros (Móvil PWA)</p><p class="text-[11px] text-slate-500">Toma de comandas desde cualquier smartphone o tablet</p></div></div><span class="text-xs font-mono font-bold">$590<span class="text-[10px] text-slate-400 font-normal">/mes</span></span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-[#f0641e] module-check" checked data-setup="3500" data-month="690" data-name="Pantalla KDS Cocina y Barra en Vivo"><div><p class="text-xs sm:text-sm font-bold">Pantalla para Cocina y Barra (KDS)</p><p class="text-[11px] text-slate-500">Comanda electrónica con cronómetro y timbre</p></div></div><span class="text-xs font-mono font-bold">$690<span class="text-[10px] text-slate-400 font-normal">/mes</span></span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-[#f0641e] module-check" checked data-setup="2900" data-month="590" data-name="Punto de Cobro, Caja y Arqueo Blindado"><div><p class="text-xs sm:text-sm font-bold">Punto de Cobro, Caja y Arqueos Z</p><p class="text-[11px] text-slate-500">División de cuentas, propinas, tickets y corte con PIN</p></div></div><span class="text-xs font-mono font-bold">$590<span class="text-[10px] text-slate-400 font-normal">/mes</span></span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-brand-500/50 bg-slate-50/70 cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-[#f0641e] module-check" data-setup="3900" data-month="690" data-name="Control de Recetas, Escandallos e Inventario"><div><p class="text-xs sm:text-sm font-bold">Recetas, Escandallos y Almacén</p><p class="text-[11px] text-slate-500">Costo por porción, margen y descuento de inventario</p></div></div><span class="text-xs font-mono font-bold">$690<span class="text-[10px] text-slate-400 font-normal">/mes</span></span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-brand-500/40 bg-brand-50/50 hover:border-brand-500 cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-[#f0641e] module-check" checked data-setup="1900" data-month="390" data-name="Notificaciones Push y Alertas (ntfy.sh / n8n)"><div><p class="text-xs sm:text-sm font-bold">Avisos Push Inmediatos</p><p class="text-[11px] text-slate-500">Vibración y alarma en celulares: platillos listos y llamados</p></div></div><span class="text-xs font-mono font-bold text-brand-600">$390<span class="text-[10px] text-brand-400 font-normal">/mes</span></span></label>
           </div>
         </div>
 
-        <!-- PASO 2: EQUIPOS Y HARDWARE -->
         <div id="wizard-step-2" class="space-y-3 hidden">
           <div class="flex justify-between items-center mb-1">
-            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              <i data-lucide="printer" class="w-4 h-4 text-indigo-600"></i> Equipamiento Físico y Estaciones (Opcional)
-            </h4>
-            <span class="text-[11px] text-slate-500 font-mono">Pago único de compra</span>
+            <h4 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4 text-indigo-600"></i> Equipo físico (opcional)</h4>
+            <span class="text-[11px] text-slate-500 font-mono">Pago único</span>
           </div>
-
           <div class="space-y-2.5">
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 hw-check" data-price="5800" data-name="Estación Pantalla de Cocina KDS (Tablet 10'' + Base metálica)">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Estación Pantalla KDS Cocina</p>
-                  <p class="text-[11px] text-slate-500">Tablet uso rudo 10" + soporte articulado de acero inoxidable + cargador continuo</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">+$5,800 MXN</span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 hw-check" checked data-price="3600" data-name="Impresora Térmica Rápida 80mm (WiFi/Red)">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Impresora Térmica 80mm de Alta Velocidad</p>
-                  <p class="text-[11px] text-slate-500">Conectividad WiFi/Red Ethernet para imprimir cuentas, pre-cuentas y tickets</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">+$3,600 MXN</span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 hw-check" data-price="2800" data-name="Comandero Portátil para Mesero (Terminal Industrial)">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Comandero Portátil para Mesero</p>
-                  <p class="text-[11px] text-slate-500">Dispositivo ergonómico resistente a caídas y salpicaduras con batería de 14h</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">+$2,800 MXN</span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 hw-check" checked data-price="1900" data-name="Cajón de Dinero Automático con Llave">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Cajón de Dinero Automático de Metal</p>
-                  <p class="text-[11px] text-slate-500">Apertura electrónica sincronizada con la impresora térmica de caja</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">+$1,900 MXN</span>
-            </label>
-
-            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 hw-check" data-price="1500" data-name="Displays Acrílicos QR para Mesas (Kit de 30)">
-                <div>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Displays Acrílicos QR para Mesas (Kit 30)</p>
-                  <p class="text-[11px] text-slate-500">Acrílico premium con tu marca y numeración de mesa grabada</p>
-                </div>
-              </div>
-              <span class="text-xs font-mono font-bold text-slate-800">+$1,500 MXN</span>
-            </label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-indigo-600 hw-check" data-price="5800" data-name="Estación Pantalla de Cocina KDS (Tablet 10'' + Base metálica)"><div><p class="text-xs sm:text-sm font-bold">Estación Pantalla KDS Cocina</p><p class="text-[11px] text-slate-500">Tablet uso rudo 10" + soporte de acero inoxidable + cargador</p></div></div><span class="text-xs font-mono font-bold">+$5,800</span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-indigo-600 hw-check" checked data-price="3600" data-name="Impresora Térmica Rápida 80mm (WiFi/Red)"><div><p class="text-xs sm:text-sm font-bold">Impresora Térmica 80mm</p><p class="text-[11px] text-slate-500">WiFi / Ethernet para cuentas, pre-cuentas y tickets</p></div></div><span class="text-xs font-mono font-bold">+$3,600</span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-indigo-600 hw-check" data-price="2800" data-name="Comandero Portátil para Mesero (Terminal Industrial)"><div><p class="text-xs sm:text-sm font-bold">Comandero Portátil para Mesero</p><p class="text-[11px] text-slate-500">Resistente a caídas y salpicaduras, batería de 14 h</p></div></div><span class="text-xs font-mono font-bold">+$2,800</span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-indigo-600 hw-check" checked data-price="1900" data-name="Cajón de Dinero Automático con Llave"><div><p class="text-xs sm:text-sm font-bold">Cajón de Dinero Automático</p><p class="text-[11px] text-slate-500">Apertura sincronizada con la impresora de caja</p></div></div><span class="text-xs font-mono font-bold">+$1,900</span></label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 bg-white cursor-pointer transition"><div class="flex items-center gap-3"><input type="checkbox" class="w-5 h-5 rounded accent-indigo-600 hw-check" data-price="1500" data-name="Displays Acrílicos QR para Mesas (Kit de 30)"><div><p class="text-xs sm:text-sm font-bold">Displays Acrílicos QR (Kit 30)</p><p class="text-[11px] text-slate-500">Con tu marca y número de mesa grabado</p></div></div><span class="text-xs font-mono font-bold">+$1,500</span></label>
           </div>
         </div>
 
-        <!-- PASO 3: RESUMEN Y COTIZACIÓN FINAL -->
         <div id="wizard-step-3" class="space-y-4 hidden">
-          <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-xl">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-              <div>
-                <span class="text-[10px] font-mono uppercase tracking-wider text-brand-400 font-bold">Cotización Personalizada</span>
-                <h4 class="font-outfit text-lg font-bold text-white">Resumen de Inversión</h4>
-              </div>
-              <span class="text-xs bg-slate-800 text-emerald-400 px-3 py-1 rounded-full font-mono font-bold">12% DESCUENTO PAQUETE</span>
+          <div class="bg-ink text-white rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3 gap-3">
+              <div><span class="eyebrow text-brand-400">Cotización personalizada</span><h4 class="font-display text-lg font-bold">Resumen de inversión</h4></div>
+              <span id="wizard-discount" class="text-[10px] bg-white/10 text-emerald-400 px-3 py-1 rounded-full font-mono font-bold text-center">12% DESC. 4+ MÓDULOS</span>
             </div>
-
-            <!-- Lista de selección -->
-            <div class="my-4 max-h-48 overflow-y-auto space-y-2 pr-1 text-xs" id="wizard-summary-list">
-              <!-- JS Inyecta selección -->
-            </div>
-
-            <!-- Desglose Financiero en MXN -->
-            <div class="pt-3 border-t border-slate-800 space-y-2 font-mono text-xs">
-              <div class="flex justify-between text-slate-400">
-                <span>Equipos físicos seleccionados (pago único):</span>
-                <span class="text-white font-bold" id="wizard-hw-total">$0 MXN</span>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>Implementación, configuración y capacitación:</span>
-                <span class="text-white font-bold" id="wizard-setup-total">$0 MXN</span>
-              </div>
-              <div class="pt-3 border-t border-slate-800 flex justify-between items-baseline">
-                <div>
-                  <span class="text-sm font-semibold text-slate-200 block font-sans">Suscripción Mensual:</span>
-                  <span class="text-[10px] text-slate-400 font-sans">Soporte técnico 24/7, actualizaciones y nube</span>
-                </div>
-                <div class="text-right">
-                  <span class="font-outfit font-black text-2xl sm:text-3xl text-brand-400" id="wizard-monthly-total">$0 MXN</span>
-                  <span class="text-[11px] text-slate-400 block font-sans">Facturación mensual en pesos</span>
-                </div>
+            <div class="my-4 max-h-48 overflow-y-auto space-y-2 pr-1 text-xs" id="wizard-summary-list"></div>
+            <div class="pt-3 border-t border-white/10 space-y-2 font-mono text-xs">
+              <div class="flex justify-between text-white/50 gap-3"><span>Equipo físico (pago único):</span><span class="text-white font-bold" id="wizard-hw-total">$0 MXN</span></div>
+              <div class="flex justify-between text-white/50 gap-3"><span>Implementación y capacitación:</span><span class="text-white font-bold" id="wizard-setup-total">$0 MXN</span></div>
+              <div class="pt-3 border-t border-white/10 flex justify-between items-baseline gap-3">
+                <div><span class="text-sm font-semibold text-white block font-sans">Suscripción mensual</span><span class="text-[10px] text-white/50 font-sans">Soporte, actualizaciones y nube</span></div>
+                <span class="font-display font-extrabold text-2xl sm:text-3xl text-brand-400" id="wizard-monthly-total">$0 MXN</span>
               </div>
             </div>
           </div>
-
-          <!-- Botón de Envío por WhatsApp -->
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div>
-              <h5 class="text-xs font-bold text-emerald-950">¿Listo para comenzar o probar una demostración?</h5>
-              <p class="text-[11px] text-emerald-800">Recibe la cotización formal por PDF o agenda una videollamada con un asesor.</p>
-            </div>
-            <button onclick="requestProposalWhatsApp()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
-              <i data-lucide="message-circle" class="w-4 h-4"></i>
-              <span>Enviar Cotización a WhatsApp</span>
-            </button>
+          <div class="bg-herb-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div><h5 class="text-xs font-bold text-emerald-950">¿Listo para empezar o ver una demostración?</h5><p class="text-[11px] text-emerald-800">Recibe la cotización formal o agenda una videollamada.</p></div>
+            <button onclick="requestProposalWhatsApp()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-herb-500 hover:bg-herb-600 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-95"><i data-lucide="message-circle" class="w-4 h-4"></i> Enviar a WhatsApp</button>
           </div>
         </div>
-
       </div>
 
-      <!-- Wizard Footer Controls -->
       <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-        <button id="wizard-btn-prev" onclick="wizardPrevStep()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition opacity-0 pointer-events-none">
-          &larr; Anterior
-        </button>
+        <button id="wizard-btn-prev" onclick="wizardPrevStep()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition opacity-0 pointer-events-none">&larr; Anterior</button>
         <div class="flex gap-2">
           <button type="button" onclick="closeQuoteWizard()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800">Cerrar</button>
-          <button id="wizard-btn-next" onclick="wizardNextStep()" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-xs transition active:scale-95 flex items-center gap-1.5">
-            <span>Siguiente</span> &rarr;
-          </button>
+          <button id="wizard-btn-next" onclick="wizardNextStep()" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs transition active:scale-95 flex items-center gap-1.5"><span>Siguiente</span> &rarr;</button>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- ARQUITECTURA TÉCNICA / INFRAESTRUCTURA -->
-  <section id="arquitectura" class="py-16 bg-white border-t border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row items-center justify-between gap-8">
-        <div>
-          <span class="text-xs font-bold font-mono text-slate-500 uppercase tracking-wider">Tranquilidad Operativa</span>
-          <h3 class="font-outfit text-2xl font-bold text-slate-900 mt-1">Garantía de Servicio Continuo y Sin Caídas</h3>
-          <p class="text-sm text-slate-600 mt-1">Tu negocio no se detiene si se corta el internet: el sistema puede funcionar de forma local en tu restaurante.</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-          <span class="px-3.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold border border-emerald-200 flex items-center gap-1.5">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Funciona sin internet externo
-          </span>
-          <span class="px-3.5 py-1.5 rounded-lg bg-blue-50 text-blue-800 text-xs font-semibold border border-blue-200 flex items-center gap-1.5">
-            <i data-lucide="smartphone" class="w-4 h-4 text-blue-600"></i> Usa cualquier celular o tablet
-          </span>
-          <span class="px-3.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-200 flex items-center gap-1.5">
-            <i data-lucide="printer" class="w-4 h-4 text-amber-600"></i> Compatible con impresoras térmicas
-          </span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="bg-slate-900 text-slate-400 text-xs py-12 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold">
-          <i data-lucide="utensils" class="w-4 h-4"></i>
-        </div>
-        <div>
-          <span class="text-white font-outfit font-bold text-base">GastroFlow OS</span>
-          <p class="text-[11px] text-slate-500">Solución Integral de Software y Equipamiento para Restaurantes</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-6 font-medium">
-        <a href="/cliente" class="hover:text-white transition">Menú QR</a>
-        <a href="/pos" class="hover:text-white transition">Comandero</a>
-        <a href="/kds" class="hover:text-white transition">Cocina KDS</a>
-        <a href="/cashier" class="hover:text-white transition">Caja</a>
-        <a href="/catalogo" class="hover:text-white transition">Fichas Técnicas</a>
-      </div>
-      <div>
-        <span class="font-mono text-slate-500">&copy; 2026 GastroFlow OS. Todos los derechos reservados.</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- SCRIPT LÓGICA INTERACTIVA -->
   <script>
-    let currentWizardStep = 1;
+  /* =====================================================================
+     Utilidades de los clips
+     ===================================================================== */
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const money = n => '$' + n.toLocaleString('es-MX');
+  const icons = () => window.lucide && lucide.createIcons();
+  function tap(el){ if(!el) return; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap'); }
 
-    function openQuoteWizard() {
-      document.getElementById('quote-wizard-modal').classList.remove('hidden');
-      goToWizardStep(1);
-      updateWizardQuote();
-      lucide.createIcons();
+  // Ejecuta una secuencia [ms, fn] en bucle. Devuelve { stop, pause, resume }.
+  function loop(steps, onLoop){
+    let i = 0, t = null, alive = true, paused = false, remaining = 0, startedAt = 0;
+    const run = (delay) => {
+      if(!alive) return;
+      startedAt = Date.now(); remaining = delay;
+      t = setTimeout(() => {
+        if(!alive || paused) return;
+        const fn = steps[i][1]; fn && fn();
+        i++;
+        if(i >= steps.length){ i = 0; onLoop && onLoop(); }
+        run(steps[i][0]);
+      }, delay);
+    };
+    run(steps[0][0]);
+    return {
+      stop(){ alive = false; clearTimeout(t); },
+      pause(){ if(paused) return; paused = true; clearTimeout(t); remaining = Math.max(0, remaining - (Date.now() - startedAt)); },
+      resume(){ if(!paused || !alive) return; paused = false; run(remaining); }
+    };
+  }
+
+  /* =====================================================================
+     HERO: un pedido recorre Mesa → Cocina → Mesero → Caja
+     ===================================================================== */
+  const flowSteps = [
+    { cap:'El cliente escanea el QR y arma su pedido desde la mesa.', dur:3000 },
+    { cap:'Llega al instante a la pantalla de cocina, con semáforo de tiempo.', dur:3200 },
+    { cap:'Al marcar "Listo", el celular del mesero vibra.', dur:2600 },
+    { cap:'Caja divide la cuenta, cobra y cierra la mesa.', dur:3000 }
+  ];
+  const fc = i => document.getElementById('fc-' + i);
+
+  function flowRender(stage){
+    // estado base de todas las tarjetas
+    fc(0).innerHTML = `
+      <div class="flex justify-between items-center p-1.5 rounded-lg bg-[#faf6f0]"><span>2× Tacos al pastor</span><b class="font-mono">$145</b></div>
+      <div class="flex justify-between items-center p-1.5 rounded-lg bg-[#faf6f0]"><span>1× Agua de jamaica</span><b class="font-mono">$45</b></div>
+      <div id="f0-btn" class="tap mt-1 text-center py-1.5 rounded-lg bg-ink/10 text-ink/40 font-bold">Enviar pedido</div>`;
+    fc(1).innerHTML = `<div class="h-full rounded-xl border-2 border-dashed border-[#e6dccd] flex items-center justify-center text-ink/30 font-semibold">Sin comandas</div>`;
+    fc(2).innerHTML = `<div class="h-full rounded-xl bg-[#faf6f0] flex flex-col items-center justify-center text-ink/30 gap-1"><i data-lucide="smartphone" class="w-6 h-6"></i><span class="font-semibold">En espera</span></div>`;
+    fc(3).innerHTML = `<div class="h-full rounded-xl bg-[#faf6f0] flex items-center justify-center text-ink/30 font-semibold">Mesa 7 abierta</div>`;
+    icons();
+  }
+
+  function flowStart(){
+    const cards = document.querySelectorAll('.flow-card');
+    const segs = document.querySelectorAll('#flow-segs .seg');
+    const cap = $('#flow-caption');
+    const setStage = (s) => {
+      cards.forEach((c, i) => { c.classList.toggle('is-on', i === s); c.classList.toggle('is-done', i < s); });
+      segs.forEach((g, i) => { g.className = 'seg' + (i < s ? ' full' : ''); if(i === s){ g.style.setProperty('--d', flowSteps[s].dur + 'ms'); void g.offsetWidth; g.classList.add('run'); } });
+      cap.textContent = flowSteps[s].cap;
+    };
+    const steps = [
+      [10,   () => { flowRender(); setStage(0); }],
+      [1100, () => { const b = $('#f0-btn'); b.className = 'tap mt-1 text-center py-1.5 rounded-lg bg-brand-500 text-white font-bold'; }],
+      [700,  () => tap($('#f0-btn'))],
+      [600,  () => { $('#f0-btn').innerHTML = '✓ Enviado · #128'; $('#f0-btn').className = 'mt-1 text-center py-1.5 rounded-lg bg-herb-500 text-white font-bold pop'; }],
+      [600,  () => { setStage(1); fc(1).innerHTML = `
+          <div id="f1-t" class="slide-in h-full rounded-xl border-2 t-ok p-2 flex flex-col">
+            <div class="flex justify-between font-mono font-bold"><span>#128 · M7</span><span id="f1-clock">00:12</span></div>
+            <div class="mt-1.5 space-y-0.5"><div>2× Tacos al pastor</div><div class="text-ink/50">↳ sin cebolla</div><div>1× Agua de jamaica</div></div>
+            <div id="f1-btn" class="tap mt-auto text-center py-1 rounded-md bg-ink text-white font-bold">Listo</div>
+          </div>`; }],
+      [1000, () => { $('#f1-clock').textContent = '06:40'; }],
+      [900,  () => { $('#f1-t').className = 'h-full rounded-xl border-2 t-warn p-2 flex flex-col'; $('#f1-clock').textContent = '09:05'; }],
+      [700,  () => tap($('#f1-btn'))],
+      [500,  () => { $('#f1-btn').textContent = '✓ Listo'; $('#f1-btn').className = 'mt-auto text-center py-1 rounded-md bg-herb-500 text-white font-bold pop'; }],
+      [500,  () => { setStage(2); fc(2).innerHTML = `
+          <div class="h-full rounded-xl bg-ink p-2 flex flex-col">
+            <div class="text-white/50 font-mono text-[10px] text-center">14:32</div>
+            <div class="slide-in mt-2 rounded-lg bg-white/95 p-2">
+              <div class="flex items-center gap-1.5 font-bold"><span class="w-4 h-4 rounded bg-brand-500 text-white flex items-center justify-center text-[9px]">G</span>Orden lista</div>
+              <div class="text-ink/60 mt-0.5">#128 · Mesa 7 · recoger en pase</div>
+            </div>
+            <div class="mt-auto text-center text-amber-300 font-bold animate-pulse">≋ vibrando ≋</div>
+          </div>`; }],
+      [2400, () => { setStage(3); fc(3).innerHTML = `
+          <div class="h-full flex flex-col">
+            <div class="flex justify-between"><span class="text-ink/60">Total mesa 7</span><b class="font-mono">$190</b></div>
+            <div id="f3-split" class="mt-1.5 grid grid-cols-2 gap-1"><div class="p-1.5 rounded-lg bg-[#faf6f0] text-center">Persona 1</div><div class="p-1.5 rounded-lg bg-[#faf6f0] text-center">Persona 2</div></div>
+            <div id="f3-btn" class="tap mt-auto text-center py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Cobrar</div>
+          </div>`; }],
+      [900,  () => { $('#f3-split').innerHTML = '<div class="p-1.5 rounded-lg bg-indigo-50 text-center font-mono font-bold pop">$95</div><div class="p-1.5 rounded-lg bg-indigo-50 text-center font-mono font-bold pop">$95</div>'; }],
+      [900,  () => tap($('#f3-btn'))],
+      [500,  () => { $('#f3-btn').textContent = '✓ Cobrado · Mesa libre'; $('#f3-btn').className = 'mt-auto text-center py-1.5 rounded-lg bg-herb-500 text-white font-bold pop'; segs[3].className = 'seg full'; }],
+      [1800, null]
+    ];
+    return loop(steps);
+  }
+
+  /* =====================================================================
+     VITRINA: módulos con mini clip + demo en vivo
+     ===================================================================== */
+  const MODULES = [
+    { id:'qr', name:'Menú QR', short:'Autoservicio desde la mesa', icon:'qr-code', color:'#f0641e', url:'/cliente', device:'phone', liveDev:'phone',
+      title:'Menú digital y pedidos QR', tag:'Autoservicio',
+      desc:'El cliente escanea, ve platillos con foto, filtra por alérgenos y manda su pedido directo a cocina, sin esperar al mesero.',
+      feats:['Sin descargas: abre en Safari o Chrome','Carrito con notas de preparación','Botón para llamar al mesero o pedir la cuenta','Precios y disponibilidad al instante'] },
+    { id:'pos', name:'Comandero', short:'Meseros toman orden en la mesa', icon:'smartphone', color:'#3b82f6', url:'/pos', device:'phone', liveDev:'phone',
+      title:'Comandero móvil para meseros', tag:'PWA meseros',
+      desc:'Levanta pedidos a pie de mesa desde cualquier celular, con modificadores y envío directo a barra o cocina.',
+      feats:['Funciona en iOS y Android','Modificadores: término, salsas, extras','Mesas por zona: Terraza, Salón, Barra','Aviso cuando el platillo está listo'] },
+    { id:'kds', name:'Cocina KDS', short:'Comandas en pantalla, sin papel', icon:'chef-hat', color:'#1f8a5b', url:'/kds', device:'tablet', liveDev:'desktop',
+      title:'Pantalla de cocina y barra (KDS)', tag:'Tiempo real',
+      desc:'Las comandas llegan en orden de llegada con semáforo de tiempo y timbre. Al marcar "Listo", el mesero recibe aviso.',
+      feats:['Semáforo: verde, ámbar y rojo (+15 min)','Filtro por estación: calientes, fríos, bar','Aviso automático al mesero','Adiós a impresoras de comanda y rollos'] },
+    { id:'caja', name:'Caja', short:'Cobros, propinas y cortes', icon:'credit-card', color:'#6366f1', url:'/cashier', device:'tablet', liveDev:'tablet',
+      title:'Terminal de caja y cobros', tag:'Punto de venta',
+      desc:'Cobra en efectivo, tarjeta o transferencia; divide cuentas, maneja propinas y haz cortes X y Z sin descuadres.',
+      feats:['Cobro multiforma','División de cuenta por persona o artículo','Descuentos y cancelaciones con PIN de supervisor','Corte X y Z con propinas'] },
+    { id:'recetas', name:'Recetas y costos', short:'Costo y margen por platillo', icon:'scale', color:'#a855f7', url:'/catalogo', device:'tablet', liveDev:'desktop',
+      title:'Escandallos y fichas técnicas', tag:'Rentabilidad',
+      desc:'Digitaliza las recetas del chef: costo por porción, margen real y descuento de inventario con cada venta.',
+      feats:['Costo y margen bruto automáticos','Bitácora de mermas','Ficha con foto y emplatado','Alertas de existencia mínima'] },
+    { id:'staff', name:'Personal', short:'Roles, PIN y turnos', icon:'users', color:'#e11d48', url:'/staff', device:'phone', liveDev:'tablet',
+      title:'Control de personal y turnos', tag:'Gestión',
+      desc:'Perfiles por rol (admin, capitán, mesero, cocina, caja), entrada con PIN de 4 dígitos y auditoría de cada acción.',
+      feats:['Permisos por rol','Entrada rápida con PIN','Historial de auditoría contra fugas','Ventas y productividad por persona'] },
+    { id:'alertas', name:'Avisos al personal', short:'Notificaciones al celular', icon:'bell-ring', color:'#e8a317', url:'/alerts', device:'phone', liveDev:'desktop',
+      title:'Avisos inmediatos al personal', tag:'En vivo',
+      desc:'Cuando una mesa pide atención, un platillo sale o se acaba un insumo, el responsable recibe la notificación al momento.',
+      feats:['Canales: meseros, cocina, barra, almacén','Vibración y sonido en el celular','Menos tiempo muerto entre cocina y mesa','Panel en vivo de llamados'] }
+  ];
+
+  // ---- Pantallas de cada clip. Cada una dibuja el estado inicial y regresa [pasos, subtítulos]
+  const CLIPS = {
+    qr(s, say){
+      s.innerHTML = `
+        <div class="sb"><span>14:30</span><span>●●● 5G</span></div>
+        <div class="px-4 pt-2"><div class="text-[10px] text-ink/50 font-semibold">La Cantina · Mesa 7</div><div class="font-display text-[17px] font-extrabold">¿Qué se te antoja?</div></div>
+        <div class="flex gap-1.5 px-4 mt-2"><span class="px-2 py-1 rounded-full bg-ink text-white font-bold">Tacos</span><span class="px-2 py-1 rounded-full bg-[#f3ede4]">Bebidas</span><span class="px-2 py-1 rounded-full bg-[#f3ede4]">Postres</span></div>
+        <div class="px-3 mt-3 space-y-2">
+          ${[['Tacos al pastor','3 pzas · piña y cilantro',145,'#f7b267'],['Gringa de arrachera','Queso gratinado',165,'#e07a5f'],['Agua de jamaica','500 ml',45,'#c1121f']].map((it,i)=>`
+          <div class="flex items-center gap-2.5 p-2 rounded-2xl bg-[#faf6f0]">
+            <div class="w-11 h-11 rounded-xl flex-shrink-0" style="background:linear-gradient(135deg,${it[3]},#3d2b1f)"></div>
+            <div class="flex-1 min-w-0"><div class="font-bold truncate">${it[0]}</div><div class="text-[9px] text-ink/50">${it[1]}</div><div class="font-mono font-bold mt-0.5">${money(it[2])}</div></div>
+            <div id="qr-add-${i}" class="tap w-7 h-7 rounded-full bg-brand-500 text-white flex items-center justify-center text-base font-bold">+</div>
+          </div>`).join('')}
+        </div>
+        <div id="qr-cart" class="absolute left-3 right-3 bottom-3 rounded-2xl bg-ink text-white px-3.5 py-3 flex justify-between items-center translate-y-24 transition-transform duration-500">
+          <span id="qr-cart-l" class="font-bold">1 artículo</span><span id="qr-cart-r" class="font-mono font-bold">$145 →</span>
+        </div>`;
+      const cart = $('#qr-cart', s), L = $('#qr-cart-l', s), R = $('#qr-cart-r', s);
+      return [
+        [600,  () => say('El cliente abre el menú escaneando el QR de su mesa')],
+        [1300, () => { tap($('#qr-add-0', s)); }],
+        [300,  () => { cart.style.transform = 'translateY(0)'; say('Agrega platillos con un toque'); }],
+        [1300, () => { tap($('#qr-add-2', s)); L.textContent = '2 artículos'; R.textContent = '$190 →'; }],
+        [1400, () => { tap(cart); cart.classList.replace('bg-ink','bg-brand-500'); L.textContent = 'Enviando a cocina…'; R.textContent = ''; say('Lo manda directo a cocina, sin esperar al mesero'); }],
+        [1100, () => { cart.classList.replace('bg-brand-500','bg-herb-500'); L.innerHTML = '✓ Pedido #128 enviado'; R.textContent = '~12 min'; }],
+        [2200, null]
+      ];
+    },
+
+    pos(s, say){
+      s.innerHTML = `
+        <div class="sb"><span>14:31</span><span>●●● 5G</span></div>
+        <div class="px-4 pt-1 flex justify-between items-center"><div><div class="text-[10px] text-ink/50 font-semibold">Ana · Mesera</div><div class="font-display text-[16px] font-extrabold" id="pos-h">Terraza</div></div><span class="px-2 py-1 rounded-lg bg-blue-50 text-blue-600 font-bold">3 abiertas</span></div>
+        <div id="pos-body" class="px-3 mt-3"></div>
+        <div id="pos-send" class="tap absolute left-3 right-3 bottom-3 rounded-2xl bg-blue-600 text-white text-center py-3 font-bold translate-y-24 transition-transform duration-500">Enviar a cocina</div>`;
+      const body = $('#pos-body', s), send = $('#pos-send', s);
+      const grid = () => { body.innerHTML = `<div class="grid grid-cols-3 gap-2">${[1,2,3,4,5,6].map(n=>`<div id="pos-m${n}" class="tap aspect-square rounded-2xl border ${[2,5].includes(n)?'bg-blue-50 border-blue-200 text-blue-700':'bg-[#faf6f0] border-transparent'} flex flex-col items-center justify-center font-bold"><span class="font-display text-lg">${n}</span><span class="text-[8px] font-semibold opacity-60">${[2,5].includes(n)?'ocupada':'libre'}</span></div>`).join('')}</div>`; };
+      const row = (n, name, mod, p) => `<div class="slide-in flex justify-between items-start p-2 rounded-xl bg-[#faf6f0]"><div><b>${n}× ${name}</b>${mod?`<div class="text-[9px] text-blue-600 font-semibold">↳ ${mod}</div>`:''}</div><b class="font-mono">${money(p)}</b></div>`;
+      return [
+        [10,   () => { grid(); $('#pos-h', s).textContent = 'Terraza'; send.style.transform = 'translateY(6rem)'; send.textContent = 'Enviar a cocina'; send.className = 'tap absolute left-3 right-3 bottom-3 rounded-2xl bg-blue-600 text-white text-center py-3 font-bold transition-transform duration-500'; send.style.transform='translateY(6rem)'; say('El mesero elige la mesa desde su celular'); }],
+        [1300, () => tap($('#pos-m4', s))],
+        [500,  () => { $('#pos-h', s).textContent = 'Mesa 4 · Terraza'; body.innerHTML = '<div class="space-y-1.5" id="pos-list"></div>'; say('Levanta la orden con modificadores'); }],
+        [700,  () => { $('#pos-list', s).insertAdjacentHTML('beforeend', row(2,'Arrachera 300 g','Término medio',598)); }],
+        [900,  () => { $('#pos-list', s).insertAdjacentHTML('beforeend', row(1,'Guacamole','Sin cebolla',120)); }],
+        [900,  () => { $('#pos-list', s).insertAdjacentHTML('beforeend', row(2,'Cerveza clara','Michelada',150)); send.style.transform = 'translateY(0)'; }],
+        [1200, () => { tap(send); }],
+        [400,  () => { send.className = 'absolute left-3 right-3 bottom-3 rounded-2xl bg-herb-500 text-white text-center py-3 font-bold transition-transform duration-500 pop'; send.textContent = '✓ Enviado a Parrilla y Barra'; say('La comanda se reparte sola a cada estación'); }],
+        [2200, null]
+      ];
+    },
+
+    kds(s, say){
+      s.innerHTML = `
+        <div class="flex justify-between items-center px-4 py-2.5 bg-ink text-white"><span class="font-display font-bold text-[13px]">Cocina · Calientes</span><span class="font-mono text-white/60" id="kds-n">3 en fila</span></div>
+        <div class="grid grid-cols-3 gap-2.5 p-3" id="kds-g"></div>`;
+      const g = $('#kds-g', s);
+      const t = (id, mesa, mins, items, cls) => `<div id="${id}" class="rounded-xl border-2 ${cls} p-2.5 flex flex-col min-h-[78%]">
+          <div class="flex justify-between font-mono font-bold"><span>${mesa}</span><span class="clk">${mins}</span></div>
+          <div class="mt-1.5 space-y-0.5 flex-1">${items}</div>
+          <div class="tap text-center py-1.5 rounded-lg bg-ink text-white font-bold mt-2 btn">Listo</div></div>`;
+      const start = () => {
+        g.innerHTML = t('k1','#125 · M2','16:20','<div>1× Arrachera</div><div class="opacity-60">↳ bien cocida</div><div>1× Papas</div>','t-late')
+                    + t('k2','#126 · M5','08:10','<div>2× Enchiladas</div><div class="opacity-60">↳ verdes</div>','t-warn')
+                    + t('k3','#127 · M9','02:45','<div>3× Tacos pastor</div><div>1× Quesadilla</div>','t-ok');
+        $('#kds-n', s).textContent = '3 en fila';
+      };
+      return [
+        [10,   () => { start(); say('Las comandas llegan en orden, con semáforo de tiempo'); }],
+        [1800, () => { tap($('#k1 .btn', s)); }],
+        [450,  () => { $('#k1', s).classList.add('slide-out'); say('Al marcar "Listo", el mesero recibe aviso'); }],
+        [500,  () => { $('#k1', s).remove(); $('#k2 .clk', s).textContent = '08:40'; }],
+        [900,  () => { g.insertAdjacentHTML('beforeend', t('k4','#128 · M7','00:05','<div>2× Tacos pastor</div><div class="opacity-60">↳ sin cebolla</div><div>1× Jamaica</div>','t-ok')); $('#k4', s).classList.add('slide-in'); $('#kds-n', s).textContent = '🔔 nueva · 3 en fila'; say('Entra un pedido nuevo con timbre'); }],
+        [1500, () => { $('#k3', s).className = $('#k3', s).className.replace('t-ok','t-warn'); $('#k3 .clk', s).textContent = '07:30'; say('Si se tarda, el color cambia: verde, ámbar, rojo'); }],
+        [2200, null]
+      ];
+    },
+
+    caja(s, say){
+      s.innerHTML = `
+        <div class="grid grid-cols-[1.1fr_1fr] h-full">
+          <div class="p-3.5 border-r border-[#efe7dc] flex flex-col">
+            <div class="flex justify-between items-center"><span class="font-display font-bold text-[13px]">Mesa 4</span><span class="text-ink/50">Ana</span></div>
+            <div class="mt-2 space-y-1.5 flex-1">
+              <div class="flex justify-between"><span>2× Arrachera 300 g</span><b class="font-mono">$598</b></div>
+              <div class="flex justify-between"><span>1× Guacamole</span><b class="font-mono">$120</b></div>
+              <div class="flex justify-between"><span>2× Michelada</span><b class="font-mono">$150</b></div>
+              <div class="flex justify-between"><span>1× Flan</span><b class="font-mono">$72</b></div>
+            </div>
+            <div class="border-t border-dashed border-[#e2d8ca] pt-2 flex justify-between items-baseline"><span class="text-ink/60">Total</span><b class="font-display text-[18px]">$940</b></div>
+          </div>
+          <div class="p-3.5 flex flex-col bg-[#faf6f0]" id="cj-r"></div>
+        </div>`;
+      const r = $('#cj-r', s);
+      return [
+        [10,   () => { r.innerHTML = `<div class="font-bold mb-2">Cobro</div><div id="cj-split" class="tap py-2 rounded-xl bg-white border border-[#e6dccd] text-center font-bold">Dividir cuenta</div><div class="grid grid-cols-3 gap-1.5 mt-2" id="cj-pay">${['Efectivo','Tarjeta','Transf.'].map((p,i)=>`<div id="cj-p${i}" class="tap py-2 rounded-xl bg-white border border-[#e6dccd] text-center font-semibold">${p}</div>`).join('')}</div><div id="cj-tip" class="mt-2 text-ink/50"></div><div id="cj-go" class="tap mt-auto py-2.5 rounded-xl bg-indigo-600 text-white text-center font-bold">Cobrar $940</div>`; say('La caja recibe la cuenta completa de la mesa'); }],
+        [1300, () => tap($('#cj-split', s))],
+        [400,  () => { $('#cj-split', s).outerHTML = `<div class="grid grid-cols-2 gap-1.5 pop"><div class="py-2 rounded-xl bg-indigo-600 text-white text-center font-mono font-bold">P1 · $470</div><div class="py-2 rounded-xl bg-white border border-indigo-200 text-center font-mono font-bold">P2 · $470</div></div>`; $('#cj-go', s).textContent = 'Cobrar $470'; say('Divide la cuenta entre comensales'); }],
+        [1200, () => { tap($('#cj-p1', s)); $('#cj-p1', s).className = 'tap py-2 rounded-xl bg-indigo-50 border border-indigo-400 text-indigo-700 text-center font-bold'; }],
+        [700,  () => { $('#cj-tip', s).innerHTML = 'Propina <b class="text-ink">10% · $47</b>'; $('#cj-go', s).textContent = 'Cobrar $517'; say('Cobra con tarjeta y registra la propina'); }],
+        [1100, () => tap($('#cj-go', s))],
+        [450,  () => { $('#cj-go', s).className = 'mt-auto py-2.5 rounded-xl bg-herb-500 text-white text-center font-bold pop'; $('#cj-go', s).textContent = '✓ Cobrado · ticket impreso'; say('Todo queda listo para el corte X y Z'); }],
+        [2200, null]
+      ];
+    },
+
+    recetas(s, say){
+      const ing = [['Tortilla de maíz','3 pzas',4.50],['Carne al pastor','120 g',22.80],['Piña','30 g',1.60],['Cebolla y cilantro','20 g',1.10],['Salsa','30 ml',2.40]];
+      s.innerHTML = `
+        <div class="grid grid-cols-[1.25fr_1fr] h-full">
+          <div class="p-3.5 border-r border-[#efe7dc]">
+            <div class="font-display font-bold text-[13px]">Tacos al pastor <span class="text-ink/40 font-sans font-semibold">· 3 pzas</span></div>
+            <div class="mt-2 space-y-1" id="rc-l"></div>
+          </div>
+          <div class="p-3.5 bg-[#faf6f0] flex flex-col gap-2.5">
+            <div><div class="text-ink/50">Costo por porción</div><div class="font-display text-[20px] font-extrabold" id="rc-c">$0.00</div></div>
+            <div><div class="text-ink/50">Precio de venta</div><div class="font-display text-[15px] font-bold">$145.00</div></div>
+            <div><div class="flex justify-between text-ink/50"><span>Margen</span><b id="rc-m" class="text-purple-700">0%</b></div><div class="h-2.5 rounded-full bg-white mt-1 overflow-hidden"><div id="rc-b" class="bar-fill h-full rounded-full bg-purple-500" style="width:0"></div></div></div>
+            <div id="rc-alert" class="mt-auto"></div>
+          </div>
+        </div>`;
+      let sum = 0;
+      const add = (i) => { const [n,q,c] = ing[i]; sum += c; $('#rc-l', s).insertAdjacentHTML('beforeend', `<div class="slide-in flex justify-between p-1.5 rounded-lg bg-[#faf6f0]"><span>${n} <span class="text-ink/40">${q}</span></span><b class="font-mono">$${c.toFixed(2)}</b></div>`); $('#rc-c', s).textContent = '$' + sum.toFixed(2); };
+      return [
+        [500, () => { say('La receta del chef, costeada ingrediente por ingrediente'); add(0); }],
+        [600, () => add(1)], [600, () => add(2)], [600, () => add(3)], [600, () => add(4)],
+        [700, () => { const m = Math.round((1 - sum / 145) * 100); $('#rc-m', s).textContent = m + '%'; $('#rc-b', s).style.width = m + '%'; say('Calcula al momento el costo y el margen real'); }],
+        [1700, () => { $('#rc-alert', s).innerHTML = '<div class="slide-in p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold">⚠ Piña: quedan 2 kg (mínimo 3 kg)</div>'; say('Y avisa cuando un insumo llega a su mínimo'); }],
+        [2400, null]
+      ];
+    },
+
+    staff(s, say){
+      s.innerHTML = `
+        <div class="sb"><span>13:58</span><span>●●● 5G</span></div>
+        <div id="st-b" class="px-4 pt-6 flex flex-col items-center h-[calc(100%-30px)]"></div>`;
+      const b = $('#st-b', s);
+      const pad = () => { b.innerHTML = `<div class="w-12 h-12 rounded-2xl bg-ink text-brand-400 flex items-center justify-center font-display font-extrabold text-lg">G</div><div class="mt-3 font-display font-bold text-[14px]">Ingresa tu PIN</div><div class="flex gap-2.5 mt-3" id="st-d">${'<span class="w-3 h-3 rounded-full border-2 border-ink/30"></span>'.repeat(4)}</div><div class="grid grid-cols-3 gap-2 mt-5 w-full px-3">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>`<div class="tap ${k===''?'invisible':''} h-10 rounded-2xl bg-[#f3ede4] flex items-center justify-center font-display text-[15px] font-bold" data-k="${k}">${k}</div>`).join('')}</div>`; };
+      const dot = (i, k) => { tap(b.querySelector(`[data-k="${k}"]`)); b.querySelectorAll('#st-d span')[i].className = 'w-3 h-3 rounded-full bg-brand-500 pop'; };
+      return [
+        [10,  () => { pad(); say('Cada persona entra con su PIN de 4 dígitos'); }],
+        [900, () => dot(0, 4)], [400, () => dot(1, 7)], [400, () => dot(2, 1)], [400, () => dot(3, 9)],
+        [600, () => { b.innerHTML = `<div class="pop w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-display font-extrabold text-lg">A</div><div class="mt-2 font-display font-bold text-[15px]">Hola, Ana</div><span class="mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold">Mesera · Terraza</span><div class="mt-3 w-full rounded-2xl bg-herb-50 border border-emerald-200 p-2.5 text-center"><b class="text-herb-600">✓ Turno iniciado 13:58</b></div><div class="w-full mt-3 text-[10px] font-semibold text-ink/50">Auditoría</div><div id="st-log" class="w-full mt-1 space-y-1 font-mono text-[9px]"></div>`; say('Su rol define lo que puede hacer'); }],
+        [900, () => $('#st-log', s).insertAdjacentHTML('beforeend','<div class="slide-in p-1.5 rounded-lg bg-[#faf6f0]">13:58 Ana · inicio de turno</div>')],
+        [700, () => $('#st-log', s).insertAdjacentHTML('beforeend','<div class="slide-in p-1.5 rounded-lg bg-[#faf6f0]">14:12 Ana · abre mesa 4</div>')],
+        [700, () => { $('#st-log', s).insertAdjacentHTML('beforeend','<div class="slide-in p-1.5 rounded-lg bg-amber-50 text-amber-800">14:40 Luis (sup.) · autoriza desc. 10%</div>'); say('Y todo queda registrado en la auditoría'); }],
+        [2400, null]
+      ];
+    },
+
+    alertas(s, say){
+      s.innerHTML = `
+        <div class="absolute inset-0" style="background:linear-gradient(160deg,#2b211a,#17130f 60%,#3a2414)"></div>
+        <div class="relative text-white text-center pt-12"><div class="text-[10px] text-white/60 font-semibold">martes 22 de diciembre</div><div class="font-display text-[46px] font-bold leading-none mt-1">14:32</div></div>
+        <div id="al-l" class="relative px-3 mt-5 space-y-2"></div>`;
+      const l = $('#al-l', s);
+      const n = (icon, bg, t, d) => { l.insertAdjacentHTML('afterbegin', `<div class="slide-in rounded-2xl bg-white/90 backdrop-blur p-2.5 flex gap-2 items-start"><span class="w-7 h-7 rounded-lg flex items-center justify-center text-white flex-shrink-0" style="background:${bg}">${icon}</span><div class="min-w-0"><div class="flex justify-between gap-2"><b>${t}</b><span class="text-ink/40 text-[9px]">ahora</span></div><div class="text-ink/60 text-[10px]">${d}</div></div></div>`); };
+      return [
+        [10,   () => { l.innerHTML = ''; say('Cada aviso llega al celular de quien le toca'); }],
+        [900,  () => { n('🙋','#f0641e','Mesa 7 llama al mesero','Terraza · Ana'); }],
+        [1500, () => { n('🍽','#1f8a5b','Orden #128 lista','Recoger en pase · Mesa 7'); say('Sin gritos ni timbres: vibra y suena'); }],
+        [1500, () => { n('📦','#e8a317','Stock bajo: aguacate','Almacén · quedan 1.5 kg'); say('Cocina, barra, meseros y almacén, cada quien su canal'); }],
+        [1400, () => { n('🧾','#6366f1','Mesa 4 pide la cuenta','Caja · $940'); }],
+        [2200, null]
+      ];
     }
+  };
 
-    function closeQuoteWizard() {
-      document.getElementById('quote-wizard-modal').classList.add('hidden');
-    }
+  // ---- Controlador de la vitrina
+  const SC = { idx:0, clip:null, timer:null, paused:false, userPaused:false, visible:false, cycle:9000 };
+  const tabsEl = $('#mod-tabs'), devEl = $('#stage-device'), infoEl = $('#stage-info'), capEl = $('#stage-caption');
 
-    function goToWizardStep(step) {
-      currentWizardStep = step;
-      [1, 2, 3].forEach(s => {
-        const sec = document.getElementById(`wizard-step-${s}`);
-        const tab = document.getElementById(`step-tab-${s}`);
-        if (s === step) {
-          sec.classList.remove('hidden');
-          tab.className = 'flex items-center gap-2 text-brand-600 font-bold cursor-pointer';
-          tab.querySelector('span:first-child').className = 'w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center text-[11px]';
-        } else if (s < step) {
-          sec.classList.add('hidden');
-          tab.className = 'flex items-center gap-2 text-emerald-600 font-bold cursor-pointer';
-          tab.querySelector('span:first-child').className = 'w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px]';
-        } else {
-          sec.classList.add('hidden');
-          tab.className = 'flex items-center gap-2 text-slate-400 font-bold cursor-pointer';
-          tab.querySelector('span:first-child').className = 'w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[11px]';
-        }
-      });
+  function renderTabs(){
+    tabsEl.innerHTML = MODULES.map((m, i) => `
+      <button role="tab" aria-selected="false" data-i="${i}" class="mod-tab snap-start flex-shrink-0 w-[220px] lg:w-full text-left px-4 py-3 rounded-2xl border border-transparent hover:bg-white/5">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${m.color}22;color:${m.color}"><i data-lucide="${m.icon}" class="w-[18px] h-[18px]"></i></span>
+          <span class="min-w-0"><span class="block font-bold text-sm">${m.name}</span><span class="block text-[12px] text-white/50 truncate">${m.short}</span></span>
+        </div>
+        <div class="mod-bar mt-3"><i></i></div>
+      </button>`).join('');
+    tabsEl.querySelectorAll('.mod-tab').forEach(b => b.addEventListener('click', () => { select(+b.dataset.i, true); }));
+    document.getElementById('footer-demos').innerHTML = MODULES.map((m, i) => `<li><button class="hover:text-white transition text-left" onclick="openLive(${i})">${m.name}</button></li>`).join('');
+  }
 
-      const prevBtn = document.getElementById('wizard-btn-prev');
-      const nextBtn = document.getElementById('wizard-btn-next');
-
-      if (step === 1) {
-        prevBtn.classList.add('opacity-0', 'pointer-events-none');
-        nextBtn.innerHTML = `<span>Siguiente: Equipos</span> &rarr;`;
-      } else if (step === 2) {
-        prevBtn.classList.remove('opacity-0', 'pointer-events-none');
-        nextBtn.innerHTML = `<span>Ver Resumen & Cotización</span> &rarr;`;
-      } else {
-        prevBtn.classList.remove('opacity-0', 'pointer-events-none');
-        nextBtn.innerHTML = `<span>Finalizar</span> &#10003;`;
-      }
-
-      updateWizardQuote();
-      lucide.createIcons();
-    }
-
-    function wizardNextStep() {
-      if (currentWizardStep < 3) {
-        goToWizardStep(currentWizardStep + 1);
-      } else {
-        closeQuoteWizard();
-      }
-    }
-
-    function wizardPrevStep() {
-      if (currentWizardStep > 1) {
-        goToWizardStep(currentWizardStep - 1);
-      }
-    }
-
-    // Filtrado de Categorías de Módulos
-    function filterCategory(category) {
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        if (btn.dataset.category === category) {
-          btn.className = 'cat-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
-        } else {
-          btn.className = 'cat-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition';
-        }
-      });
-
-      const cards = document.querySelectorAll('.service-card');
-      cards.forEach(card => {
-        if (category === 'todos' || card.dataset.category === category) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    }
-
-    // Calculadora del Wizard en Pesos Mexicanos (MXN)
-    function updateWizardQuote() {
-      const softCheckboxes = document.querySelectorAll('.module-check');
-      const hwCheckboxes = document.querySelectorAll('.hw-check');
-      const listContainer = document.getElementById('wizard-summary-list');
-      if (!listContainer) return;
-      
-      let totalSetup = 0;
-      let totalMonthly = 0;
-      let totalHardware = 0;
-      listContainer.innerHTML = '';
-
-      let softCount = 0;
-      softCheckboxes.forEach(cb => {
-        if (cb.checked) {
-          softCount++;
-          const setup = parseFloat(cb.dataset.setup || 0);
-          const month = parseFloat(cb.dataset.month || 0);
-          const name = cb.dataset.name;
-
-          totalSetup += setup;
-          totalMonthly += month;
-
-          const row = document.createElement('div');
-          row.className = 'flex justify-between items-center text-slate-300';
-          row.innerHTML = `<span>• ${name}</span><span class="font-mono text-slate-400">$${month.toLocaleString('es-MX')} MXN/mes</span>`;
-          listContainer.appendChild(row);
-        }
-      });
-
-      let hwCount = 0;
-      hwCheckboxes.forEach(cb => {
-        if (cb.checked) {
-          hwCount++;
-          const price = parseFloat(cb.dataset.price || 0);
-          const name = cb.dataset.name;
-
-          totalHardware += price;
-
-          const row = document.createElement('div');
-          row.className = 'flex justify-between items-center text-amber-300/90';
-          row.innerHTML = `<span>[Equipo] ${name}</span><span class="font-mono text-amber-200">+$${price.toLocaleString('es-MX')} MXN</span>`;
-          listContainer.appendChild(row);
-        }
-      });
-
-      if (softCount === 0 && hwCount === 0) {
-        listContainer.innerHTML = '<span class="text-slate-500 italic">Selecciona al menos un módulo o equipo</span>';
-      }
-
-      // Descuento por paquete de software completo
-      if (softCount >= 4) {
-        totalMonthly = Math.round(totalMonthly * 0.88);
-      }
-
-      document.getElementById('wizard-hw-total').textContent = `$${totalHardware.toLocaleString('es-MX')} MXN`;
-      document.getElementById('wizard-setup-total').textContent = `$${totalSetup.toLocaleString('es-MX')} MXN`;
-      document.getElementById('wizard-monthly-total').textContent = `$${totalMonthly.toLocaleString('es-MX')} MXN`;
-    }
-
-    document.querySelectorAll('.module-check, .hw-check').forEach(cb => {
-      cb.addEventListener('change', updateWizardQuote);
+  function select(i, byUser){
+    SC.idx = i;
+    const m = MODULES[i];
+    tabsEl.querySelectorAll('.mod-tab').forEach((b, k) => {
+      b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      const bar = b.querySelector('.mod-bar > i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+      b.style.setProperty('--d', SC.cycle + 'ms');
     });
+    if(byUser && window.innerWidth < 1024){ tabsEl.children[i].scrollIntoView({ behavior:'smooth', inline:'start', block:'nearest' }); }
 
-    function requestProposalWhatsApp() {
-      const selectedItems = [];
-      document.querySelectorAll('.module-check:checked, .hw-check:checked').forEach(cb => {
-        selectedItems.push(cb.dataset.name);
-      });
+    // dispositivo
+    SC.clip && SC.clip.stop();
+    devEl.innerHTML = `<div class="${m.device} fade-up"><div class="screen" id="clip-screen"></div></div>`;
+    const steps = CLIPS[m.id]($('#clip-screen'), t => { capEl.textContent = t; });
+    SC.clip = loop(steps);
+    if(SC.paused) SC.clip.pause();
 
-      const monthly = document.getElementById('wizard-monthly-total').textContent;
-      const hw = document.getElementById('wizard-hw-total').textContent;
+    // información
+    infoEl.classList.remove('fade-up'); void infoEl.offsetWidth; infoEl.classList.add('fade-up');
+    infoEl.innerHTML = `
+      <span class="eyebrow" style="color:${m.color}">${m.tag}</span>
+      <h3 class="font-display text-3xl font-extrabold mt-2 leading-tight">${m.title}</h3>
+      <p class="text-white/65 mt-3 leading-relaxed">${m.desc}</p>
+      <ul class="mt-5 space-y-2.5 text-sm">${m.feats.map(f => `<li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 mt-0.5 flex-shrink-0" style="color:${m.color}"></i><span class="text-white/85">${f}</span></li>`).join('')}</ul>
+      <div class="mt-7 flex flex-wrap gap-2.5">
+        <button onclick="openLive(${i})" class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm inline-flex items-center gap-2 transition"><i data-lucide="mouse-pointer-click" class="w-4 h-4"></i> Probar en vivo</button>
+        <a href="${m.url}" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl border border-white/15 hover:bg-white/10 font-bold text-sm inline-flex items-center gap-2 transition"><i data-lucide="external-link" class="w-4 h-4"></i> Pestaña nueva</a>
+      </div>`;
+    icons();
+    restartCycle();
+  }
 
-      const message = encodeURIComponent(
-        "¡Hola! Estuve cotizando un plan para mi restaurante en GastroFlow OS.\n\n" +
-        "Módulos y equipos de mi interés:\n" + selectedItems.map(item => "• " + item).join("\n") + "\n\n" +
-        `Presupuesto Estimado:\n- Suscripción Mensual: ${monthly}\n- Equipamiento: ${hw}\n\n` +
-        "¿Me podrían brindar una cotización formal y agendar una demostración?"
-      );
+  function restartCycle(){
+    clearTimeout(SC.timer);
+    if(REDUCED || SC.paused) return;
+    SC.timer = setTimeout(() => select((SC.idx + 1) % MODULES.length), SC.cycle);
+  }
+  function setPaused(p){
+    SC.paused = p;
+    $('#showcase').classList.toggle('paused', p);
+    if(p){ clearTimeout(SC.timer); SC.clip && SC.clip.pause(); }
+    else { SC.clip && SC.clip.resume(); select(SC.idx); }
+  }
+  $('#sc-toggle').addEventListener('click', () => {
+    SC.userPaused = !SC.userPaused;
+    setPaused(SC.userPaused || !SC.visible);
+    $('#sc-toggle').innerHTML = SC.userPaused ? '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Reanudar</span>' : '<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pausar</span>';
+    icons();
+  });
 
-      window.open(`https://wa.me/?text=${message}`, '_blank');
-    }
+  /* =====================================================================
+     Demo en vivo (iframe en marco de dispositivo)
+     ===================================================================== */
+  const DEV_SIZES = { phone:{ w:390, h:800, r:44 }, tablet:{ w:1024, h:720, r:28 }, desktop:{ w:1366, h:820, r:14 } };
+  let liveIdx = 0;
+  function sizeLive(dev){
+    const d = DEV_SIZES[dev] || DEV_SIZES.phone;
+    const f = $('#live-frame'), ifr = $('#live-iframe');
+    const maxW = window.innerWidth - (window.innerWidth < 640 ? 24 : 48), maxH = window.innerHeight - 64 - 48;
+    const w = Math.min(d.w, maxW), h = Math.min(d.h, maxH);
+    f.style.width = (w + 20) + 'px'; f.style.height = (h + 20) + 'px'; f.style.borderRadius = d.r + 'px';
+    ifr.style.borderRadius = Math.max(6, d.r - 8) + 'px';
+    document.querySelectorAll('#live-devices button').forEach(b => b.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ' + (b.dataset.dev === dev ? 'bg-white text-ink' : 'text-white/70 hover:text-white'));
+    $('#live-modal').dataset.dev = dev;
+  }
+  function openLive(i){
+    liveIdx = i; const m = MODULES[i];
+    $('#live-title').textContent = m.title;
+    $('#live-icon').innerHTML = `<i data-lucide="${m.icon}" class="w-[18px] h-[18px]" style="color:${m.color}"></i>`;
+    $('#live-open').href = m.url;
+    const modal = $('#live-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    sizeLive(window.innerWidth < 640 ? 'phone' : m.liveDev);
+    $('#live-loading').style.display = 'flex';
+    const ifr = $('#live-iframe'); ifr.onload = () => { $('#live-loading').style.display = 'none'; }; ifr.src = m.url;
+    setPaused(true);
+    icons();
+  }
+  function closeLive(){
+    const modal = $('#live-modal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+    $('#live-iframe').src = 'about:blank'; document.body.style.overflow = '';
+    setPaused(SC.userPaused || !SC.visible);
+  }
+  document.querySelectorAll('#live-devices button').forEach(b => b.addEventListener('click', () => sizeLive(b.dataset.dev)));
+  window.addEventListener('resize', () => { if(!$('#live-modal').classList.contains('hidden')) sizeLive($('#live-modal').dataset.dev); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(!$('#live-modal').classList.contains('hidden')) closeLive(); else closeQuoteWizard(); } });
 
-    document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      updateWizardQuote();
+  /* =====================================================================
+     Cotizador (misma lógica que la versión anterior)
+     ===================================================================== */
+  let currentWizardStep = 1;
+  function openQuoteWizard(){ document.getElementById('quote-wizard-modal').classList.remove('hidden'); goToWizardStep(1); updateWizardQuote(); icons(); }
+  function closeQuoteWizard(){ document.getElementById('quote-wizard-modal').classList.add('hidden'); }
+  function goToWizardStep(step){
+    currentWizardStep = step;
+    [1,2,3].forEach(s => {
+      const sec = document.getElementById(`wizard-step-${s}`), tab = document.getElementById(`step-tab-${s}`);
+      const dot = tab.querySelector('span:first-child');
+      if(s === step){ sec.classList.remove('hidden'); tab.className = 'flex items-center gap-2 text-brand-600 font-bold cursor-pointer'; dot.className = 'w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center text-[11px]'; }
+      else if(s < step){ sec.classList.add('hidden'); tab.className = 'flex items-center gap-2 text-herb-600 font-bold cursor-pointer'; dot.className = 'w-6 h-6 rounded-full bg-herb-500 text-white flex items-center justify-center text-[11px]'; }
+      else { sec.classList.add('hidden'); tab.className = 'flex items-center gap-2 text-slate-400 font-bold cursor-pointer'; dot.className = 'w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[11px]'; }
     });
+    const prevBtn = document.getElementById('wizard-btn-prev'), nextBtn = document.getElementById('wizard-btn-next');
+    if(step === 1){ prevBtn.classList.add('opacity-0','pointer-events-none'); nextBtn.innerHTML = `<span>Siguiente: Equipos</span> &rarr;`; }
+    else if(step === 2){ prevBtn.classList.remove('opacity-0','pointer-events-none'); nextBtn.innerHTML = `<span>Ver resumen</span> &rarr;`; }
+    else { prevBtn.classList.remove('opacity-0','pointer-events-none'); nextBtn.innerHTML = `<span>Finalizar</span> &#10003;`; }
+    updateWizardQuote(); icons();
+  }
+  function wizardNextStep(){ if(currentWizardStep < 3) goToWizardStep(currentWizardStep + 1); else closeQuoteWizard(); }
+  function wizardPrevStep(){ if(currentWizardStep > 1) goToWizardStep(currentWizardStep - 1); }
+
+  function updateWizardQuote(){
+    const list = document.getElementById('wizard-summary-list'); if(!list) return;
+    let totalSetup = 0, totalMonthly = 0, totalHardware = 0, softCount = 0, hwCount = 0;
+    list.innerHTML = '';
+    document.querySelectorAll('.module-check').forEach(cb => {
+      if(!cb.checked) return;
+      softCount++;
+      const setup = parseFloat(cb.dataset.setup || 0), month = parseFloat(cb.dataset.month || 0);
+      totalSetup += setup; totalMonthly += month;
+      const row = document.createElement('div'); row.className = 'flex justify-between items-center gap-3 text-white/80';
+      row.innerHTML = `<span>• ${cb.dataset.name}</span><span class="font-mono text-white/50 whitespace-nowrap">$${month.toLocaleString('es-MX')}/mes</span>`;
+      list.appendChild(row);
+    });
+    document.querySelectorAll('.hw-check').forEach(cb => {
+      if(!cb.checked) return;
+      hwCount++;
+      const price = parseFloat(cb.dataset.price || 0); totalHardware += price;
+      const row = document.createElement('div'); row.className = 'flex justify-between items-center gap-3 text-amber-300/90';
+      row.innerHTML = `<span>[Equipo] ${cb.dataset.name}</span><span class="font-mono text-amber-200 whitespace-nowrap">+$${price.toLocaleString('es-MX')}</span>`;
+      list.appendChild(row);
+    });
+    if(softCount === 0 && hwCount === 0) list.innerHTML = '<span class="text-white/40 italic">Selecciona al menos un módulo o equipo</span>';
+    if(softCount >= 4) totalMonthly = Math.round(totalMonthly * 0.88);
+    const disc = document.getElementById('wizard-discount');
+    disc.textContent = softCount >= 4 ? '12% DESC. APLICADO' : `12% DESC. CON 4+ (LLEVAS ${softCount})`;
+    disc.className = 'text-[10px] bg-white/10 px-3 py-1 rounded-full font-mono font-bold text-center ' + (softCount >= 4 ? 'text-emerald-400' : 'text-white/50');
+    document.getElementById('wizard-hw-total').textContent = `$${totalHardware.toLocaleString('es-MX')} MXN`;
+    document.getElementById('wizard-setup-total').textContent = `$${totalSetup.toLocaleString('es-MX')} MXN`;
+    document.getElementById('wizard-monthly-total').textContent = `$${totalMonthly.toLocaleString('es-MX')} MXN`;
+  }
+  document.querySelectorAll('.module-check, .hw-check').forEach(cb => cb.addEventListener('change', updateWizardQuote));
+
+  function requestProposalWhatsApp(){
+    const items = []; document.querySelectorAll('.module-check:checked, .hw-check:checked').forEach(cb => items.push(cb.dataset.name));
+    const monthly = document.getElementById('wizard-monthly-total').textContent, hw = document.getElementById('wizard-hw-total').textContent;
+    const message = encodeURIComponent(
+      "¡Hola! Estuve cotizando un plan para mi restaurante en GastroFlow OS.\n\n" +
+      "Módulos y equipos de mi interés:\n" + items.map(i => "• " + i).join("\n") + "\n\n" +
+      `Presupuesto estimado:\n- Suscripción mensual: ${monthly}\n- Equipamiento: ${hw}\n\n` +
+      "¿Me podrían dar una cotización formal y agendar una demostración?"
+    );
+    window.open(`https://wa.me/?text=${message}`, '_blank');
+  }
+
+  /* =====================================================================
+     Arranque: los clips solo corren cuando se ven en pantalla
+     ===================================================================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    icons();
+    updateWizardQuote();
+    renderTabs();
+    select(0);
+
+    let flow = null;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(e.target.id === 'flujo'){
+          if(e.isIntersecting){ if(!flow) flow = flowStart(); else flow.resume(); }
+          else if(flow) flow.pause();
+        }
+        if(e.target.id === 'showcase'){
+          SC.visible = e.isIntersecting;
+          if(!$('#live-modal').classList.contains('hidden')) return;
+          setPaused(SC.userPaused || !SC.visible);
+        }
+      });
+    }, { threshold: 0.25 });
+    io.observe(document.getElementById('flujo'));
+    io.observe(document.getElementById('showcase'));
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden){ flow && flow.pause(); setPaused(true); }
+      else { flow && flow.resume(); setPaused(SC.userPaused || !SC.visible || !$('#live-modal').classList.contains('hidden')); }
+    });
+  });
   </script>
 </body>
 </html>
