@@ -195,3 +195,7 @@ Para publicar subdominios en el reverse proxy NPM del VPS:
 - **Qué falta (detalle en `task.md`, Fase 6):** datos de demo genéricos vs. datos de Prestige, costos de 4 insumos, retoque visual de las 7 pantallas, número de WhatsApp, levantar n8n + ntfy con prefijo de demo.
 - **Errores recientes:** ver `errors.md` (E-2026-12-22-01 a 04).
 - **Regla:** no editar datos de la BD (catálogo, costos) sin confirmación de Emilio; pueden ser datos reales de Prestige.
+
+- **Dónde se trabaja (desde 2026-12-22):** copia local en `C:\Users\Ger-sistemas\Desktop\gastroflow` (git). Remotos: `origin` = GitHub `emmiliotapia/gastroflow` (fuente principal) y `vps` = `smartops:/opt/smartops/gastroflow`.
+- **Flujo para publicar:** editar en local → `git commit` → `git push origin main` → en el VPS `cd /opt/smartops/gastroflow && git pull origin main`. Los HTML de `frontend/` se ven al instante (volumen montado); cambios de `backend/` requieren reiniciar el contenedor con `docker compose -f docker-compose.gastroflow.yml up -d --build backend`.
+- **No editar directo en el VPS** salvo emergencias; si se hace, commit ahí mismo y `git push origin main` para que GitHub no se quede atrás (el 2026-12-22 GitHub y el VPS estaban desfasados: 2 arreglos de catálogo del 2026-10-21 nunca se habían publicado).
