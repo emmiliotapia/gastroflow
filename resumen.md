@@ -18,7 +18,8 @@ El sistema resuelve la desconexión operativa entre salón, cocina y administrac
 4. **Punto de Venta / Terminal de Caja (`frontend/cashier.html`):** Cobro multiformato (efectivo, tarjetas), división de cuentas entre comensales, control de propinas y arqueo ciego protegido por PIN.
 5. **Escandallos y Fichas Técnicas (`frontend/catalogo.html`):** Control estricto del costo unitario por receta, margen bruto y deducción automática de insumos con cada venta.
 6. **Consola de Alertas Operativas (`frontend/alerts.html`):** Transmisión y simulación de eventos de mesa lista, asistencia de meseros o platos demorados hacia el celular del personal vía webhooks y servidor push.
-7. **Portal Comercial & Cotizador (`frontend/index.html`):** Catálogo de cara al cliente con explicaciones sencillas (no técnicas) y simulador interactivo para cotizar tanto el software como el equipamiento físico (estaciones KDS, impresoras térmicas, cajones de dinero, etc.).
+7. **Portal Comercial & Cotizador (`frontend/index.html`, rediseñado 2026-12-22):** Landing con clips animados por módulo, guion de demo en 4 pasos y sección "a la medida". Barra de demo compartida en `frontend/gf-demo.js`.
+   Antes: Catálogo de cara al cliente con explicaciones sencillas (no técnicas) y simulador interactivo para cotizar tanto el software como el equipamiento físico (estaciones KDS, impresoras térmicas, cajones de dinero, etc.).
 
 ---
 
@@ -184,3 +185,13 @@ Para publicar subdominios en el reverse proxy NPM del VPS:
 4. **Driver de Base de Datos:** En `backend/core/database.py`, se asegura el prefijo `postgresql+psycopg2://` porque SQLAlchemy 2.0 por defecto busca `psycopg` (v3). No remover esta adaptación.
 5. **Tipos Enum en PostgreSQL:** En `backend/models/ticket.py`, el enum `ticket_status_enum` debe conservar `create_type=True` para que PostgreSQL cree el tipo compuesto si se levanta una base de datos limpia.
 6. **Enfoque Comercial del Frontend:** Mantener las descripciones de `index.html` orientadas a beneficios de negocio (rotación de mesas, control de mermas, cero papel) y no a jerga técnica de desarrollo.
+
+
+---
+
+## 📍 7. Estado actual y cómo retomar (actualizado 2026-12-22)
+- **En producción:** https://gastroflow.smartopsia.com (landing nueva) y los 7 demos (`/cliente`, `/pos`, `/kds`, `/cashier`, `/catalogo`, `/staff`, `/alerts`).
+- **Cómo dar la demo:** abrir la landing → sección "Pruébalo" (`#demo`) → abrir los 4 pasos en orden, todos en el mismo navegador. En cada pantalla, botón "Demo" abajo a la izquierda para cambiar de módulo o "Reiniciar demo" al terminar.
+- **Qué falta (detalle en `task.md`, Fase 6):** datos de demo genéricos vs. datos de Prestige, costos de 4 insumos, retoque visual de las 7 pantallas, número de WhatsApp, levantar n8n + ntfy con prefijo de demo.
+- **Errores recientes:** ver `errors.md` (E-2026-12-22-01 a 04).
+- **Regla:** no editar datos de la BD (catálogo, costos) sin confirmación de Emilio; pueden ser datos reales de Prestige.

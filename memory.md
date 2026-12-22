@@ -106,3 +106,15 @@
 
 
 
+
+
+## Rediseño de landing comercial y preparación de demo en vivo - 2026-12-22
+- **Objetivo:** dejar la landing y los demos listos para juntas con dueños de restaurantes. Mensaje comercial: los módulos son una **guía**; GastroFlow se hace **100% a la medida y en tiempo récord**.
+- **Landing nueva (`frontend/index.html`):** paleta crema + tinta + naranja (#f0641e), tipografía Bricolage Grotesque / Plus Jakarta Sans / JetBrains Mono. Secciones: hero con clip animado (pedido Mesa → Cocina → Mesero → Caja), vitrina de 7 módulos con mini clip animado por módulo (HTML/CSS/JS, no video), guion de demo en 4 pasos (`#demo`), beneficios, "A tu medida" (`#medida`), precios de referencia, FAQ, cotizador (misma lógica de precios que antes).
+  - Los clips se pausan fuera de pantalla (IntersectionObserver) y respetan `prefers-reduced-motion`.
+  - Los botones de demo abren cada módulo en **pestaña con nombre fijo** (`gf-cliente`, `gf-pos`, `gf-kds`, `gf-cashier`, …): un segundo clic reutiliza la pestaña.
+  - Respaldo de la landing anterior: `frontend/index_old_20261222.html`. Copia de trabajo: `frontend/index_v2.html` (igual a index.html).
+- **Barra de demo (`frontend/gf-demo.js`):** se carga al final de las 7 pantallas. Pastilla "Demo" abajo a la izquierda: saltar entre módulos, volver a la landing y "Reiniciar demo" (borra llaves `gastro_*` / `restaurant_*` de localStorage).
+- **Flujo entre pantallas:** Menú QR guarda el pedido en `localStorage` (`gastro_pending_qr_orders`); el Comandero lo valida en "Validar QR" y lo manda a la API; la Cocina (KDS) consulta `/api/v1/kds/orders` cada 4 s. Por eso la demo debe hacerse con todas las pestañas **en el mismo navegador**.
+- **Respaldo de los HTML originales:** `/root/backups_vault/gastroflow_frontend_20261222/`.
+- **Commits:** `e9a41fc` (landing), `1de02b1` (arreglos de demos + barra).

@@ -66,3 +66,17 @@
 - [ ] Construir Servidor MCP (Model Context Protocol) para SmartOpsia Agent.
 - [ ] Implementar motor de consultas NL-to-SQL con validación estricta de ACLs/Roles por usuario.
 - [ ] Desarrollar generador automatizado de reportes ejecutivos e insights en lenguaje natural.
+
+## Fase 6: Demo comercial y presentación a clientes (2026-12-22)
+- [x] Rediseñar landing `index.html` con clips animados por módulo y mensaje "a la medida en tiempo récord".
+- [x] Demos en pestaña nueva con nombre fijo + guion de demo en 4 pasos.
+- [x] Barra flotante de demo `gf-demo.js` en las 7 pantallas (navegar + reiniciar demo).
+- [x] Arreglar Comandero (`pos.html`) que no cargaba (faltaba `</script>`).
+- [x] Arreglar 404 de `notifications.js` en `/cliente`, `/pos`, `/kds`, etc.
+- [ ] Ensayar flujo completo en el navegador de la junta: QR → Validar QR → KDS → Caja.
+- [ ] Decidir datos del catálogo: hoy trae el menú/costos reales de Prestige (ej. "HAMBURGUESA PRESTIGE"). Opción: cargar un menú de ejemplo genérico para demos.
+- [ ] Corregir costos de insumos capturados por caja en lugar de por pieza (márgenes de -2,900% en `catalogo`): SOUFLES 2 Oz ($932), TAPADERA 2 Oz ($950.20), PAPEL ENCERADO ($245), PAPAS GAJO ($911.87/GR).
+- [ ] Retoque visual de las 7 pantallas con la paleta/tipografía de la landing; quitar jerga técnica en `alerts.html` ("pipeline ./notify.sh") y `staff.html`.
+- [ ] Número de WhatsApp en el cotizador (`requestProposalWhatsApp`, hoy `wa.me/?text=` sin número).
+- [ ] Levantar n8n (`smartops-n8n`, detenido) y ntfy (`ntfy.smartopsia.com` responde 525) para avisos en vivo; agregar CORS en ntfy para `gastroflow.smartopsia.com`.
+- [ ] Revisar que los demos no avisen a los canales reales de Prestige (`NTFY_TOPIC_PREFIX=prestige-`) cuando ntfy vuelva: usar un prefijo de demo.
