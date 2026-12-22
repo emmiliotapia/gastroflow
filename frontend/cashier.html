@@ -268,6 +268,14 @@
       else if (activeId) renderCheckout();
     }
 
+    function since(iso) {
+      const t = new Date(iso).getTime();
+      const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+      if (m < 60) return `hace ${m} min`;
+      if (m < 1440) return `hace ${Math.floor(m / 60)} h ${m % 60} min`;
+      return `desde el ${new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}`;
+    }
+
     function renderBills() {
       const grid = document.getElementById('tables-grid');
       document.getElementById('open-count').innerText = `${openOrders.length} ${openOrders.length === 1 ? 'cuenta' : 'cuentas'}`;
@@ -286,14 +294,13 @@
         const st = STATUS[o.status] || STATUS.PENDING;
         const sel = o.id === activeId;
         const n = (o.items || []).reduce((s, i) => s + parseFloat(i.quantity || 0), 0);
-        const mins = Math.max(0, Math.round((Date.now() - new Date(o.created_at).getTime()) / 60000));
         return `
           <button type="button" onclick="selectBill('${o.id}')" class="text-left bg-white p-5 rounded-2xl border-2 ${sel ? 'border-brand-500 shadow-float' : 'border-slate-200 hover:border-slate-300 shadow-card'}">
             <div class="flex justify-between items-start gap-2 mb-1">
               <span class="font-outfit font-extrabold text-lg text-slate-900">${esc(place(o.machine_code))}</span>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${st.cls}">${st.label}</span>
             </div>
-            <p class="text-xs text-slate-500">#${esc(o.order_number)} · ${esc(o.created_by_name || 'Staff')} · ${n} art. · hace ${mins} min</p>
+            <p class="text-xs text-slate-500">#${esc(o.order_number)} · ${esc(o.created_by_name || 'Staff')} · ${n} art. · ${since(o.created_at)}</p>
             <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-baseline">
               <span class="text-xs font-semibold text-slate-600">Total</span>
               <span class="font-mono text-2xl font-black ${sel ? 'text-brand-600' : 'text-slate-900'}">${money(o.total_amount)}</span>
