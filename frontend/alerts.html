@@ -104,11 +104,11 @@
 
       <!-- Enlace al topic web de ntfy -->
       <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-        <a href="https://ntfy.smartopsia.com/prestige-meseros" target="_blank" class="px-4 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+        <a href="https://ntfy.smartopsia.com/demo-meseros" target="_blank" class="px-4 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
           <i data-lucide="external-link" class="w-4 h-4 text-brand-500"></i>
           <span>Canal ntfy Meseros</span>
         </a>
-        <a href="https://ntfy.smartopsia.com/prestige-kds" target="_blank" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+        <a href="https://ntfy.smartopsia.com/demo-kds" target="_blank" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
           <i data-lucide="external-link" class="w-4 h-4 text-emerald-400"></i>
           <span>Canal ntfy Cocina</span>
         </a>
@@ -155,9 +155,9 @@
         <!-- Canales Configurados en notify.sh -->
         <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1.5 font-mono">
           <div class="text-slate-700 font-bold">Endpoints Segregados:</div>
-          <div>• /webhook/alerta-meseros &rarr; topic: prestige-meseros</div>
-          <div>• /webhook/ordenes-nuevas &rarr; topic: prestige-kds</div>
-          <div>• /webhook/alertas-inventario &rarr; topic: prestige-alertas</div>
+          <div>• /webhook/alerta-meseros &rarr; topic: demo-meseros</div>
+          <div>• /webhook/ordenes-nuevas &rarr; topic: demo-kds</div>
+          <div>• /webhook/alertas-inventario &rarr; topic: demo-alertas</div>
         </div>
       </div>
 
@@ -210,7 +210,7 @@
   <script>
     let activeFilter = 'ALL';
     const NTFY_BASE = 'https://ntfy.smartopsia.com';
-    const NTFY_TOPICS = ['prestige-kds', 'prestige-meseros', 'prestige-runners', 'prestige-alertas'];
+    const NTFY_TOPICS = ['demo-kds', 'demo-meseros', 'demo-runners', 'demo-alertas'];
     const seenMessageIds = new Set();
 
     // Alertas demo precargadas de ejemplo para restaurantes
@@ -440,8 +440,8 @@
           })
         }).catch(() => null);
 
-        // Enviar a ntfy topic (ej. prestige-meseros)
-        fetch(`https://ntfy.smartopsia.com/prestige-${channel}`, {
+        // Enviar a ntfy topic (ej. demo-meseros)
+        fetch(`https://ntfy.smartopsia.com/demo-${channel}`, {
           method: 'POST',
           headers: { 'Title': title, 'Priority': 'high' },
           mode: 'no-cors',

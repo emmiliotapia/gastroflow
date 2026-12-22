@@ -579,7 +579,7 @@
 
       // 2. Notificar inmediatamente al comandero de meseros por ntfy
       try {
-        fetch(`https://ntfy.smartopsia.com/prestige-meseros`, {
+        fetch(`https://ntfy.smartopsia.com/demo-meseros`, {
           method: 'POST',
           headers: {
             'Title': `🛎️ Pedido QR pendiente en Mesa ${clientTable}`,
@@ -618,7 +618,7 @@
 
     function callWaiter() {
       try {
-        fetch(`https://ntfy.smartopsia.com/prestige-meseros`, {
+        fetch(`https://ntfy.smartopsia.com/demo-meseros`, {
           method: 'POST',
           headers: {
             'Title': `🛎️ Mesa ${clientTable} solicita asistencia`,
@@ -640,7 +640,7 @@
 
     async function requestBill() {
       try {
-        fetch(`https://ntfy.smartopsia.com/prestige-meseros`, {
+        fetch(`https://ntfy.smartopsia.com/demo-meseros`, {
           method: 'POST',
           headers: {
             'Title': `🧾 Mesa ${clientTable} pide la cuenta`,

@@ -633,9 +633,9 @@
         }).catch(() => null);
       } catch (e) {}
 
-      // Enviar Push a ntfy prestige-kds
+      // Enviar Push a ntfy demo-kds
       try {
-        fetch(`https://ntfy.smartopsia.com/prestige-kds`, {
+        fetch(`https://ntfy.smartopsia.com/demo-kds`, {
           method: 'POST',
           headers: {
             'Title': `🔥 Comanda POS #${newOrderId} (${currentTable})`,
@@ -969,9 +969,9 @@
         });
       } catch(e) {}
 
-      // 2. Disparar ntfy prestige-kds para encender fogones
+      // 2. Disparar ntfy demo-kds para encender fogones
       try {
-        fetch(`https://ntfy.smartopsia.com/prestige-kds`, {
+        fetch(`https://ntfy.smartopsia.com/demo-kds`, {
           method: 'POST',
           headers: {
             'Title': `🔥 Comanda QR CONFIRMADA (${qr.table})`,

@@ -45,9 +45,36 @@ services:
     networks:
       - gastroflow_net
 
+  # Servidor privado de avisos push (ntfy.smartopsia.com -> NPM proxy_host 44 -> 172.17.0.1:8080)
+  # Solo escucha en la IP del puente docker0: no queda expuesto a internet sin pasar por NPM.
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: gastroflow_ntfy
+    restart: always
+    command: ["serve"]
+    mem_limit: 64m
+    environment:
+      - TZ=America/Tijuana
+    volumes:
+      - ./docker/ntfy/server.yml:/etc/ntfy/server.yml:ro
+      - ntfy_cache:/var/cache/ntfy
+    ports:
+      - "172.17.0.1:${NTFY_PORT_HOST:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 3 -O - http://localhost:80/v1/health | grep -q healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - gastroflow_net
+
 volumes:
   gastroflow_pgdata:
     driver: local
+  # Volumen heredado del despliegue anterior (casino-erp): conserva cache.db y user.db
+  ntfy_cache:
+    external: true
+    name: casino-erp_ntfy_cache
 
 networks:
   gastroflow_net:

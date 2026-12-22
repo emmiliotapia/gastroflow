@@ -326,10 +326,10 @@
       }
     }
 
-    // Suscripción SSE directa a ntfy prestige-kds (para sincronización instantánea multicliente)
+    // Suscripción SSE directa a ntfy demo-kds (para sincronización instantánea multicliente)
     function connectNtfySSE() {
       try {
-        const evtSource = new EventSource('https://ntfy.smartopsia.com/prestige-kds/sse');
+        const evtSource = new EventSource('https://ntfy.smartopsia.com/demo-kds/sse');
         evtSource.onmessage = (event) => {
           try {
             const data = JSON.parse(event.data);

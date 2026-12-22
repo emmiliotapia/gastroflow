@@ -1,5 +1,5 @@
 """
-Servicio de Integración, Webhooks con n8n y Notificaciones Push vía ntfy.sh (`n8n.py`)
+Servicio de avisos push: n8n (despachador) + ntfy privado (`n8n.py`)
 ======================================================================================
 Este módulo maneja el envío asíncrono y no bloqueante de alertas hacia
 los canales segregados de operación:
@@ -13,7 +13,6 @@ los canales segregados de operación:
 import json
 import logging
 import os
-import subprocess
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -24,22 +23,20 @@ logger = logging.getLogger("n8n_integration")
 # Pool de hilos para no bloquear el bucle de eventos de FastAPI
 executor = ThreadPoolExecutor(max_workers=5)
 
-# Variables de entorno para URLs de webhooks de n8n
-N8N_WEBHOOK_ORDERS = os.getenv("N8N_WEBHOOK_ORDERS", "https://n8n.smartopsia.com/webhook/ordenes-nuevas")
-N8N_WEBHOOK_TICKETS = os.getenv("N8N_WEBHOOK_TICKETS", "https://n8n.smartopsia.com/webhook/tickets-sistemas")
-N8N_WEBHOOK_ALERTS = os.getenv("N8N_WEBHOOK_ALERTS", "https://n8n.smartopsia.com/webhook/alertas-inventario")
-N8N_WEBHOOK_RUNNERS = os.getenv("N8N_WEBHOOK_RUNNERS", "https://n8n.smartopsia.com/webhook/alerta-runner")
-N8N_WEBHOOK_MESEROS = os.getenv("N8N_WEBHOOK_MESEROS", "https://n8n.smartopsia.com/webhook/alerta-meseros")
+# Despachador n8n: un solo webhook recibe el aviso ya armado y lo publica en ntfy.
+# Workflow "GastroFlow - Despachador de avisos (ntfy)" (n8n_workflow_gastroflow.json).
+N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "https://n8n.smartopsia.com/webhook/gastroflow-avisos").strip()
 
-# Configuración del Servidor de ntfy (privado o público https://ntfy.sh)
-NTFY_SERVER = os.getenv("NTFY_SERVER", "https://ntfy.smartopsia.com")
-NTFY_TOPIC_PREFIX = os.getenv("NTFY_TOPIC_PREFIX", "gastroflow-")
+# Servidor ntfy privado. Los topics llevan prefijo para separar demo de producción:
+#   demo-   -> gastroflow.smartopsia.com (demos comerciales). Default.
+#   <cliente>- -> instalación real de un cliente.
+NTFY_SERVER = os.getenv("NTFY_SERVER", "https://ntfy.smartopsia.com").rstrip("/")
+NTFY_TOPIC_PREFIX = os.getenv("NTFY_TOPIC_PREFIX", "demo-")
 # Token opcional (tk_...) si el servidor ntfy requiere autenticación para publicar
 NTFY_TOKEN = os.getenv("NTFY_TOKEN", "").strip()
 # URL pública de la app para los botones/clicks de las notificaciones
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://gastroflow.smartopsia.com").rstrip("/")
 
-# Topic por estación KDS -> {prefix}kds-cocina, {prefix}kds-barra, {prefix}kds-snack
 # Cloudflare bloquea el UA por defecto 'Python-urllib' (error 1010) -> UA propio
 USER_AGENT = "GastroFlow/1.0 (+https://gastroflow.smartopsia.com)"
 
@@ -47,26 +44,18 @@ STATION_TOPICS = {"KITCHEN": "cocina", "BAR": "barra", "SNACK_BAR": "snack"}
 STATION_LABELS = {"KITCHEN": "Cocina", "BAR": "Barra", "SNACK_BAR": "Snack"}
 
 # Ruta de entrega de avisos:
-#   n8n  -> solo webhook al despachador n8n (que publica en ntfy.sh/prestige-*). Default.
-#   ntfy -> solo push directo al servidor ntfy con topics {prefix}kds-cocina, etc.
-#   both -> ambos.
+#   n8n  -> webhook al despachador n8n; si n8n no responde, push directo a ntfy (respaldo). Default.
+#   ntfy -> solo push directo al servidor ntfy.
 NOTIFY_VIA = os.getenv("NOTIFY_VIA", "n8n").strip().lower()
 
-# Los canales de GastroFlow se traducen a los 4 canales que entiende el workflow de n8n
-# ("Casino Prestige - Despachador de Alertas"): meseros, runners, kds, sistemas.
-N8N_CHANNEL_MAP = {
-    "kds-cocina": "kds", "kds-barra": "kds", "kds-snack": "kds", "cocina": "kds", "kds": "kds",
-    "comandas": "meseros", "meseros": "meseros",
-    "runners": "runners",
-    "sistemas": "sistemas", "alertas": "sistemas",
-}
-N8N_URL_MAP = {
-    "meseros": N8N_WEBHOOK_MESEROS,
-    "runners": N8N_WEBHOOK_RUNNERS,
-    "kds": N8N_WEBHOOK_ORDERS,
-    "sistemas": N8N_WEBHOOK_TICKETS,
-}
 
+def _post_json(url: str, body: dict, timeout: int, auth: bool = False) -> int:
+    headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
+    if auth and NTFY_TOKEN:
+        headers["Authorization"] = f"Bearer {NTFY_TOKEN}"
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.getcode()
 
 
 def _execute_notify_script(
@@ -80,108 +69,44 @@ def _execute_notify_script(
     actions: Optional[list] = None
 ):
     """
-    Despacha la alerta según NOTIFY_VIA:
-    1. Webhook de n8n (canal traducido con N8N_CHANNEL_MAP).
-    2. Push directo al servidor ntfy.
+    Publica un aviso en el topic {NTFY_TOPIC_PREFIX}{channel}.
+    1. Vía n8n (NOTIFY_VIA=n8n): el webhook recibe el mensaje ntfy completo y lo reenvía.
+    2. Respaldo: si n8n falla o NOTIFY_VIA=ntfy, push directo al servidor ntfy.
+    Nunca se publica en los dos caminos a la vez (evita avisos duplicados).
     """
-    # 1. Enviar HTTP Webhook a n8n
-    n8n_channel = N8N_CHANNEL_MAP.get(channel)
-    target_url = N8N_URL_MAP.get(n8n_channel) if NOTIFY_VIA in ("n8n", "both") else None
-    
+    ntfy_msg = {
+        "topic": f"{NTFY_TOPIC_PREFIX}{channel}",
+        "title": title,
+        "message": message,
+        "priority": int(priority) if str(priority).isdigit() else 5,
+        "tags": [t.strip() for t in tags.split(",") if t.strip()],
+    }
+    if click_url:
+        ntfy_msg["click"] = click_url
+    if actions:
+        ntfy_msg["actions"] = actions
+
+    if NOTIFY_VIA == "n8n" and N8N_WEBHOOK_URL:
+        try:
+            body = {
+                "channel": channel,
+                "timestamp": datetime.now().isoformat(),
+                "ntfy": ntfy_msg,
+                "data": payload,
+            }
+            status = _post_json(N8N_WEBHOOK_URL, body, timeout=4)
+            if 200 <= status < 300:
+                logger.info(f"[NOTIFY:n8n] '{ntfy_msg['topic']}' entregado a n8n ({status}).")
+                return
+            logger.warning(f"[NOTIFY:n8n] n8n respondió {status}; se usa ntfy directo.")
+        except Exception as e:
+            logger.warning(f"[NOTIFY:n8n] n8n no disponible ({e}); se usa ntfy directo.")
+
     try:
-        if not target_url:
-            raise LookupError("n8n deshabilitado o canal sin webhook")
-        body = {
-            "channel": n8n_channel,
-            "source_channel": channel,
-            "title": title,
-            "message": message,
-            "priority": priority,
-            "tags": tags,
-            "timestamp": datetime.now().isoformat(),
-            "data": payload
-        }
-        data = json.dumps(body).encode("utf-8")
-        req = urllib.request.Request(
-            target_url,
-            data=data,
-            headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
-            method="POST"
-        )
-        with urllib.request.urlopen(req, timeout=4) as response:
-            status = response.getcode()
-            logger.info(f"[NOTIFY:n8n] Webhook canal '{channel}' enviado a {target_url}. Status: {status}")
+        status = _post_json(NTFY_SERVER, ntfy_msg, timeout=3, auth=True)
+        logger.info(f"[NOTIFY:ntfy] Push a '{ntfy_msg['topic']}' ({status}).")
     except Exception as e:
-        logger.warning(f"[NOTIFY:n8n] Alerta HTTP a {target_url} omitida/error: {str(e)}")
-
-    # 2. Enviar HTTP Push a ntfy (Servidor Privado / ntfy.sh) vía JSON con Máxima Prioridad (5)
-    try:
-        topic_name = f"{NTFY_TOPIC_PREFIX}{channel}"
-        ntfy_payload = {
-            "topic": topic_name,
-            "title": title,
-            "message": message,
-            "priority": int(priority) if str(priority).isdigit() else 5,
-            "tags": [t.strip() for t in tags.split(",") if t.strip()]
-        }
-        if click_url:
-            ntfy_payload["click"] = click_url
-        if actions:
-            ntfy_payload["actions"] = actions
-
-        json_data = json.dumps(ntfy_payload).encode("utf-8")
-
-        # Lista de topics destinatarios: el configurado con prefijo y compatibilidad con prestige-
-        topics = [f"{NTFY_TOPIC_PREFIX}{channel}"]
-        if NTFY_TOPIC_PREFIX != "prestige-":
-            topics.append(f"prestige-{channel}")
-        if channel == "kds":
-            topics.append("prestige-kds")
-
-        # Eliminar duplicados manteniendo orden
-        unique_topics = list(dict.fromkeys(topics))
-
-        # Lista de endpoints con fallback automático
-        endpoints = [
-            NTFY_SERVER.rstrip("/"),
-            "https://ntfy.smartopsia.com",
-            "http://ntfy:80"
-        ]
-        unique_endpoints = []
-        for ep in endpoints:
-            if ep and ep not in unique_endpoints:
-                unique_endpoints.append(ep)
-
-        for top in unique_topics:
-            ntfy_payload["topic"] = top
-            json_data = json.dumps(ntfy_payload).encode("utf-8")
-            ntfy_sent = False
-            for ep in unique_endpoints:
-                try:
-                    headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
-                    if NTFY_TOKEN:
-                        headers["Authorization"] = f"Bearer {NTFY_TOKEN}"
-                    req_ntfy = urllib.request.Request(
-                        ep,
-                        data=json_data,
-                        headers=headers,
-                        method="POST"
-                    )
-                    with urllib.request.urlopen(req_ntfy, timeout=3) as resp_ntfy:
-                        logger.info(f"[NOTIFY:ntfy] Push enviado al topic '{top}' en {ep} (Prioridad: {priority}). Status: {resp_ntfy.getcode()}")
-                        ntfy_sent = True
-                        break
-                except Exception as ep_err:
-                    logger.debug(f"[NOTIFY:ntfy] Intento en {ep} para '{top}' falló: {ep_err}")
-                    continue
-
-            if not ntfy_sent:
-                logger.warning(f"[NOTIFY:ntfy] No se pudo enviar push para '{top}' a ningún endpoint de ntfy ({unique_endpoints}).")
-    except Exception as e:
-        logger.warning(f"[NOTIFY:ntfy] Error al preparar push ntfy: {str(e)}")
-
-    # 3. notify.sh ya no se invoca desde aquí: publicaba al mismo topic y duplicaba avisos.
-    #    El script queda disponible para envíos manuales desde el host.
+        logger.warning(f"[NOTIFY:ntfy] No se pudo publicar '{ntfy_msg['topic']}' en {NTFY_SERVER}: {e}")
 
 
 def _items_summary(items: list) -> str:
@@ -233,7 +158,7 @@ def trigger_order_webhook(order_data: dict):
             [{"action": "view", "label": "Abrir KDS", "url": kds_url}]
         )
 
-    # Enviar también al canal maestro de KDS ('kds' -> prestige-kds / gastroflow-kds)
+    # Canal maestro de KDS ({prefix}kds): lo escucha la pantalla de cocina por SSE
     all_summary = _items_summary(order_data.get("items", []))
     executor.submit(
         _execute_notify_script,
@@ -261,22 +186,6 @@ def trigger_order_webhook(order_data: dict):
         "memo,fork_and_knife",
         f"{PUBLIC_BASE_URL}/pos",
     )
-    # Webhook n8n histórico de nuevas órdenes (sin push duplicado: canal 'kds' no se publica en ntfy)
-    executor.submit(_send_n8n_only, "kds", f"Nueva comanda #{order_num}", order_data)
-
-
-def _send_n8n_only(channel: str, title: str, payload: dict):
-    """Envía solo el webhook n8n (sin push), para mantener los flujos existentes."""
-    url = {"kds": N8N_WEBHOOK_ORDERS}.get(channel)
-    if not url:
-        return
-    try:
-        body = json.dumps({"channel": channel, "title": title, "timestamp": datetime.now().isoformat(), "data": payload}).encode("utf-8")
-        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": USER_AGENT}, method="POST")
-        with urllib.request.urlopen(req, timeout=4):
-            pass
-    except Exception as e:
-        logger.warning(f"[NOTIFY:n8n] Webhook {url} omitido/error: {e}")
 
 
 def trigger_order_status_notification(order_data: dict, status: str):
