@@ -10,7 +10,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/brand.js"></script>
-  <script src="/frontend/brands/alamexicana/site.js?v=2"></script>
+  <script src="/frontend/brands/alamexicana/site.js?v=3"></script>
   <style>
     body { background: #faf7f2; color: #1f1d1b; font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #c83e2b; outline-offset: 3px; }
@@ -126,7 +126,7 @@
           <section id="${slug(cat)}" class="scroll-mt-44">
             ${ALM.catPhoto(cat) && !q ? `
             <div class="relative h-28 sm:h-40 rounded-2xl overflow-hidden bg-carbon">
-              <img src="${ALM.catPhoto(cat)}" width="800" height="600" loading="lazy" alt="" class="absolute inset-0 w-full h-full object-cover">
+              <img src="${ALM.catPhoto(cat)}" width="800" height="600" loading="lazy" alt="" style="object-position:${ALM.catPos(cat)}" class="absolute inset-0 w-full h-full object-cover">
               <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent"></div>
               <h2 class="absolute left-4 sm:left-6 bottom-3 sm:bottom-5 right-4 font-serif text-3xl sm:text-4xl font-black leading-tight text-white">${esc(cat)}</h2>
             </div>` : `<h2 class="font-serif text-3xl font-black text-carbon">${esc(cat)}</h2>`}

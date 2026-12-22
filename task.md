@@ -101,3 +101,8 @@ Decisiones de Emilio: instancia aparte (`alamexicana.smartopsia.com`, su propia 
 - [x] Versión celular: encabezados compactos, favoritos deslizables, categoría activa a la vista y una sola barra abajo (llamar o pedido).
 - [x] Encabezado fijo en todas las páginas y "1 platillo" en singular.
 - Resultado: publicado (commit `784b034`) y probado en línea en 375 px y 1366 px: sin desbordes ni fotos rotas.
+
+## Fase 9: Fotos de mejor calidad (2026-12-22)
+- [x] 21 fotos nuevas de Pixabay con luz y color parejos; se conserva la de chilaquiles.
+- [x] Solo llevan foto los platillos que corresponden; birria de res, sopes, mole con pollo y tampiqueña quedan sin foto.
+- [ ] Pedir al restaurante fotos reales, empezando por la birria.

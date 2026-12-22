@@ -135,5 +135,6 @@
 - NPM: proxy_host 71 / certificado 76 (`npm-76`) dados de alta por SQLite + `certbot` dentro de `smartops-npm` (no hay API documentada). Script: `/root/backups_vault/gastroflow_20261222_alm/npm_add.py`.
 - PIN demo: 1234 gerente Anáhuac, 5678 gerente Las Américas, 2468 dueño. WhatsApp de la demo → 526863290382 (Emilio), nunca al restaurante.
 
-- **Fotos (fase 8):** cada foto tiene versión grande y `-s` (miniatura). El mapa platillo/categoría → foto está en `site.js` (`DISH_PHOTOS`, `CAT_PHOTOS`); si se agrega una foto, registrar autor y licencia en `fotos/creditos.json`. Al cambiar `site.js`, subir `?v=` en las páginas que lo cargan (caché de Cloudflare).
+- **Fotos (fase 8):** cada foto tiene versión grande y `-s` (miniatura). El mapa platillo/categoría → foto está en `site.js` (`DISH_PHOTOS`, `CAT_PHOTOS`); si se agrega una foto, registrar autor y licencia en `platillos/creditos.json`. Al cambiar `site.js`, subir `?v=` en las páginas que lo cargan (caché de Cloudflare).
 - **Encabezado fijo:** `#alm-header` lleva `display: contents`; sin eso, `sticky` no funciona porque su contenedor mide lo mismo que el encabezado.
+- **Fotos (fase 9):** las que usa el sitio están en `frontend/brands/alamexicana/platillos/` (Pixabay, más los chilaquiles de Flickr). `fotos/` es el juego anterior: ya no se usa y no se borra sin el sí de Emilio. El encuadre de las franjas se ajusta en `CAT_POS` (`site.js`). La llave de la API de Pixabay vive fuera del repo.

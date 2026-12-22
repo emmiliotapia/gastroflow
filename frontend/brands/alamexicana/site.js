@@ -38,25 +38,26 @@ window.ALM = (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(n) { return n == null ? '—' : '$' + Number(n).toLocaleString('es-MX', { maximumFractionDigits: 0 }); }
 
-  // ---- Fotografías ilustrativas (licencia libre; créditos en fotos/creditos.json) ----
-  var FOTOS = '/frontend/brands/alamexicana/fotos/';
+  // ---- Fotografías ilustrativas (licencia libre; créditos en platillos/creditos.json) ----
+  var FOTOS = '/frontend/brands/alamexicana/platillos/';
   // Platillo -> foto, solo cuando la imagen sí corresponde a ese platillo
   var DISH_PHOTOS = [
-    [/^huevo ranchero$/i, 'huevos'], [/^hot cakes sencillos$/i, 'hotcakes'], [/^waffles california$/i, 'waffles'],
-    [/^omelette de espinacas/i, 'omelette'], [/^chilaquiles rojos/i, 'chilaquiles'],
-    [/^sopes$/i, 'sopes'], [/^tacos dorados$/i, 'dorados'], [/^caldo de res$/i, 'caldo'], [/^pozole$/i, 'pozole'],
-    [/^birria de res$/i, 'birria'], [/^enchiladas rojas/i, 'enchiladas'], [/^tampiqueña$/i, 'arrachera'],
-    [/^tacos de birria$/i, 'tacobirria'], [/^(mole con pollo|pechuga en mole)$/i, 'mole'], [/^boneless/i, 'boneless'],
-    [/^pasta en crema ajo parmesano/i, 'pasta'], [/^cheesecake/i, 'cheesecake'],
-    [/^horchata tradicional$/i, 'horchata'], [/^café de olla$/i, 'cafe']
+    [/^desayuno completo #1$/i, 'desayuno'], [/^hot cakes sencillos$/i, 'hotcakes'], [/^waffles california$/i, 'waffles'],
+    [/^omelette con queso$/i, 'omelette'], [/^chilaquiles rojos/i, 'chilaquiles'], [/^tacos dorados$/i, 'dorados'],
+    [/^caldo de res$/i, 'caldo'], [/^pozole$/i, 'pozole'], [/^enchiladas rojas/i, 'enchiladas'], [/^tacos de birria$/i, 'tacobirria'],
+    [/^pechuga asada$/i, 'pechuga'], [/^boneless/i, 'boneless'], [/^pasta en crema ajo parmesano/i, 'pasta'],
+    [/^cheesecake/i, 'cheesecake'], [/^café de olla$/i, 'cafe']
   ];
   // Categoría -> foto de encabezado
   var CAT_PHOTOS = {
-    'Desayunos': 'huevos', 'Desayunos completos': 'desayuno', 'Hot cakes': 'hotcakes', 'Waffles': 'waffles', 'Omelettes': 'omelette',
-    'Chilaquiles': 'chilaquiles', 'Antojitos mexicanos': 'sopes', 'Combos A la Mexicana': 'dorados', 'Caldos': 'pozole', 'Enchiladas': 'enchiladas',
-    'Comidas': 'arrachera', 'Pechugas': 'mole', 'Pastas fetuccini': 'pasta', 'Boneless': 'boneless', 'Menú saludable': 'ensalada',
-    'Postres': 'cheesecake', 'Entradas y botanas': 'totopos', 'Tacos por pieza': 'tacobirria', 'Bebidas': 'horchata'
+    'Desayunos': 'mesa', 'Desayunos completos': 'desayuno', 'Hot cakes': 'hotcakes', 'Waffles': 'waffles', 'Omelettes': 'omelette',
+    'Chilaquiles': 'chilaquiles', 'Antojitos mexicanos': 'sopes', 'Combos A la Mexicana': 'tacobirria', 'Caldos': 'pozole', 'Enchiladas': 'enchiladas',
+    'Comidas': 'carne', 'Pechugas': 'pechuga', 'Pastas fetuccini': 'pasta', 'Boneless': 'boneless', 'Menú saludable': 'ensalada',
+    'Postres': 'cheesecake', 'Entradas y botanas': 'totopos', 'Tacos por pieza': 'tacosres', 'Bebidas': 'chocolate'
   };
+  // Altura del encuadre en las franjas anchas (por defecto, al centro)
+  var CAT_POS = { 'Desayunos': '72%', 'Desayunos completos': '74%', 'Omelettes': '76%', 'Enchiladas': '80%', 'Antojitos mexicanos': '58%', 'Tacos por pieza': '62%', 'Bebidas': '40%' };
+  function catPos(cat) { return 'center ' + (CAT_POS[cat] || '50%'); }
   function photoUrl(key, small) { return key ? FOTOS + key + (small ? '-s' : '') + '.jpg' : ''; }
   function dishPhoto(p, small) {
     var hit = DISH_PHOTOS.filter(function (r) { return r[0].test(p.name); })[0];
@@ -247,7 +248,7 @@ window.ALM = (function () {
   return {
     state: state, load: load, setBranch: setBranch, priceOf: priceOf, isOpen: isOpen, hour12: hour12,
     waLink: waLink, mapsLink: mapsLink, wazeLink: wazeLink, branchToggle: branchToggle, mountShell: mountShell,
-    dishPhoto: dishPhoto, catPhoto: catPhoto, photoUrl: photoUrl, loadCredits: loadCredits,
+    dishPhoto: dishPhoto, catPhoto: catPhoto, catPos: catPos, photoUrl: photoUrl, loadCredits: loadCredits,
     buffetNotice: buffetNotice, esc: esc, money: money, DAYS: DAYS
   };
 })();

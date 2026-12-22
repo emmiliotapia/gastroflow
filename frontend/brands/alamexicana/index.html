@@ -11,7 +11,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/brand.js"></script>
-  <script src="/frontend/brands/alamexicana/site.js?v=2"></script>
+  <script src="/frontend/brands/alamexicana/site.js?v=3"></script>
   <style>
     body { background: #faf7f2; color: #1f1d1b; font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     a:focus-visible, button:focus-visible { outline: 2px solid #c83e2b; outline-offset: 3px; }
@@ -55,7 +55,7 @@
         <!-- Platillo destacado con foto (en celular va arriba del título) -->
         <div class="order-first lg:order-none lg:col-span-5 -mx-4 sm:mx-0">
           <a href="/carta" class="block relative overflow-hidden sm:rounded-[2rem] shadow-tarjeta bg-carbon text-white">
-            <img src="/frontend/brands/alamexicana/fotos/chilaquiles.jpg" width="800" height="600" fetchpriority="high" alt="Plato de chilaquiles rojos con huevo estrellado y aguacate" class="w-full h-[270px] sm:h-[420px] object-cover">
+            <img src="/frontend/brands/alamexicana/platillos/chilaquiles.jpg" width="800" height="600" fetchpriority="high" alt="Plato de chilaquiles rojos con huevo estrellado y aguacate" class="w-full h-[270px] sm:h-[420px] object-cover">
             <div class="absolute inset-x-0 bottom-0 p-4 sm:p-7 pt-20 sm:pt-24 bg-gradient-to-t from-black/85 via-black/55 to-transparent flex items-end justify-between gap-4">
               <div><p class="text-xs font-bold text-white/85">Recién hechos</p>
                 <p id="hero-dish" class="font-serif text-2xl sm:text-4xl font-black leading-tight">Chilaquiles rojos o verdes</p></div>
@@ -122,8 +122,8 @@
 
     // Favoritos de la portada y su foto ilustrativa (sin repetir imagen)
     const FAVORITES = Object.fromEntries([
-      ['Tampiqueña', 'arrachera'], ['Tacos de birria', 'tacobirria'], ['Desayuno Completo #1', 'desayuno'], ['Enchiladas suizas', 'enchiladas'],
-      ['Caldo de res', 'caldo'], ['Hot cakes California', 'hotcakes'], ['Birria de res', 'birria'], ['Sopes', 'sopes'],
+      ['Tacos de birria', 'tacobirria'], ['Desayuno Completo #1', 'desayuno'], ['Enchiladas rojas o verdes', 'enchiladas'], ['Caldo de res', 'caldo'],
+      ['Hot cakes California', 'hotcakes'], ['Tacos dorados', 'dorados'], ['Pozole', 'pozole'], ['Waffles California', 'waffles'],
     ].map(([n, f]) => [n, ALM.photoUrl(f)]));
 
     function dishCard(p) {
