@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Carta · A La Mexicana (propuesta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/brand.js"></script>
+  <script src="/frontend/brands/alamexicana/site.js?v=1"></script>
+  <style>
+    body { background: #faf7f2; color: #1f1d1b; font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #c83e2b; outline-offset: 3px; }
+    .no-bar::-webkit-scrollbar { display: none; } .no-bar { scrollbar-width: none; }
+    .price { transition: opacity .2s ease; }
+    .price.swap { opacity: 0; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="alm-header"></div>
+
+  <main class="max-w-6xl mx-auto px-4 pt-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-chile-600 font-bold text-sm">Sazón A La Mexicana en cada platillo</p>
+        <h1 class="font-serif text-5xl font-black text-carbon">Nuestra carta</h1>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-bold text-carbon-500 mb-1.5">Precios de la sucursal</p>
+        <div id="branch-toggle"></div>
+      </div>
+    </div>
+
+    <!-- Buscador + categorías (fijas al hacer scroll) -->
+    <div class="sticky top-16 z-30 -mx-4 px-4 pt-4 pb-3 bg-maiz/95 backdrop-blur">
+      <label class="relative block">
+        <span class="sr-only">Buscar platillo</span>
+        <i data-lucide="search" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-carbon-400"></i>
+        <input id="q" type="search" placeholder="Busca chilaquiles, birria, omelette…" autocomplete="off"
+               class="w-full min-h-[52px] pl-12 pr-4 rounded-2xl bg-white border border-maiz-200 text-base focus:outline-none focus:border-chile-400">
+      </label>
+      <nav id="cats" class="mt-3 flex gap-2 overflow-x-auto no-bar" aria-label="Categorías"></nav>
+    </div>
+
+    <p class="mt-2 text-xs text-carbon-500 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5"></i>Precios de referencia para la demostración. Todo cambio tiene un costo extra.</p>
+    <div id="menu" class="mt-6 space-y-12 pb-10" aria-live="polite"></div>
+  </main>
+
+  <!-- Pedido -->
+  <div id="cart-bar" class="hidden fixed inset-x-0 bottom-[76px] md:bottom-4 z-40 px-4">
+    <div class="max-w-xl mx-auto bg-carbon text-white rounded-2xl shadow-2xl p-3 pl-5 flex items-center justify-between gap-3">
+      <div><p class="text-xs text-white/70">Tu pedido · <span id="cart-branch"></span></p><p class="font-bold"><span id="cart-count">0</span> platillos · <span id="cart-total">$0</span></p></div>
+      <button type="button" onclick="openCart()" class="min-h-[48px] px-5 rounded-xl bg-chile-500 hover:bg-chile-600 font-bold flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i>Enviar pedido</button>
+    </div>
+  </div>
+
+  <dialog id="cart-dialog" class="rounded-3xl p-0 w-[min(560px,94vw)] backdrop:bg-carbon/50">
+    <form method="dialog" class="p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-3xl font-black">Tu pedido</h2>
+        <button value="cancel" class="w-11 h-11 rounded-full hover:bg-maiz-100 grid place-items-center" aria-label="Cerrar"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <ul id="cart-lines" class="mt-4 divide-y divide-maiz-200"></ul>
+      <div class="mt-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Cómo lo quieres">
+        <label class="cursor-pointer"><input type="radio" name="mode" value="Para llevar" class="peer sr-only" checked><span class="block text-center min-h-[48px] leading-[48px] rounded-xl border border-maiz-200 font-bold peer-checked:bg-carbon peer-checked:text-white">Paso a recoger</span></label>
+        <label class="cursor-pointer" id="mode-delivery"><input type="radio" name="mode" value="A domicilio" class="peer sr-only"><span class="block text-center min-h-[48px] leading-[48px] rounded-xl border border-maiz-200 font-bold peer-checked:bg-carbon peer-checked:text-white">A domicilio</span></label>
+      </div>
+      <label class="block mt-3"><span class="text-sm font-bold">Tu nombre</span>
+        <input id="cust-name" required class="mt-1 w-full min-h-[48px] px-4 rounded-xl border border-maiz-200" autocomplete="name"></label>
+      <div class="mt-5 flex items-center justify-between">
+        <p class="text-sm text-carbon-500">Total aproximado</p>
+        <p id="dlg-total" class="font-serif text-3xl font-black">$0</p>
+      </div>
+      <button type="button" onclick="sendOrder()" class="mt-4 w-full min-h-[52px] rounded-2xl bg-[#1f8a4c] hover:bg-[#18703d] text-white font-bold flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-5 h-5"></i>Enviar por WhatsApp</button>
+      <p class="mt-2 text-[11px] text-carbon-500 text-center">Demostración: el mensaje llega a un número de prueba, no a la sucursal.</p>
+    </form>
+  </dialog>
+
+  <div id="alm-footer"></div>
+
+  <script>
+    const { esc, money } = ALM;
+    let cart = {}; // sku -> qty
+    let activeCat = '';
+
+    const TAGS = p => {
+      const t = [];
+      if (/Desayuno Completo #1|crema suiza con pollo|^Quesabirrias$|^Caldo de res$|^Enchiladas suizas$|^Tampiqueña$/.test(p.name)) t.push(['Favorito', 'bg-chile-50 text-chile-700']);
+      if (/saludable/i.test(p.category)) t.push(['Saludable', 'bg-hoja-50 text-hoja-700']);
+      if (/kids/i.test(p.category)) t.push(['Para niños', 'bg-sky-50 text-sky-700']);
+      if (/picos/i.test(p.name + ' ' + (p.description || ''))) t.push(['Picante', 'bg-orange-50 text-orange-700']);
+      return t;
+    };
+
+    function categories() {
+      const order = (window.GF_BRAND.categoryOrder || []);
+      const cats = [...new Set(ALM.state.products.map(p => p.category))];
+      return cats.sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+    }
+
+    function slug(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+
+    function renderCats() {
+      document.getElementById('cats').innerHTML = categories().map(c => `
+        <a href="#${slug(c)}" data-cat="${esc(c)}" class="shrink-0 min-h-[40px] px-4 rounded-full border text-sm font-bold flex items-center ${activeCat === c ? 'bg-carbon text-white border-carbon' : 'bg-white border-maiz-200 text-carbon-600 hover:text-carbon'}">${esc(c)}</a>`).join('');
+    }
+
+    function renderMenu() {
+      const q = document.getElementById('q').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      const box = document.getElementById('menu');
+      const html = categories().map(cat => {
+        const items = ALM.state.products.filter(p => p.category === cat && (!q || (p.name + ' ' + (p.description || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q)));
+        if (!items.length) return '';
+        return `
+          <section id="${slug(cat)}" class="scroll-mt-44">
+            <h2 class="font-serif text-3xl font-black text-carbon">${esc(cat)}</h2>
+            <div class="mt-4 grid gap-3 md:grid-cols-2">
+              ${items.map(p => {
+                const pr = ALM.priceOf(p);
+                const qty = cart[p.sku] || 0;
+                return `
+                <article id="${esc(p.sku)}" class="bg-white rounded-2xl border ${qty ? 'border-chile-300' : 'border-maiz-200'} p-4 flex gap-4 ${pr.available ? '' : 'opacity-60'}">
+                  <div class="flex-1 min-w-0">
+                    <h3 class="font-bold text-carbon leading-snug">${esc(p.name)}</h3>
+                    ${p.description ? `<p class="mt-1 text-sm text-carbon-500 leading-relaxed">${esc(p.description)}</p>` : ''}
+                    <div class="mt-2 flex flex-wrap gap-1.5">${TAGS(p).map(([t, c]) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${c}">${t}</span>`).join('')}</div>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-end justify-between gap-2">
+                    <p class="price font-serif text-xl font-black text-carbon">${pr.available ? money(pr.price) : '<span class="text-sm font-sans font-bold text-chile-600">Agotado</span>'}</p>
+                    ${pr.available ? (qty ? `
+                      <div class="flex items-center gap-1 bg-maiz-100 rounded-full p-1">
+                        <button type="button" onclick="addItem('${esc(p.sku)}',-1)" class="w-9 h-9 rounded-full bg-white grid place-items-center" aria-label="Quitar uno de ${esc(p.name)}"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                        <span class="w-6 text-center font-bold" aria-live="polite">${qty}</span>
+                        <button type="button" onclick="addItem('${esc(p.sku)}',1)" class="w-9 h-9 rounded-full bg-chile-500 text-white grid place-items-center" aria-label="Agregar otro ${esc(p.name)}"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                      </div>` : `
+                      <button type="button" onclick="addItem('${esc(p.sku)}',1)" class="min-h-[40px] px-4 rounded-full border border-chile-300 text-chile-600 hover:bg-chile-500 hover:text-white text-sm font-bold flex items-center gap-1" aria-label="Agregar ${esc(p.name)}"><i data-lucide="plus" class="w-4 h-4"></i>Agregar</button>`) : ''}
+                  </div>
+                </article>`;
+              }).join('')}
+            </div>
+          </section>`;
+      }).join('');
+      box.innerHTML = html || `<div class="py-20 text-center"><p class="font-serif text-2xl font-black">No encontramos ese platillo</p><p class="text-carbon-500 mt-1">Prueba con otra palabra.</p></div>`;
+      lucide.createIcons();
+      renderCart();
+      observeSections();
+    }
+
+    let io = null;
+    function observeSections() {
+      if (!('IntersectionObserver' in window)) return;
+      if (io) io.disconnect();
+      io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { activeCat = e.target.querySelector('h2').textContent; renderCats(); }
+      }), { rootMargin: '-45% 0px -50% 0px' });
+      document.querySelectorAll('#menu section').forEach(s => io.observe(s));
+    }
+
+    function addItem(sku, d) {
+      cart[sku] = Math.max(0, (cart[sku] || 0) + d);
+      if (!cart[sku]) delete cart[sku];
+      renderMenu();
+    }
+
+    function cartLines() {
+      return Object.entries(cart).map(([sku, qty]) => {
+        const p = ALM.state.products.find(x => x.sku === sku);
+        const pr = ALM.priceOf(p);
+        return { p, qty, price: pr.price || 0, available: pr.available };
+      }).filter(l => l.p && l.available);
+    }
+
+    function renderCart() {
+      const lines = cartLines();
+      const n = lines.reduce((s, l) => s + l.qty, 0);
+      const total = lines.reduce((s, l) => s + l.qty * l.price, 0);
+      document.getElementById('cart-bar').classList.toggle('hidden', !n);
+      document.getElementById('cart-count').textContent = n;
+      document.getElementById('cart-total').textContent = money(total);
+      document.getElementById('dlg-total').textContent = money(total);
+      document.getElementById('cart-branch').textContent = ALM.state.branch ? ALM.state.branch.short_name : '';
+    }
+
+    function openCart() {
+      const lines = cartLines();
+      document.getElementById('cart-lines').innerHTML = lines.map(l => `
+        <li class="py-3 flex justify-between gap-3"><span><b>${l.qty}×</b> ${esc(l.p.name)}</span><span class="font-bold">${money(l.qty * l.price)}</span></li>`).join('');
+      const delivery = !!(ALM.state.branch.features || {}).domicilio;
+      document.getElementById('mode-delivery').classList.toggle('hidden', !delivery);
+      if (!delivery) document.querySelector('input[name=mode][value="Para llevar"]').checked = true;
+      document.getElementById('cart-dialog').showModal();
+      lucide.createIcons();
+    }
+
+    function sendOrder() {
+      const name = document.getElementById('cust-name').value.trim();
+      if (!name) { document.getElementById('cust-name').focus(); return; }
+      const mode = document.querySelector('input[name=mode]:checked').value;
+      const lines = cartLines();
+      const total = lines.reduce((s, l) => s + l.qty * l.price, 0);
+      const text = `Hola, quiero hacer un pedido en A La Mexicana ${ALM.state.branch.short_name} (${mode}).\n\n` +
+        lines.map(l => `• ${l.qty} × ${l.p.name}`).join('\n') +
+        `\n\nTotal aproximado: ${money(total)}\nA nombre de: ${name}`;
+      window.open(ALM.waLink(text), '_blank', 'noopener');
+      document.getElementById('cart-dialog').close();
+    }
+
+    document.addEventListener('alm:sucursal', () => {
+      document.querySelectorAll('.price').forEach(el => el.classList.add('swap'));
+      setTimeout(renderMenu, 180);
+    });
+
+    (async () => {
+      try { await ALM.load(true); } catch (e) {
+        document.getElementById('menu').innerHTML = '<p class="py-16 text-center text-carbon-500">No pudimos cargar la carta. Intenta de nuevo en un momento.</p>';
+      }
+      ALM.mountShell('/carta');
+      document.getElementById('branch-toggle').innerHTML = ALM.state.branches.length > 1 ? ALM.branchToggle() : '';
+      document.getElementById('q').addEventListener('input', renderMenu);
+      renderCats();
+      renderMenu();
+      if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
+    })();
+  </script>
+</body>
+</html>

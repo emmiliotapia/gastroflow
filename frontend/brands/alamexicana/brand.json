@@ -1,0 +1,61 @@
+{
+  "id": "alamexicana",
+  "name": "A La Mexicana",
+  "short": "A La Mexicana",
+  "tagline": "Desayunos y comida mexicana en Mexicali",
+  "ntfyPrefix": "alm-",
+  "referencePrices": true,
+  "demoWhatsapp": "526863290382",
+  "colors": {
+    "brand": {
+      "50": "#fdf3f1",
+      "100": "#fbe3de",
+      "200": "#f6c3b9",
+      "300": "#ee9a8a",
+      "400": "#e06b55",
+      "500": "#c83e2b",
+      "600": "#a93222",
+      "700": "#87281c",
+      "800": "#66201a",
+      "900": "#4a1913"
+    },
+    "accent": {
+      "50": "#edf4f0",
+      "100": "#d3e5da",
+      "500": "#2e5a44",
+      "600": "#254a38",
+      "700": "#1c392b"
+    },
+    "paper": "#faf7f2",
+    "ink": "#1f1d1b",
+    "shadow": "rgba(200,62,43,.45)"
+  },
+  "categoryOrder": [
+    "Desayunos",
+    "Desayunos completos",
+    "Hot cakes",
+    "Waffles",
+    "Omelettes",
+    "Chilaquiles",
+    "Antojitos mexicanos",
+    "Combos A la Mexicana",
+    "Caldos",
+    "Enchiladas",
+    "Comidas",
+    "Pechugas",
+    "Pastas fetuccini",
+    "Boneless",
+    "Menú saludable",
+    "Postres",
+    "Entradas y botanas",
+    "Tacos por pieza",
+    "Extras",
+    "Menú Kids",
+    "Bebidas"
+  ],
+  "social": {
+    "facebook": "https://www.facebook.com/share/182vxwAYqx/?mibextid=wwXIfr",
+    "instagram": "https://www.instagram.com/alamexicana_27/",
+    "tiktok": "https://www.tiktok.com/@alamexicanarestaurante_"
+  }
+}

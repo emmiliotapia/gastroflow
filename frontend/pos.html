@@ -16,12 +16,13 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Modern GastroNotify Library -->
-  <script src="/frontend/notifications.js?v=20261222b"></script>
+  <script src="/frontend/notifications.js?v=20261222c"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script src="/frontend/gf-theme.js?v=20261222b"></script>
+  <script src="/brand.js"></script>
+  <script src="/frontend/gf-theme.js?v=20261222c"></script>
 
   <style>
     .scrollbar-none::-webkit-scrollbar {
@@ -387,7 +388,8 @@
               category: p.category || 'General',
               price: parseFloat(p.price || 0),
               destination: p.destination_kds || 'KITCHEN',
-              image_url: p.image_url || null
+              image_url: p.image_url || null,
+              available: p.is_available !== false
             }));
           }
         }
@@ -403,7 +405,7 @@
     }
 
     function renderPosCategories() {
-      const cats = ['ALL', ...new Set(POS_ITEMS.map(i => i.category))];
+      const cats = gfSortCategories(['ALL', ...new Set(POS_ITEMS.map(i => i.category))]);
       const container = document.getElementById('pos-categories');
       container.innerHTML = '';
       cats.forEach(c => {
@@ -417,7 +419,7 @@
 
     function setPosCat(c) {
       currentCategory = c;
-      const cats = ['ALL', ...new Set(POS_ITEMS.map(i => i.category))];
+      const cats = gfSortCategories(['ALL', ...new Set(POS_ITEMS.map(i => i.category))]);
       cats.forEach(cat => {
         const btn = document.getElementById(`pos-cat-${cat}`);
         if (cat === c) {
@@ -447,6 +449,17 @@
           </div>
         ` : '';
 
+        if (p.available === false) {
+          grid.innerHTML += `
+          <div class="bg-slate-50 border border-dashed border-slate-300 p-2.5 rounded-2xl text-left flex flex-col justify-between opacity-70" aria-disabled="true">
+            <div class="w-full">
+              <div class="text-[9px] font-mono font-bold text-slate-400 uppercase tracking-wider">${p.category}</div>
+              <h4 class="text-xs font-bold text-slate-500 line-clamp-2 mt-0.5 leading-snug">${p.name}</h4>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-slate-200 text-[11px] font-bold text-rose-600">Agotado en esta sucursal</div>
+          </div>`;
+          return;
+        }
         grid.innerHTML += `
           <button onclick="addToPosCart('${p.id}')" class="bg-white hover:bg-slate-50 border border-slate-200 p-2.5 rounded-2xl text-left flex flex-col justify-between shadow-xs active:scale-95 transition group">
             <div class="w-full">
@@ -466,7 +479,7 @@
 
     function addToPosCart(id) {
       const product = POS_ITEMS.find(p => p.id === id);
-      if (!product) return;
+      if (!product || product.available === false) return;
 
       const existing = posCart.find(i => i.product.id === id);
       if (existing) {
@@ -824,6 +837,8 @@
         return false;
       }
       if (data.type !== 'order' || qrHandled()[data.id]) return false;
+      // Cada Comandero solo atiende los pedidos QR de su sucursal
+      if (data.branch && window.GF_BRANCH && window.GF_BRANCH !== 'ALL' && data.branch !== window.GF_BRANCH) return false;
       if (Date.now() - (data.createdAt || 0) > QR_TTL_MS) return false;
       const isNew = !qrById[data.id];
       qrById[data.id] = data;
@@ -999,6 +1014,6 @@
       if (e.key === 'gastro_new_qr_event') loadPendingQROrders();
     });
 </script>
-<script src="/frontend/gf-demo.js?v=20261222b" defer></script>
+<script src="/frontend/gf-demo.js?v=20261222c" defer></script>
 </body>
 </html>

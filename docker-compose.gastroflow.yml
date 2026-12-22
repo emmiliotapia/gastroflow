@@ -45,6 +45,27 @@ services:
     networks:
       - gastroflow_net
 
+  # Instancia de demostración a la medida: A La Mexicana (misma imagen y código, su propia BD y marca).
+  # BD alamexicana_db dentro del mismo Postgres; NPM: alamexicana.smartopsia.com -> 172.17.0.1:8004
+  alamexicana:
+    image: gastroflow-backend
+    container_name: alamexicana_backend
+    restart: always
+    env_file:
+      - .env.alamexicana
+    mem_limit: 256m
+    ports:
+      - "172.17.0.1:${ALM_PORT_HOST:-8004}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./frontend:/app/frontend
+      - ./backend:/app/backend
+      - ./uploads_alamexicana:/app/uploads
+    networks:
+      - gastroflow_net
+
   # Servidor privado de avisos push (ntfy.smartopsia.com -> NPM proxy_host 44 -> 172.17.0.1:8080)
   # Solo escucha en la IP del puente docker0: no queda expuesto a internet sin pasar por NPM.
   ntfy:

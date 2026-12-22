@@ -16,12 +16,13 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Modern GastroNotify Library -->
-  <script src="/frontend/notifications.js?v=20261222b"></script>
+  <script src="/frontend/notifications.js?v=20261222c"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script src="/frontend/gf-theme.js?v=20261222b"></script>
+  <script src="/brand.js"></script>
+  <script src="/frontend/gf-theme.js?v=20261222c"></script>
 
   <style>
     .scrollbar-none::-webkit-scrollbar {
@@ -287,7 +288,8 @@
         const res = await fetch(`${API_BASE}/api/v1/products`);
         if (res.ok) {
           const data = await res.json();
-          clientCatalog = data.length > 0 ? data : DEFAULT_RESTAURANT_CATALOG;
+          // Lo agotado en esta sucursal no se ofrece al comensal
+          clientCatalog = data.length > 0 ? data.filter(p => p.is_available !== false) : DEFAULT_RESTAURANT_CATALOG;
         } else {
           clientCatalog = DEFAULT_RESTAURANT_CATALOG;
         }
@@ -296,7 +298,7 @@
       }
 
       // Render Categories
-      const categories = ['ALL', ...new Set(clientCatalog.map(p => p.category))];
+      const categories = gfSortCategories(['ALL', ...new Set(clientCatalog.map(p => p.category))]);
       const catContainer = document.getElementById('category-pills');
       catContainer.innerHTML = '';
 
@@ -313,7 +315,7 @@
 
     function selectCategory(cat) {
       selectedCategory = cat;
-      const categories = ['ALL', ...new Set(clientCatalog.map(p => p.category))];
+      const categories = gfSortCategories(['ALL', ...new Set(clientCatalog.map(p => p.category))]);
       categories.forEach(c => {
         const btn = document.getElementById(`client-cat-btn-${c}`);
         if (btn) {
@@ -534,6 +536,7 @@
         type: 'order',
         id: folio,
         table,
+        branch: window.GF_BRANCH || '',
         createdAt: Date.now(),
         items: clientCart.map(i => ({
           product_id: i.product.id,
@@ -632,6 +635,6 @@
       GastroNotify.show({ title: 'Cuenta solicitada', message: `El mesero lleva tu cuenta (${method.toLowerCase()}).`, type: 'success' });
     }
   </script>
-<script src="/frontend/gf-demo.js?v=20261222b" defer></script>
+<script src="/frontend/gf-demo.js?v=20261222c" defer></script>
 </body>
 </html>

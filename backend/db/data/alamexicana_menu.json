@@ -1,0 +1,2101 @@
+{
+ "source": "Carta publicada en alamexicanarestaurant.com (nombres y descripciones). Precios de referencia, no confirmados.",
+ "categories": [
+  {
+   "id": "desayunos",
+   "name": "Desayunos",
+   "note": "Todo cambio tiene un costo extra."
+  },
+  {
+   "id": "completos",
+   "name": "Desayunos completos",
+   "note": "Todo cambio tiene un costo extra."
+  },
+  {
+   "id": "hotcakes",
+   "name": "Hot cakes",
+   "note": null
+  },
+  {
+   "id": "waffles",
+   "name": "Waffles",
+   "note": null
+  },
+  {
+   "id": "omelettes",
+   "name": "Omelettes",
+   "note": null
+  },
+  {
+   "id": "chilaquiles",
+   "name": "Chilaquiles",
+   "note": null
+  },
+  {
+   "id": "antojitos",
+   "name": "Antojitos mexicanos",
+   "note": null
+  },
+  {
+   "id": "combos",
+   "name": "Combos A la Mexicana",
+   "note": null
+  },
+  {
+   "id": "caldos",
+   "name": "Caldos",
+   "note": null
+  },
+  {
+   "id": "enchiladas",
+   "name": "Enchiladas",
+   "note": null
+  },
+  {
+   "id": "comidas",
+   "name": "Comidas",
+   "note": null
+  },
+  {
+   "id": "pechugas",
+   "name": "Pechugas",
+   "note": null
+  },
+  {
+   "id": "pastas",
+   "name": "Pastas fetuccini",
+   "note": null
+  },
+  {
+   "id": "boneless",
+   "name": "Boneless",
+   "note": null
+  },
+  {
+   "id": "saludable",
+   "name": "Menú saludable",
+   "note": "Sin sal."
+  },
+  {
+   "id": "postres",
+   "name": "Postres",
+   "note": null
+  },
+  {
+   "id": "botanas",
+   "name": "Entradas y botanas",
+   "note": null
+  },
+  {
+   "id": "tacos",
+   "name": "Tacos por pieza",
+   "note": null
+  },
+  {
+   "id": "extras",
+   "name": "Extras",
+   "note": null
+  },
+  {
+   "id": "kids",
+   "name": "Menú Kids",
+   "note": null
+  },
+  {
+   "id": "bebidas",
+   "name": "Bebidas",
+   "note": null
+  }
+ ],
+ "items": [
+  {
+   "sku": "DES-01",
+   "name": "Huevo con machaca",
+   "description": "Acompañado de frijol y papas fritas.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 160,
+    "americas": 185
+   }
+  },
+  {
+   "sku": "DES-02",
+   "name": "Huevo con tocino",
+   "description": "Acompañado de frijol y papas fritas.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 150,
+    "americas": 170
+   }
+  },
+  {
+   "sku": "DES-03",
+   "name": "Huevo en salsa picosa",
+   "description": "Huevo en torta bañado en salsa tatemada picosa, acompañado de papas y frijol. ¡Muy picoso!",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 155,
+    "americas": 180
+   }
+  },
+  {
+   "sku": "DES-04",
+   "name": "Huevo ranchero",
+   "description": "Huevo estrellado bañado en salsa de tomate con verdura. Acompañado de frijol y papas fritas.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 150,
+    "americas": 170
+   }
+  },
+  {
+   "sku": "DES-05",
+   "name": "Huevo A la Mexicana",
+   "description": "Huevo revuelto guisado con chile, tomate y cebolla. Acompañado de frijol y papas fritas.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 150,
+    "americas": 170
+   }
+  },
+  {
+   "sku": "DES-06",
+   "name": "Huevo con jamón",
+   "description": "Acompañado de frijol y papas fritas.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 150,
+    "americas": 170
+   }
+  },
+  {
+   "sku": "DES-07",
+   "name": "Huevo con nopal y verdura",
+   "description": "Acompañado de frijol y papas fritas.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 150,
+    "americas": 170
+   }
+  },
+  {
+   "sku": "DES-08",
+   "name": "Huevo con salchicha",
+   "description": "Acompañado de frijol y papas fritas.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 150,
+    "americas": 170
+   }
+  },
+  {
+   "sku": "DES-09",
+   "name": "Papas a la mexicana",
+   "description": "Papas guisadas con chile, tomate y cebolla. Acompañado de frijol y quesadilla.",
+   "category": "Desayunos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 140,
+    "americas": 160
+   }
+  },
+  {
+   "sku": "DCO-01",
+   "name": "Desayuno Completo #1",
+   "description": "Machaca jugosita, con huevo al gusto, chilaquiles (rojos o verdes) decorados con crema, queso, cilantro y cebolla. Acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "DCO-02",
+   "name": "Desayuno Completo #2",
+   "description": "Chicharrón en salsa de la casa, con huevo al gusto, chilaquiles (rojos o verdes) decorados con crema, queso, cilantro y cebolla. Acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "DCO-03",
+   "name": "Desayuno Completo #3",
+   "description": "Un plato con 2 piezas de hot cakes con mantequilla y miel, con tocino o salchicha y huevo al gusto. Un plato con chilaquiles (rojos o verdes) decorados con crema, queso, cilantro y cebolla. Acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 220,
+    "americas": 255
+   }
+  },
+  {
+   "sku": "DCO-04",
+   "name": "Desayuno Completo #4",
+   "description": "Bistec ranchero, con huevo al gusto, chilaquiles (rojos o verdes) decorados con crema, queso, cilantro y cebolla. Acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 225,
+    "americas": 260
+   }
+  },
+  {
+   "sku": "DCO-05",
+   "name": "Desayuno Completo #5",
+   "description": "Chilaquiles rojos con carne deshebrada y chilaquiles verdes con pollo, decorados con crema, queso, cilantro y cebolla. Acompañado de frijoles y papas fritas. ¡Dos sabores en un solo plato!",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 230,
+    "americas": 265
+   }
+  },
+  {
+   "sku": "DCO-06",
+   "name": "Desayuno Completo #6",
+   "description": "Huevo al gusto, salchicha y tocino acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 195,
+    "americas": 225
+   }
+  },
+  {
+   "sku": "DCO-07",
+   "name": "Desayuno Completo #7",
+   "description": "Bistec asado, con huevo al gusto, chilaquiles (rojos o verdes) con decoración de aguacate, acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 225,
+    "americas": 260
+   }
+  },
+  {
+   "sku": "DCO-08",
+   "name": "Desayuno Completo #8",
+   "description": "Tres huevos al gusto, quesadilla de harina y chilaquiles (rojos o verdes) decorados con crema, queso, cilantro y cebolla. Acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "DCO-09",
+   "name": "Desayuno Completo #9",
+   "description": "Guiso de barbacoa, huevo al gusto, chilaquiles (rojos o verdes) decorados con crema, queso, cilantro y cebolla. Acompañado de frijoles y papas fritas.",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 230,
+    "americas": 265
+   }
+  },
+  {
+   "sku": "DCO-10",
+   "name": "Desayuno Completo #10",
+   "description": "Arrachera, frijol, huevo al gusto, chilaquiles (rojos o verdes) decorados con crema, queso, cilantro y cebolla. ¡El desayuno más llenador!",
+   "category": "Desayunos completos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 265,
+    "americas": 305
+   }
+  },
+  {
+   "sku": "HOT-01",
+   "name": "Hot cakes sencillos",
+   "description": "3 piezas de hot cakes, decorados con miel y mantequilla.",
+   "category": "Hot cakes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 140,
+    "americas": 160
+   }
+  },
+  {
+   "sku": "HOT-02",
+   "name": "Hot cakes California",
+   "description": "3 piezas de hot cakes, acompañado de tocino y huevo al gusto, decorado con miel y mantequilla.",
+   "category": "Hot cakes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "HOT-03",
+   "name": "Hot cakes Chocobanana",
+   "description": "3 piezas de hot cakes con sabor a plátano. Acompañado de tocino, decoración de plátano y chispas de chocolate.",
+   "category": "Hot cakes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 175,
+    "americas": 200
+   }
+  },
+  {
+   "sku": "HOT-04",
+   "name": "Hot cakes Oreo",
+   "description": "3 piezas de hot cakes, acompañado de tocino y huevo al gusto, decorado con miel y mantequilla.",
+   "category": "Hot cakes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "HOT-05",
+   "name": "Bacon pancakes",
+   "description": "4 tiras de tocino dentro de unos esponjosos pancakes, decorados con miel y mantequilla.",
+   "category": "Hot cakes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 175,
+    "americas": 200
+   }
+  },
+  {
+   "sku": "WAF-01",
+   "name": "Waffles sencillos",
+   "description": "Decorados con miel y mantequilla. Pídelos sabor vainilla o banana.",
+   "category": "Waffles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 150,
+    "americas": 170
+   }
+  },
+  {
+   "sku": "WAF-02",
+   "name": "Waffles California",
+   "description": "Acompañado de huevo al gusto, tocino, miel y mantequilla. Pídelos sabor vainilla o banana.",
+   "category": "Waffles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "OME-01",
+   "name": "Omelette con queso",
+   "description": "Acompañados de frijoles y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 160,
+    "americas": 185
+   }
+  },
+  {
+   "sku": "OME-02",
+   "name": "Omelette con jamón y queso",
+   "description": "Acompañado de frijol y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 165,
+    "americas": 190
+   }
+  },
+  {
+   "sku": "OME-03",
+   "name": "Omelette con tocino gratinado",
+   "description": "Guisado con cebolla. Acompañado de frijol y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 170,
+    "americas": 195
+   }
+  },
+  {
+   "sku": "OME-04",
+   "name": "Omelette de nopales con verdura",
+   "description": "Acompañado de frijol y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 160,
+    "americas": 185
+   }
+  },
+  {
+   "sku": "OME-05",
+   "name": "Omelette Campesino",
+   "description": "Tocino, zanahoria, calabacita, cebolla y champiñones. Acompañado de frijol y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 180,
+    "americas": 205
+   }
+  },
+  {
+   "sku": "OME-06",
+   "name": "Omelette de la casa",
+   "description": "Guiso de bistec ranchero, bañado en salsa roja, decorado con crema, cilantro y cebolla, acompañado de arroz, frijoles y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "OME-07",
+   "name": "Omelette de chicharrón",
+   "description": "Guiso de chicharrón en salsa de la casa, decorado con crema, rodajas de aguacate, acompañado de frijoles y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "OME-08",
+   "name": "Omelette de machaca",
+   "description": "Guiso de machaca, decorado con crema, rodajas de aguacate, acompañado de frijoles y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "OME-09",
+   "name": "Omelette A la Mexicana",
+   "description": "Con tocino, salchicha, cebolla, chile california, bañado en salsa de la casa, acompañado de frijoles y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "OME-10",
+   "name": "Omelette de birria",
+   "description": "Relleno de birria de res, bañado en consomé de birria, decorado con crema, cilantro, cebolla, acompañado de arroz, frijoles y papas fritas.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "OME-11",
+   "name": "Omelette de camarón",
+   "description": "Camarón guisado con chile, cebolla, bañado en salsa chipotle, acompañado de arroz y frijol.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 220,
+    "americas": 255
+   }
+  },
+  {
+   "sku": "OME-12",
+   "name": "Omelette con rajas",
+   "description": "Guisado de chile poblano y cebolla, bañado en crema poblana. Decorado con crema, granos de elote y acompañado de papas fritas y frijoles.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 180,
+    "americas": 205
+   }
+  },
+  {
+   "sku": "OME-13",
+   "name": "Omelette de espinacas con verduras",
+   "description": "Acompañado de arroz y frijol.",
+   "category": "Omelettes",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 175,
+    "americas": 200
+   }
+  },
+  {
+   "sku": "CHI-01",
+   "name": "Chilaquiles picosos",
+   "description": "Decorados con queso, crema, cebolla, cilantro. Acompañados de frijoles y papas fritas.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 160,
+    "americas": 185
+   }
+  },
+  {
+   "sku": "CHI-02",
+   "name": "Chilaquiles rojos o verdes",
+   "description": "Decorados con queso, crema, cebolla, cilantro. Acompañados de frijoles y papas fritas.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 155,
+    "americas": 180
+   }
+  },
+  {
+   "sku": "CHI-03",
+   "name": "Chilaquiles en salsa tomate",
+   "description": "Decorados con queso, crema, cebolla, cilantro. Acompañados de frijoles y papas fritas.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 155,
+    "americas": 180
+   }
+  },
+  {
+   "sku": "CHI-04",
+   "name": "Chilaquiles en mole con pollo",
+   "description": "Decorados con queso, crema, rodajas de aguacate. Acompañados de frijoles y papas fritas.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "CHI-05",
+   "name": "Chilaquiles en crema chipotle con pollo gratinado",
+   "description": "Decorados con queso, crema, cebolla, cilantro. Acompañados de frijoles y papas fritas.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "CHI-06",
+   "name": "Chilaquiles en crema suiza con pollo gratinado",
+   "description": "Decorados con queso, crema y cilantro. Acompañados de frijoles y papas fritas.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "CHI-07",
+   "name": "Chilaquiles con birria",
+   "description": "Decorados con queso, crema, cebolla, cilantro. Acompañados de frijoles y papas fritas.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "CHI-08",
+   "name": "Chilaquiles salsa poblana",
+   "description": "Deliciosos chilaquiles en salsa poblana con guiso de pollo, chile poblano, cebolla y granos de elote. Acompañados de frijoles y arroz.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 195,
+    "americas": 225
+   }
+  },
+  {
+   "sku": "CHI-09",
+   "name": "Chilaquiles norteños",
+   "description": "Chilaquiles en salsa chipotle, decorados con crema, cebolla, cilantro y queso. Acompañados de arrachera y frijoles.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "CHI-10",
+   "name": "Chilaquiles divorciados con arrachera y huevo",
+   "description": "Deliciosos chilaquiles rojos y verdes con huevo al gusto y arrachera. Decorados con crema, queso, cebolla y cilantro.",
+   "category": "Chilaquiles",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 245,
+    "americas": 280
+   }
+  },
+  {
+   "sku": "ANT-01",
+   "name": "Tacos dorados",
+   "description": "Orden de 3 piezas de res, pollo o papa, decorados con lechuga, tomate, pepino, crema, queso y cebolla curtida. Acompañado de consomé y frijol.",
+   "category": "Antojitos mexicanos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 165,
+    "americas": 190
+   }
+  },
+  {
+   "sku": "ANT-02",
+   "name": "Sopes",
+   "description": "Orden de 3 piezas de res, pollo o papa, decorados con lechuga, tomate, pepino, crema, queso y cebolla curtida. Acompañado de consomé y frijol.",
+   "category": "Antojitos mexicanos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 170,
+    "americas": 195
+   }
+  },
+  {
+   "sku": "ANT-03",
+   "name": "Chimichangas",
+   "description": "Orden de 3 piezas de res, pollo o papa, decorados con lechuga, tomate, pepino, crema, queso y cebolla curtida. Acompañado de consomé y frijol.",
+   "category": "Antojitos mexicanos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 175,
+    "americas": 200
+   }
+  },
+  {
+   "sku": "ANT-04",
+   "name": "Tostadas",
+   "description": "Orden de 3 piezas de res o pollo, decorados con lechuga, tomate, pepino, crema, queso y cebolla curtida. Acompañado de consomé y frijol.",
+   "category": "Antojitos mexicanos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 165,
+    "americas": 190
+   }
+  },
+  {
+   "sku": "ANT-05",
+   "name": "Chimi birrias",
+   "description": "Orden de 3 piezas, decoradas con cilantro, crema, queso, cebolla. Acompañadas de arroz, frijoles y consomé.",
+   "category": "Antojitos mexicanos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "ANT-06",
+   "name": "Sopes de birria",
+   "description": "Orden de 3 piezas, decoradas con cilantro, crema, queso, cebolla. Acompañadas de arroz, frijoles y consomé.",
+   "category": "Antojitos mexicanos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "ANT-07",
+   "name": "Burritos de machaca",
+   "description": "Acompañado de arroz y frijoles.",
+   "category": "Antojitos mexicanos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 170,
+    "americas": 195
+   }
+  },
+  {
+   "sku": "CMB-01",
+   "name": "Combo #1",
+   "description": "1 taco dorado, sope y tostada, res o pollo, decorados con lechuga, tomate, queso, crema, pepino y cebolla curtida. Acompañado de consomé, arroz y frijol.",
+   "category": "Combos A la Mexicana",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "CMB-02",
+   "name": "Combo #2",
+   "description": "1 taco de machaca, 1 enchilada, 1 chimichanga. Acompañado de arroz, frijol y consomé.",
+   "category": "Combos A la Mexicana",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "CMB-03",
+   "name": "Combo Birria",
+   "description": "1 sope gratinado, 1 taco y quesabirria decoradas con cebolla y cilantro. Acompañados de frijoles y consomé.",
+   "category": "Combos A la Mexicana",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "CAL-01",
+   "name": "Caldo de res",
+   "description": "Acompañado de arroz.",
+   "category": "Caldos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "CAL-02",
+   "name": "Pozole",
+   "description": "",
+   "category": "Caldos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 180,
+    "americas": 205
+   }
+  },
+  {
+   "sku": "CAL-03",
+   "name": "Menudo rojo o blanco",
+   "description": "",
+   "category": "Caldos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 180,
+    "americas": 205
+   }
+  },
+  {
+   "sku": "CAL-04",
+   "name": "Birria de res",
+   "description": "",
+   "category": "Caldos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 195,
+    "americas": 225
+   }
+  },
+  {
+   "sku": "CAL-05",
+   "name": "Birriamen",
+   "description": "",
+   "category": "Caldos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "CAL-06",
+   "name": "Albóndigas",
+   "description": "",
+   "category": "Caldos",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 175,
+    "americas": 200
+   }
+  },
+  {
+   "sku": "ENC-01",
+   "name": "Enchiladas rojas o verdes",
+   "description": "Rellenas de pollo o res, acompañadas de arroz rojo, ensalada y frijoles.",
+   "category": "Enchiladas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "ENC-02",
+   "name": "Enchiladas picosas",
+   "description": "Rellenas de pollo o res, acompañadas de arroz rojo, ensalada y frijoles.",
+   "category": "Enchiladas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "ENC-03",
+   "name": "Entomatadas",
+   "description": "Rellenas de pollo o res, acompañadas de arroz rojo, ensalada y frijoles.",
+   "category": "Enchiladas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "ENC-04",
+   "name": "Enchiladas suizas",
+   "description": "Deliciosas enchiladas rellenas de pollo, gratinadas y acompañadas de arroz y frijoles.",
+   "category": "Enchiladas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "ENC-05",
+   "name": "Enchipotladas",
+   "description": "Gratinadas, rellenas de pollo y acompañadas de arroz rojo y frijoles.",
+   "category": "Enchiladas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "ENC-06",
+   "name": "Enchiladas de birria",
+   "description": "Gratinadas, decoradas con crema, cebolla, cilantro, acompañadas de arroz y frijoles.",
+   "category": "Enchiladas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "COM-01",
+   "name": "Hígado encebollado",
+   "description": "Acompañado de frijoles y arroz.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "COM-02",
+   "name": "Hígado A la Mexicana",
+   "description": "Guisado con chile, tomate y cebolla. Acompañado de frijoles y arroz.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 195,
+    "americas": 225
+   }
+  },
+  {
+   "sku": "COM-03",
+   "name": "Bistec ranchero",
+   "description": "Acompañado de frijoles, arroz y papas fritas.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "COM-04",
+   "name": "Bistec ranchero en salsa verde",
+   "description": "Acompañado de frijoles, arroz y papas fritas.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "COM-05",
+   "name": "Bistec asado",
+   "description": "Acompañado de guacamole, papas fritas, frijoles y arroz.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 220,
+    "americas": 255
+   }
+  },
+  {
+   "sku": "COM-06",
+   "name": "Alambre de res",
+   "description": "Fajitas guisadas con cebolla, chile california y tocino. Acompañado de guacamole y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 240,
+    "americas": 275
+   }
+  },
+  {
+   "sku": "COM-07",
+   "name": "Alambre de pechuga",
+   "description": "Fajitas guisadas con cebolla, chile california y tocino. Acompañado de guacamole y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 225,
+    "americas": 260
+   }
+  },
+  {
+   "sku": "COM-08",
+   "name": "Parrillada de arrachera",
+   "description": "Arrachera, quesadilla, bubas, papa gratinada, guacamole y frijol.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 330,
+    "americas": 380
+   }
+  },
+  {
+   "sku": "COM-09",
+   "name": "Discada A la Mexicana",
+   "description": "Fajitas guisadas con cebolla, chile california, tocino, bubas, salchicha, nopal. Acompañado de guacamole y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 260,
+    "americas": 300
+   }
+  },
+  {
+   "sku": "COM-10",
+   "name": "Tampiqueña",
+   "description": "Acompañado de 1 enchilada roja, 1 quesadilla, 200 gramos de arrachera, guacamole, frijoles y arroz.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 320,
+    "americas": 370
+   }
+  },
+  {
+   "sku": "COM-11",
+   "name": "Quesadillas con carne",
+   "description": "Orden de 3 quesadillas de harina. Acompañadas de guacamole y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 195,
+    "americas": 225
+   }
+  },
+  {
+   "sku": "COM-12",
+   "name": "Quesadillas sencillas",
+   "description": "Orden de 3 quesadillas de harina. Acompañadas de guacamole y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 160,
+    "americas": 185
+   }
+  },
+  {
+   "sku": "COM-13",
+   "name": "Quesadillas norteñas",
+   "description": "Orden de 3 quesadillas de harina con arrachera. Acompañadas de guacamole y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 235,
+    "americas": 270
+   }
+  },
+  {
+   "sku": "COM-14",
+   "name": "Mole con pollo",
+   "description": "Acompañado de frijoles y arroz.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "COM-15",
+   "name": "Torta de birria gratinada",
+   "description": "Acompañado de guacamole, consomé y papas fritas.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "COM-16",
+   "name": "Chuleta asada",
+   "description": "Acompañado de guacamole, papas fritas, arroz y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 225,
+    "americas": 260
+   }
+  },
+  {
+   "sku": "COM-17",
+   "name": "Chiles rellenos",
+   "description": "Acompañado de arroz y frijoles.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 210,
+    "americas": 240
+   }
+  },
+  {
+   "sku": "COM-18",
+   "name": "Tacos de birria",
+   "description": "Orden de 3 piezas con cilantro y cebolla. Acompañado con consomé.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "COM-19",
+   "name": "Quesabirrias",
+   "description": "Orden de 3 piezas de quesadillas con tortilla de maíz y queso Monterrey, cilantro y cebolla. Acompañado con consomé.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": true,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "COM-20",
+   "name": "Barbacoa",
+   "description": "Acompañado con frijoles y arroz.",
+   "category": "Comidas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 215,
+    "americas": 245
+   }
+  },
+  {
+   "sku": "PEC-01",
+   "name": "Pechuga en crema suiza",
+   "description": "Pechuga asada bañada en crema suiza gratinada, decorada con crema. Acompañada de papa al horno, arroz y ensalada.",
+   "category": "Pechugas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 215,
+    "americas": 245
+   }
+  },
+  {
+   "sku": "PEC-02",
+   "name": "Pechuga asada",
+   "description": "Acompañada de papa al horno, arroz y ensalada.",
+   "category": "Pechugas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 195,
+    "americas": 225
+   }
+  },
+  {
+   "sku": "PEC-03",
+   "name": "Pechuga en ajo parmesano",
+   "description": "Pechuga asada bañada en crema de ajo parmesano, decorada con trocitos de tocino. Acompañada de papa al horno, arroz y ensalada.",
+   "category": "Pechugas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 220,
+    "americas": 255
+   }
+  },
+  {
+   "sku": "PEC-04",
+   "name": "Pechuga en crema chipotle",
+   "description": "Acompañada de papa al horno, arroz y ensalada.",
+   "category": "Pechugas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 215,
+    "americas": 245
+   }
+  },
+  {
+   "sku": "PEC-05",
+   "name": "Pechuga en mole",
+   "description": "Acompañada de papa al horno, arroz y ensalada.",
+   "category": "Pechugas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 215,
+    "americas": 245
+   }
+  },
+  {
+   "sku": "PEC-06",
+   "name": "Pechuga en crema champiñón",
+   "description": "Pechuga asada bañada en crema de champiñón. Acompañada de papa al horno, arroz y ensalada.",
+   "category": "Pechugas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 215,
+    "americas": 245
+   }
+  },
+  {
+   "sku": "PEC-07",
+   "name": "Pechuga en crema poblana",
+   "description": "Pechuga asada bañada en crema poblana. Acompañada de papa al horno, arroz y ensalada.",
+   "category": "Pechugas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 215,
+    "americas": 245
+   }
+  },
+  {
+   "sku": "PAS-01",
+   "name": "Pasta en crema ajo parmesano con tocino",
+   "description": "Guarnición: pan con mantequilla.",
+   "category": "Pastas fetuccini",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "PAS-02",
+   "name": "Pasta en crema champiñón con champiñones",
+   "description": "Guarnición: pan con mantequilla.",
+   "category": "Pastas fetuccini",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 195,
+    "americas": 225
+   }
+  },
+  {
+   "sku": "PAS-03",
+   "name": "Pasta en ajo parmesano con camarones",
+   "description": "Guarnición: pan con mantequilla.",
+   "category": "Pastas fetuccini",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 245,
+    "americas": 280
+   }
+  },
+  {
+   "sku": "PAS-04",
+   "name": "Pasta poblana con pechuga",
+   "description": "Guarnición: pan con mantequilla.",
+   "category": "Pastas fetuccini",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 215,
+    "americas": 245
+   }
+  },
+  {
+   "sku": "BON-01",
+   "name": "Boneless búfalo o BBQ",
+   "description": "Salsas: búfalo o BBQ. Acompañados de papas fritas.",
+   "category": "Boneless",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "SAL-01",
+   "name": "Ensalada de atún",
+   "description": "Lechuga, tomate, cebolla, mayonesa light, aguacate, galletas saladas.",
+   "category": "Menú saludable",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 180,
+    "americas": 205
+   }
+  },
+  {
+   "sku": "SAL-02",
+   "name": "Pechuga al vapor",
+   "description": "Pechuga a la plancha sin grasa, guarnición de ensalada y vegetales.",
+   "category": "Menú saludable",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "SAL-03",
+   "name": "Omelette castillo de claras sin queso",
+   "description": "Claras de huevo, calabaza, nopal, champiñones, cebolla, guarnición de ensalada, incluye aguacate.",
+   "category": "Menú saludable",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 185,
+    "americas": 215
+   }
+  },
+  {
+   "sku": "SAL-04",
+   "name": "Omelette champiñón",
+   "description": "Claras de huevo, champiñón, queso, guarnición de ensalada.",
+   "category": "Menú saludable",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 180,
+    "americas": 205
+   }
+  },
+  {
+   "sku": "SAL-05",
+   "name": "Bistec asado",
+   "description": "Bistec asado sin grasa, acompañado de guacamole, ensalada y espárragos.",
+   "category": "Menú saludable",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 200,
+    "americas": 230
+   }
+  },
+  {
+   "sku": "SAL-06",
+   "name": "Pechuga con verdura",
+   "description": "Pechuga guisada con tomate, cebolla, calabaza y zanahoria, acompañada de ensalada.",
+   "category": "Menú saludable",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 190,
+    "americas": 220
+   }
+  },
+  {
+   "sku": "SAL-07",
+   "name": "Huevo A la Mexicana con claras",
+   "description": "3 claras de huevo, chile, tomate, cebolla, acompañado de rodajas de aguacate y ensalada.",
+   "category": "Menú saludable",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 175,
+    "americas": 200
+   }
+  },
+  {
+   "sku": "POS-01",
+   "name": "Noche Mexicana",
+   "description": "Deliciosos buñuelos decorados con azúcar, nieve sabor vainilla, lechera y jarabe de chocolate.",
+   "category": "Postres",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 110,
+    "americas": 125
+   }
+  },
+  {
+   "sku": "POS-02",
+   "name": "Cheesecake con nieve",
+   "description": "Rebanada de cheesecake decorada con chocolate y acompañada con nieve.",
+   "category": "Postres",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 105,
+    "americas": 120
+   }
+  },
+  {
+   "sku": "BOT-01",
+   "name": "Orden de guacamole",
+   "description": "",
+   "category": "Entradas y botanas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 95,
+    "americas": 110
+   }
+  },
+  {
+   "sku": "BOT-02",
+   "name": "Orden de papas fritas",
+   "description": "",
+   "category": "Entradas y botanas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 70,
+    "americas": 80
+   }
+  },
+  {
+   "sku": "BOT-03",
+   "name": "Orden de frijol con totopos",
+   "description": "",
+   "category": "Entradas y botanas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 75,
+    "americas": 85
+   }
+  },
+  {
+   "sku": "BOT-04",
+   "name": "Orden de salchichas con papas fritas",
+   "description": "",
+   "category": "Entradas y botanas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 95,
+    "americas": 110
+   }
+  },
+  {
+   "sku": "BOT-05",
+   "name": "PapaBirria gratinada",
+   "description": "Papa, birria, quesito gratinado, decorada con crema, cebolla y cilantro. Extra gratinado o tocino $40.",
+   "category": "Entradas y botanas",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 160,
+    "americas": 185
+   }
+  },
+  {
+   "sku": "TAC-01",
+   "name": "Taco de machaca",
+   "description": "",
+   "category": "Tacos por pieza",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 45,
+    "americas": 45
+   }
+  },
+  {
+   "sku": "TAC-02",
+   "name": "Taco de bistec ranchero",
+   "description": "",
+   "category": "Tacos por pieza",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 45,
+    "americas": 45
+   }
+  },
+  {
+   "sku": "TAC-03",
+   "name": "Taco de chicharrón prensado",
+   "description": "",
+   "category": "Tacos por pieza",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 45,
+    "americas": 45
+   }
+  },
+  {
+   "sku": "TAC-04",
+   "name": "Taco de frijol",
+   "description": "",
+   "category": "Tacos por pieza",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 30,
+    "americas": 30
+   }
+  },
+  {
+   "sku": "EXT-01",
+   "name": "Extra de totopos",
+   "description": "",
+   "category": "Extras",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 30,
+    "americas": 30
+   }
+  },
+  {
+   "sku": "EXT-02",
+   "name": "Extra de arroz",
+   "description": "",
+   "category": "Extras",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 35,
+    "americas": 35
+   }
+  },
+  {
+   "sku": "EXT-03",
+   "name": "Extra de frijoles",
+   "description": "",
+   "category": "Extras",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 35,
+    "americas": 35
+   }
+  },
+  {
+   "sku": "EXT-04",
+   "name": "Tortilla de harina",
+   "description": "Por pieza.",
+   "category": "Extras",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 12,
+    "americas": 12
+   }
+  },
+  {
+   "sku": "EXT-05",
+   "name": "Decoración de aguacate",
+   "description": "",
+   "category": "Extras",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 30,
+    "americas": 30
+   }
+  },
+  {
+   "sku": "KID-01",
+   "name": "Pulpitos",
+   "description": "Pulpitos de salchicha, acompañado de huevito, papas fritas y un juguito.",
+   "category": "Menú Kids",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 160,
+    "americas": 185
+   }
+  },
+  {
+   "sku": "KID-02",
+   "name": "Nuggets de pollo",
+   "description": "Acompañados de huevito y papas fritas.",
+   "category": "Menú Kids",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 165,
+    "americas": 190
+   }
+  },
+  {
+   "sku": "KID-03",
+   "name": "Waffle infantil",
+   "description": "Decorado con crema batida, chispitas de colores, chocolate, huevito y un juguito.",
+   "category": "Menú Kids",
+   "station": "KITCHEN",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 170,
+    "americas": 195
+   }
+  },
+  {
+   "sku": "BEB-01",
+   "name": "Sodas",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "DIRECT",
+   "featured": false,
+   "prices": {
+    "anahuac": 40,
+    "americas": 45
+   }
+  },
+  {
+   "sku": "BEB-02",
+   "name": "Jugo de naranja",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 55,
+    "americas": 65
+   }
+  },
+  {
+   "sku": "BEB-03",
+   "name": "Limonada rosa",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 45,
+    "americas": 50
+   }
+  },
+  {
+   "sku": "BEB-04",
+   "name": "Ponche",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 40,
+    "americas": 45
+   }
+  },
+  {
+   "sku": "BEB-05",
+   "name": "Jamaica",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 40,
+    "americas": 45
+   }
+  },
+  {
+   "sku": "BEB-06",
+   "name": "Botella de agua",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "DIRECT",
+   "featured": false,
+   "prices": {
+    "anahuac": 25,
+    "americas": 30
+   }
+  },
+  {
+   "sku": "BEB-07",
+   "name": "Vaso con leche",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 30,
+    "americas": 35
+   }
+  },
+  {
+   "sku": "BEB-08",
+   "name": "Chocomilk",
+   "description": "Fresa o chocolate.",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 50,
+    "americas": 55
+   }
+  },
+  {
+   "sku": "BEB-09",
+   "name": "Horchata tradicional",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 45,
+    "americas": 50
+   }
+  },
+  {
+   "sku": "BEB-10",
+   "name": "Horchata de mazapán",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 55,
+    "americas": 65
+   }
+  },
+  {
+   "sku": "BEB-11",
+   "name": "Horchata de café",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 55,
+    "americas": 65
+   }
+  },
+  {
+   "sku": "BEB-12",
+   "name": "Horchata de fresa",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 55,
+    "americas": 65
+   }
+  },
+  {
+   "sku": "BEB-13",
+   "name": "Malteadas",
+   "description": "Fresa, chocolate, vainilla, Oreo, Reese's o mazapán.",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-14",
+   "name": "Smoothie mango fresa",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-15",
+   "name": "Smoothie mango tropical",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-16",
+   "name": "Smoothie verde tropical",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-17",
+   "name": "Smoothie zanahoria con betabel",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-18",
+   "name": "Smoothie tropical berry",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-19",
+   "name": "Smoothie berry power",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-20",
+   "name": "Smoothie frutos rojos",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 85,
+    "americas": 100
+   }
+  },
+  {
+   "sku": "BEB-21",
+   "name": "Taza de café",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 35,
+    "americas": 40
+   }
+  },
+  {
+   "sku": "BEB-22",
+   "name": "Café de olla",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 40,
+    "americas": 45
+   }
+  },
+  {
+   "sku": "BEB-23",
+   "name": "Té caliente",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 30,
+    "americas": 35
+   }
+  },
+  {
+   "sku": "BEB-24",
+   "name": "Taza con avena",
+   "description": "",
+   "category": "Bebidas",
+   "station": "BAR",
+   "type": "PREPARED",
+   "featured": false,
+   "prices": {
+    "anahuac": 45,
+    "americas": 50
+   }
+  }
+ ]
+}

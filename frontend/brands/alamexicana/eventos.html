@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Buffet y eventos · A La Mexicana (propuesta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/brand.js"></script>
+  <script src="/frontend/brands/alamexicana/site.js?v=1"></script>
+  <style>
+    body { background: #faf7f2; color: #1f1d1b; font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #c83e2b; outline-offset: 3px; }
+    input[type=range] { accent-color: #c83e2b; }
+    .tile { background-image: radial-gradient(rgba(255,255,255,.18) 1.5px, transparent 1.5px); background-size: 14px 14px; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="alm-header"></div>
+
+  <main class="max-w-6xl mx-auto px-4 pt-10">
+    <!-- BUFFET -->
+    <section class="grid lg:grid-cols-2 gap-8 items-center">
+      <div>
+        <p class="text-chile-600 font-bold text-sm">Sucursal Las Américas</p>
+        <h1 class="font-serif text-5xl font-black leading-tight text-carbon">Buffet Mexicanísimo de fin de semana</h1>
+        <p class="mt-4 text-lg text-carbon-600">Sábados y domingos, desayuno y comida mexicana para servirte las veces que quieras: chilaquiles, guisos, birria, frijoles de la olla, tortillas recién hechas y más.</p>
+        <div id="buffet-status" class="mt-6"></div>
+        <ul class="mt-6 grid grid-cols-2 gap-3 text-sm">
+          <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="calendar" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Sábado y domingo</p></li>
+          <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="clock" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">8:00 a.m. a 7:00 p.m.</p></li>
+          <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="users" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Ideal para la familia</p></li>
+          <li class="bg-white rounded-2xl p-4 border border-maiz-200"><i data-lucide="map-pin" class="w-6 h-6 text-chile-500"></i><p class="mt-2 font-bold">Calz. de las Américas 502</p></li>
+        </ul>
+      </div>
+      <div class="rounded-[2rem] bg-[#e9a23b] tile p-10 text-carbon relative overflow-hidden min-h-[320px] flex flex-col justify-end">
+        <div class="absolute -right-12 -top-12 w-60 h-60 rounded-full bg-chile-500/80" aria-hidden="true"></div>
+        <p class="relative font-serif text-6xl font-black leading-none">Sáb<br>&amp; Dom</p>
+        <p class="relative mt-3 font-bold">Pregunta el precio del buffet en sucursal.</p>
+      </div>
+    </section>
+
+    <!-- SALÓN -->
+    <section id="salon" class="mt-20 scroll-mt-24 grid lg:grid-cols-5 gap-8">
+      <div class="lg:col-span-2">
+        <p class="text-hoja-600 font-bold text-sm">Salón privado</p>
+        <h2 class="font-serif text-4xl font-black leading-tight text-carbon">Tu festejo, con el sazón de la casa</h2>
+        <p class="mt-3 text-carbon-600">Cumpleaños, reuniones familiares o desayunos de trabajo para hasta <b>40 personas</b> en Sucursal Las Américas.</p>
+        <ol class="mt-6 space-y-3 text-sm">
+          <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-hoja-500 text-white grid place-items-center font-bold">1</span>Llena tus datos y la fecha.</li>
+          <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-hoja-500 text-white grid place-items-center font-bold">2</span>El gerente recibe tu solicitud en su celular al instante.</li>
+          <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-hoja-500 text-white grid place-items-center font-bold">3</span>Te confirma disponibilidad y menú por WhatsApp.</li>
+        </ol>
+      </div>
+
+      <form id="salon-form" class="lg:col-span-3 bg-white rounded-3xl border border-maiz-200 shadow-tarjeta p-6 sm:p-8 grid sm:grid-cols-2 gap-4" novalidate>
+        <label class="sm:col-span-2"><span class="text-sm font-bold">Nombre</span>
+          <input name="name" required autocomplete="name" class="mt-1 w-full min-h-[48px] px-4 rounded-xl border border-maiz-200">
+          <span class="err hidden text-xs text-chile-600 font-semibold">Escribe tu nombre.</span></label>
+        <label><span class="text-sm font-bold">WhatsApp</span>
+          <input name="phone" required inputmode="tel" autocomplete="tel" placeholder="686 000 0000" class="mt-1 w-full min-h-[48px] px-4 rounded-xl border border-maiz-200">
+          <span class="err hidden text-xs text-chile-600 font-semibold">Escribe un teléfono de 10 dígitos.</span></label>
+        <label><span class="text-sm font-bold">Tipo de evento</span>
+          <select name="type" class="mt-1 w-full min-h-[48px] px-4 rounded-xl border border-maiz-200 bg-white">
+            <option>Cumpleaños</option><option>Reunión familiar</option><option>Desayuno empresarial</option><option>Otro</option>
+          </select></label>
+        <label><span class="text-sm font-bold">Fecha</span>
+          <input name="date" type="date" required class="mt-1 w-full min-h-[48px] px-4 rounded-xl border border-maiz-200">
+          <span class="err hidden text-xs text-chile-600 font-semibold">Elige una fecha a partir de mañana.</span></label>
+        <label><span class="text-sm font-bold">Hora</span>
+          <input name="time" type="time" min="08:00" max="18:00" step="1800" value="10:00" required class="mt-1 w-full min-h-[48px] px-4 rounded-xl border border-maiz-200">
+          <span class="err hidden text-xs text-chile-600 font-semibold">El salón se reserva de 8:00 a.m. a 6:00 p.m.</span></label>
+        <label class="sm:col-span-2"><span class="text-sm font-bold flex justify-between">Invitados <span><b id="guests-out">20</b> de 40</span></span>
+          <input name="guests" type="range" min="5" max="40" value="20" class="mt-3 w-full" oninput="document.getElementById('guests-out').textContent=this.value"></label>
+        <label class="sm:col-span-2"><span class="text-sm font-bold">Comentarios <span class="font-normal text-carbon-500">(opcional)</span></span>
+          <textarea name="notes" rows="2" class="mt-1 w-full px-4 py-3 rounded-xl border border-maiz-200" placeholder="Pastel, decoración, menú especial…"></textarea></label>
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full min-h-[52px] rounded-2xl bg-chile-500 hover:bg-chile-600 text-white font-bold shadow-boton flex items-center justify-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5"></i>Solicitar reservación</button>
+          <p class="mt-2 text-[11px] text-carbon-500 text-center">Demostración: el aviso llega al canal de prueba y el WhatsApp a un número de prueba.</p>
+          <div id="salon-ok" class="hidden mt-4 rounded-2xl bg-hoja-50 border border-hoja-100 p-4 text-sm text-hoja-700 font-semibold" role="status"></div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="alm-footer"></div>
+
+  <script>
+    const form = document.getElementById('salon-form');
+    const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    form.elements.date.min = tomorrow;
+
+    function showErr(input, bad) {
+      const e = input.parentElement.querySelector('.err');
+      if (e) e.classList.toggle('hidden', !bad);
+      input.classList.toggle('border-chile-500', bad);
+      input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      return bad;
+    }
+
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const f = form.elements;
+      const digits = f.phone.value.replace(/\D/g, '');
+      const bad = [
+        showErr(f.name, !f.name.value.trim()),
+        showErr(f.phone, digits.length < 10),
+        showErr(f.date, !f.date.value || f.date.value < tomorrow),
+        showErr(f.time, !f.time.value || f.time.value < '08:00' || f.time.value > '18:00'),
+      ].some(Boolean);
+      if (bad) { form.querySelector('[aria-invalid=true]').focus(); return; }
+
+      const when = new Date(f.date.value + 'T12:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+      const summary = `${f.type.value} · ${f.guests.value} personas · ${when}, ${f.time.value} h`;
+      // 1) Aviso inmediato al gerente (canal de avisos de GastroFlow)
+      const B = window.GF_BRAND || {};
+      try {
+        await fetch(B.ntfy || 'https://ntfy.smartopsia.com', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: (B.ntfyPrefix || 'demo-') + 'reservaciones', title: `Solicitud de salón · ${f.name.value.trim()}`,
+            message: `${summary}\nWhatsApp: ${digits}${f.notes.value.trim() ? '\nNotas: ' + f.notes.value.trim() : ''}`, priority: 4, tags: ['tada'] })
+        });
+      } catch (e) {}
+      // 2) Confirmación por WhatsApp con el resumen
+      const text = `Hola, quiero reservar el salón de A La Mexicana Las Américas.\n\n${summary}\nNombre: ${f.name.value.trim()}${f.notes.value.trim() ? '\nComentarios: ' + f.notes.value.trim() : ''}`;
+      const ok = document.getElementById('salon-ok');
+      ok.innerHTML = `Listo, ${ALM.esc(f.name.value.trim())}. El gerente ya recibió tu solicitud (${ALM.esc(summary)}). <a class="underline font-bold" target="_blank" rel="noopener" href="${ALM.waLink(text)}">Abrir WhatsApp para confirmar</a>`;
+      ok.classList.remove('hidden');
+    });
+
+    (async () => {
+      try { await ALM.load(false); } catch (e) {}
+      ALM.mountShell('/eventos');
+      const n = ALM.buffetNotice();
+      document.getElementById('buffet-status').innerHTML = n
+        ? `<p class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-hoja-50 text-hoja-700 font-bold"><i data-lucide="sparkles" class="w-4 h-4"></i>${ALM.esc(n.title)}</p>`
+        : `<p class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-maiz-100 text-carbon-600 font-bold"><i data-lucide="calendar-clock" class="w-4 h-4"></i>Te esperamos este sábado y domingo</p>`;
+      lucide.createIcons();
+      if (location.hash === '#salon') document.getElementById('salon').scrollIntoView();
+    })();
+  </script>
+</body>
+</html>

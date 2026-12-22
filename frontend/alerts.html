@@ -14,12 +14,13 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Modern GastroNotify Library -->
-  <script src="/frontend/notifications.js?v=20261222b"></script>
+  <script src="/frontend/notifications.js?v=20261222c"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script src="/frontend/gf-theme.js?v=20261222b"></script>
+  <script src="/brand.js"></script>
+  <script src="/frontend/gf-theme.js?v=20261222c"></script>
 
   <style>
     </style>
@@ -135,6 +136,8 @@
                   tpl: ['Orden lista para llevar', 'Mesa 04 · 2 platillos en el pase'] },
       alertas:  { label: 'Inventario', icon: 'package', cls: 'bg-rose-50 text-rose-700 border-rose-200',
                   tpl: ['Stock bajo: Queso cheddar', 'Quedan 1.2 kg (mínimo 3 kg).'] },
+      reservaciones: { label: 'Reservaciones', icon: 'calendar-heart', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                  tpl: ['Solicitud de salón · Ana', 'Cumpleaños · 25 personas · sábado 10:00 h'] },
       sistemas: { label: 'Soporte',  icon: 'wrench', cls: 'bg-violet-50 text-violet-700 border-violet-200',
                   tpl: ['Falla reportada', 'La impresora de cocina no responde.'] }
     };
@@ -267,6 +270,6 @@
       setInterval(renderFeed, 60000);
     });
   </script>
-<script src="/frontend/gf-demo.js?v=20261222b" defer></script>
+<script src="/frontend/gf-demo.js?v=20261222c" defer></script>
 </body>
 </html>

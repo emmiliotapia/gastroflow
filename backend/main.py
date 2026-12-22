@@ -84,6 +84,31 @@ def _get_html_file(filename: str):
     return RedirectResponse(url=f"/frontend/{filename}")
 
 
+import json as _json
+from fastapi.responses import Response
+
+GF_BRAND = os.getenv("GF_BRAND", "").strip().lower()
+
+
+def _brand_config() -> dict:
+    """Marca de esta instalación (frontend/brands/<GF_BRAND>/brand.json); vacía = GastroFlow."""
+    if not GF_BRAND or not GF_BRAND.replace("-", "").isalnum():
+        return {}
+    for base in ("frontend", "/app/frontend"):
+        path = os.path.join(base, "brands", GF_BRAND, "brand.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                return _json.load(f)
+    return {}
+
+
+@app.get("/brand.js", include_in_schema=False)
+def brand_js():
+    """Marca y colores de la instalación para las pantallas (se carga antes de gf-theme.js)."""
+    body = "window.GF_BRAND = " + _json.dumps(_brand_config(), ensure_ascii=False) + ";"
+    return Response(body, media_type="application/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/", tags=["Root"])
 def read_root(request: Request):
     """
@@ -110,7 +135,42 @@ def read_root(request: Request):
     if host.startswith("staff."):
         return _get_html_file("staff.html")
 
+    # Instalación con marca propia: la raíz es la página pública del restaurante
+    brand_home = _brand_page("index.html")
+    if brand_home:
+        return brand_home
     return _get_html_file("index.html")
+
+
+def _brand_page(name: str):
+    """Página de la marca de esta instalación (frontend/brands/<GF_BRAND>/<name>) o None."""
+    if not _brand_config():
+        return None
+    for base in ("frontend", "/app/frontend"):
+        path = os.path.join(base, "brands", GF_BRAND, name)
+        if os.path.exists(path):
+            return FileResponse(path)
+    return None
+
+
+@app.get("/carta", include_in_schema=False)
+@app.get("/eventos", include_in_schema=False)
+@app.get("/sucursales", include_in_schema=False)
+@app.get("/sistema", include_in_schema=False)
+def brand_pages(request: Request):
+    """Páginas públicas de la marca (carta, eventos y buffet, sucursales) y el recorrido del sistema."""
+    page = request.url.path.strip("/")
+    resp = _brand_page(f"{page}.html")
+    if resp:
+        return resp
+    return RedirectResponse(url="/")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt():
+    """Las demos con marca de un cliente no se indexan (es una propuesta, no su sitio oficial)."""
+    body = "User-agent: *\nDisallow: /\n" if _brand_config() else "User-agent: *\nAllow: /\n"
+    return Response(body, media_type="text/plain")
 
 
 @app.get("/cliente", tags=["Frontend Layouts"])
