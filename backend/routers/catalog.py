@@ -31,6 +31,7 @@ from backend.schemas.catalog import (
     RecipeItemRead,
 )
 
+from backend.services.branches import all_prices as all_branch_prices, branch_price_map, branch_stock_map, is_multi_branch, read_branch_id, write_branch_id
 router = APIRouter(prefix="/api/v1", tags=["Catálogos de AyB y Recetas"])
 
 
@@ -149,7 +150,14 @@ def list_ingredients(
 
     stmt = stmt.order_by(Ingredient.name.asc())
     ingredients = db.execute(stmt).scalars().all()
-    return [IngredientRead.model_validate(i) for i in ingredients]
+    out = [IngredientRead.model_validate(i) for i in ingredients]
+    # Con varias sucursales, la existencia que se ve es la de la sucursal elegida
+    bid = read_branch_id(db) if is_multi_branch(db) else None
+    if bid:
+        stock = branch_stock_map(db, bid)
+        for dto in out:
+            dto.current_stock = stock.get(dto.id, Decimal("0"))
+    return out
 
 
 @router.get(
@@ -303,6 +311,7 @@ def list_products(
     product_type: Optional[ProductType] = Query(None, description="PREPARED vs DIRECT"),
     destination_kds: Optional[KDSStation] = Query(None, description="KITCHEN vs BAR"),
     is_active: Optional[bool] = Query(None, description="Estado activo/inactivo"),
+    all_prices: bool = Query(False, description="Incluir precio y disponibilidad de todas las sucursales"),
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user)
 ) -> List[ProductRead]:
@@ -322,7 +331,24 @@ def list_products(
 
     stmt = stmt.order_by(Product.name.asc())
     products = db.execute(stmt).unique().scalars().all()
-    return [_build_product_read_schema(p) for p in products]
+
+    # Precio y disponibilidad de la sucursal de la petición
+    bid = read_branch_id(db) or (write_branch_id(db) if not db.info.get("branch_all") else None)
+    overrides = branch_price_map(db, bid)
+    every = all_branch_prices(db) if all_prices else {}
+    result = []
+    for p in products:
+        dto = _build_product_read_schema(p)
+        dto.base_price = p.price
+        row = overrides.get(p.id)
+        if row:
+            if row.price is not None:
+                dto.price = row.price
+            dto.is_available = bool(row.is_available)
+        if all_prices:
+            dto.branch_prices = {k: v for k, v in every.get(p.id, {}).items()}
+        result.append(dto)
+    return result
 
 
 @router.get(

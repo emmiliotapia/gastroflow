@@ -181,7 +181,7 @@ def get_pos_active_orders(
         .where(Order.status.in_([OrderStatus.PENDING, OrderStatus.PREPARING, OrderStatus.READY]))
         .order_by(Order.created_at.desc())
     )
-    orders = db.execute(stmt).unique().scalars().all()
+    orders = db.execute(scope(stmt, Order, db)).unique().scalars().all()
     res = []
     for o in orders:
         dto = _build_order_dto(o)
@@ -192,6 +192,7 @@ def get_pos_active_orders(
 
 
 from backend.services.inventory_service import InventoryService
+from backend.services.branches import bind_to_order, scope
 from backend.services.order_rules import business_day_range, location_code, normalize_payment
 from datetime import datetime, timezone
 
@@ -207,6 +208,7 @@ def _load_order(db: Session, order_id: uuid.UUID) -> Order:
         .where(Order.id == order_id)
     )
     order = db.execute(stmt).unique().scalar_one_or_none()
+    bind_to_order(db, order)  # inventario y mermas van a la sucursal de la comanda
     if not order:
         raise HTTPException(status_code=404, detail="Comanda no encontrada")
     return order
@@ -323,7 +325,7 @@ def get_pos_shift_report(
         .options(joinedload(Order.items), joinedload(Order.machine))
         .where(Order.created_at >= start, Order.created_at < end)
     )
-    all_orders = db.execute(stmt).unique().scalars().all()
+    all_orders = db.execute(scope(stmt, Order, db)).unique().scalars().all()
 
     paid_orders = [o for o in all_orders if o.payment_status == PaymentStatus.PAID and o.status != OrderStatus.CANCELLED]
     total_sales = sum(float(o.total_amount) for o in paid_orders)

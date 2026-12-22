@@ -27,6 +27,7 @@ from backend.schemas.order import OrderRead, OrderPay, OrderCreate, OrderItemRea
 from backend.services.inventory_service import InventoryService
 from backend.services.order_rules import authorize_courtesy, business_day_range, location_code, next_folio, normalize_payment, require_supervisor, resolve_table_label
 from backend.websockets.kds_manager import kds_manager
+from backend.services.branches import bind_to_order, apply_branch_to_dto, read_branch_id, scope, unit_price_or_409, write_branch
 from backend.utils.n8n import trigger_order_webhook
 
 router = APIRouter(prefix="/api/v1/cashier", tags=["Portal de Caja y Control de Cobros"])
@@ -37,6 +38,7 @@ def _build_cashier_order_dto(order: Order) -> OrderRead:
     dto = OrderRead.model_validate(order)
     dto.machine_code = location_code(order)
     dto.created_by_name = order.created_by.full_name if order.created_by else "Cajero / Barra"
+    apply_branch_to_dto(dto, order)
     
     dto.items = []
     for item in order.items:
@@ -83,6 +85,7 @@ def get_pending_orders(
 
     if machine_id:
         stmt = stmt.where(Order.machine_id == machine_id)
+    stmt = scope(stmt, Order, db)
 
     # Ordenar cronológicamente ascendente (FIFO)
     stmt = stmt.order_by(Order.created_at.asc())
@@ -136,9 +139,11 @@ def create_cashier_order(
 
     # 2. Iniciar Transacción de Comanda
     try:
-        folio = next_folio(db)
+        branch = write_branch(db)
+        folio = next_folio(db, branch.folio_prefix if branch else "COM")
 
         order = Order(
+            branch_id=branch.id if branch else None,
             machine_id=target_machine.id if target_machine else None,
             client_order_id=payload.client_order_id.strip() if payload.client_order_id else None,
             order_number=folio,
@@ -164,7 +169,7 @@ def create_cashier_order(
                     detail=f"Producto con ID '{item.product_id}' no disponible."
                 )
 
-            item_price = Decimal("0.00") if item.is_courtesy else product.price
+            item_price = Decimal("0.00") if item.is_courtesy else unit_price_or_409(db, product, branch)
 
             # Cortesía: siempre autorizada por supervisor (sesión o PIN)
             if item.is_courtesy and courtesy_ok is None:
@@ -267,6 +272,7 @@ def pay_order(
         .where(Order.id == order_id)
     )
     order = db.execute(stmt).unique().scalar_one_or_none()
+    bind_to_order(db, order)  # inventario y mermas van a la sucursal de la comanda
 
     if not order:
         raise HTTPException(
@@ -340,6 +346,7 @@ def add_items_to_order(
         .where(Order.id == order_id)
     )
     order = db.execute(stmt).unique().scalar_one_or_none()
+    bind_to_order(db, order)  # inventario y mermas van a la sucursal de la comanda
 
     if not order:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comanda no encontrada.")
@@ -360,7 +367,7 @@ def add_items_to_order(
             if not product or not product.is_active:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Producto no disponible.")
 
-            price = Decimal("0.00") if item.is_courtesy else product.price
+            price = Decimal("0.00") if item.is_courtesy else unit_price_or_409(db, product, order.branch)
             subtotal = price * item.quantity
             total_added += subtotal
 
@@ -462,10 +469,11 @@ def _day_totals(db: Session, start_day: datetime, end_day: datetime) -> dict:
     - Cortesías = valor a precio de lista de todo artículo entregado en $0.
     - Pendientes = comandas vivas sin cobrar (deben quedar en $0 antes del cierre).
     """
-    orders = db.execute(
+    orders = db.execute(scope(
         select(Order)
         .options(joinedload(Order.items).joinedload(OrderItem.product))
-        .where(Order.created_at >= start_day, Order.created_at < end_day, Order.status != OrderStatus.CANCELLED)
+        .where(Order.created_at >= start_day, Order.created_at < end_day, Order.status != OrderStatus.CANCELLED),
+        Order, db)
     ).unique().scalars().all()
 
     t = {"cash_total": Decimal("0.00"), "card_total": Decimal("0.00"), "courtesy_total": Decimal("0.00"),
@@ -493,7 +501,7 @@ def _day_totals(db: Session, start_day: datetime, end_day: datetime) -> dict:
             row["total"] += float(it.subtotal)
 
     waste_logs = db.execute(
-        select(WasteLog).where(WasteLog.created_at >= start_day, WasteLog.created_at < end_day)
+        scope(select(WasteLog).where(WasteLog.created_at >= start_day, WasteLog.created_at < end_day), WasteLog, db)
     ).scalars().all()
     t["total_waste"] = sum([w.total_cost for w in waste_logs], Decimal("0.00"))
     t["waste_count"] = len(waste_logs)
@@ -576,7 +584,7 @@ def get_cashier_history(
             (Order.notes.ilike(f"%{machine_code}%"))
         )
 
-    stmt = stmt.order_by(Order.created_at.desc()).limit(limit)
+    stmt = scope(stmt, Order, db).order_by(Order.created_at.desc()).limit(limit)
     orders = db.execute(stmt).unique().scalars().all()
     return [_build_cashier_order_dto(o) for o in orders]
 
@@ -630,6 +638,11 @@ def close_cashier_shift(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user)
 ) -> ShiftClosingRead:
+    # 0. El cierre Z es de una sucursal (en la vista "Todas" no se puede cerrar)
+    if db.info.get("branch_all"):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Elige la sucursal que vas a cerrar; el cierre Z es por sucursal.")
+    branch = write_branch(db)
+
     # 1. Validar PIN de supervisor
     supervisor = require_supervisor(db, payload.supervisor_pin, "autorizar el cierre de turno")
 
@@ -648,12 +661,15 @@ def close_cashier_shift(
 
     # Generar folio único
     date_str = day_obj.strftime("%Y%m%d")
+    prefix = branch.folio_prefix if branch and branch.folio_prefix != "COM" else ""
+    base = f"CRTE-{prefix + '-' if prefix else ''}{date_str}-"
     closing_count = db.execute(
-        select(func.count(ShiftClosing.id)).where(ShiftClosing.folio.like(f"CRTE-{date_str}-%"))
+        select(func.count(ShiftClosing.id)).where(ShiftClosing.folio.like(f"{base}%"))
     ).scalar() or 0
-    folio = f"CRTE-{date_str}-{closing_count + 1:04d}"
+    folio = f"{base}{closing_count + 1:04d}"
 
     closing = ShiftClosing(
+        branch_id=branch.id if branch else None,
         folio=folio,
         shift_date=day_obj.isoformat(),
         cashier_name=payload.cashier_name or (current_user.full_name if current_user else "Cajero General"),
@@ -696,6 +712,7 @@ def get_shift_closings(
         .order_by(ShiftClosing.created_at.desc())
         .limit(limit)
     )
+    stmt = scope(stmt, ShiftClosing, db)
     closings = db.execute(stmt).scalars().all()
     res = []
     for c in closings:
@@ -730,6 +747,7 @@ def cancel_cashier_order(
         .where(Order.id == order_id)
     )
     order = db.execute(stmt).unique().scalar_one_or_none()
+    bind_to_order(db, order)  # inventario y mermas van a la sucursal de la comanda
     if not order:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comanda no encontrada.")
     if order.status == OrderStatus.CANCELLED:

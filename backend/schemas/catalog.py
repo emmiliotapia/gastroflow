@@ -49,6 +49,8 @@ class IngredientRead(IngredientBase):
     """Esquema de lectura de un ingrediente."""
     id: uuid.UUID
     is_active: bool
+    # Lectura: puede ser negativo (se permite vender sin existencia para no frenar el servicio)
+    current_stock: Decimal = Field(default=Decimal("0.0000"), description="Existencias")
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -117,9 +119,12 @@ class ProductRead(ProductBase):
     """Esquema de lectura de producto con detalle de receta y costo total de producción."""
     id: Optional[uuid.UUID] = None
     is_active: bool = True
-    current_stock: Decimal = Field(default=Decimal("0.0000"), ge=0)
+    current_stock: Decimal = Field(default=Decimal("0.0000"))
     recipe_items: List[RecipeItemRead] = Field(default=[], description="Ficha técnica de insumos constituyentes")
     total_production_cost: Decimal = Field(default=Decimal("0.0000"), description="Costo total de producción derivado de la receta")
+    base_price: Optional[Decimal] = Field(None, description="Precio general (antes del precio de la sucursal)")
+    is_available: bool = Field(True, description="Falso = agotado o no se vende en la sucursal de la petición")
+    branch_prices: Optional[dict] = Field(None, description="{sucursal: {price, available}} con ?all_prices=true")
 
     model_config = ConfigDict(from_attributes=True)
 

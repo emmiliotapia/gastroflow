@@ -69,6 +69,16 @@ def auto_patch_schema():
                 "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled_by_id UUID REFERENCES users(id);",
                 "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP WITH TIME ZONE;",
                 "ALTER TABLE orders ADD COLUMN IF NOT EXISTS table_label VARCHAR(40);",
+                "ALTER TABLE orders ADD COLUMN IF NOT EXISTS branch_id UUID REFERENCES branches(id) ON DELETE SET NULL;",
+                "CREATE INDEX IF NOT EXISTS ix_orders_branch_id ON orders(branch_id);",
+                "ALTER TABLE shift_closings ADD COLUMN IF NOT EXISTS branch_id UUID REFERENCES branches(id) ON DELETE SET NULL;",
+                "CREATE INDEX IF NOT EXISTS ix_shift_closings_branch_id ON shift_closings(branch_id);",
+                "ALTER TABLE stock_levels ADD COLUMN IF NOT EXISTS branch_id UUID REFERENCES branches(id) ON DELETE SET NULL;",
+                "CREATE INDEX IF NOT EXISTS ix_stock_levels_branch_id ON stock_levels(branch_id);",
+                "ALTER TABLE stock_transactions ADD COLUMN IF NOT EXISTS branch_id UUID REFERENCES branches(id) ON DELETE SET NULL;",
+                "CREATE INDEX IF NOT EXISTS ix_stock_transactions_branch_id ON stock_transactions(branch_id);",
+                "ALTER TABLE waste_logs ADD COLUMN IF NOT EXISTS branch_id UUID REFERENCES branches(id) ON DELETE SET NULL;",
+                "CREATE INDEX IF NOT EXISTS ix_waste_logs_branch_id ON waste_logs(branch_id);",
                 # Tabla products
                 "ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url VARCHAR(500);",
                 # Tabla users
@@ -84,4 +94,12 @@ def auto_patch_schema():
                     conn.commit()
                 except Exception as err:
                     print(f"[DB AUTO-PATCH] Nota: {err}")
+
+    # 3. Sucursal principal: toda instalación tiene al menos una ("Matriz") y nada queda sin sucursal
+    try:
+        from backend.services.branches import ensure_default_branch
+        with SessionLocal() as db:
+            ensure_default_branch(db)
+    except Exception as err:
+        print(f"[DB AUTO-PATCH] Sucursal principal: {err}")
 

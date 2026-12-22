@@ -93,15 +93,18 @@ def check_transition(current: OrderStatus, new: OrderStatus) -> None:
                             f"La comanda está {current.value} y no puede pasar a {new.value}.")
 
 
-def next_folio(db: Session) -> str:
-    """Siguiente folio COM-00001 tomando el mayor existente (no el conteo, que choca tras borrados)."""
+def next_folio(db: Session, prefix: str = "COM") -> str:
+    """
+    Siguiente folio tomando el mayor número existente (no el conteo, que choca tras borrados).
+    La numeración es única para todo el restaurante; el prefijo dice la sucursal (ANA-00012, AME-00013).
+    """
     nums = db.execute(select(Order.order_number)).scalars().all()
     top = 0
     for n in nums:
         m = re.search(r"(\d+)$", n or "")
         if m:
             top = max(top, int(m.group(1)))
-    return f"COM-{top + 1:05d}"
+    return f"{(prefix or 'COM').upper()}-{top + 1:05d}"
 
 
 def normalize_payment(method: Optional[str], default: str = "CASH") -> str:

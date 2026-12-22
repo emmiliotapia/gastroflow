@@ -49,14 +49,13 @@ app.add_middleware(
 
 # Registrar Routers de la API
 from backend.routers import auth, catalog, inventory, pos, kds, machines, tickets, cashier
-app.include_router(auth.router)
-app.include_router(catalog.router)
-app.include_router(inventory.router)
-app.include_router(pos.router)
-app.include_router(kds.router)
-app.include_router(machines.router)
-app.include_router(tickets.router)
-app.include_router(cashier.router)
+from backend.routers import branches as branches_router
+from backend.services.branches import bind_branch
+# Todas las rutas conocen su sucursal (encabezado X-Branch); ver services/branches.py
+_branch_dep = [Depends(bind_branch)]
+for _r in (auth.router, catalog.router, inventory.router, pos.router, kds.router,
+           machines.router, tickets.router, cashier.router, branches_router.router):
+    app.include_router(_r, dependencies=_branch_dep)
 
 # Servir PWA Estática y Fotografías de Productos
 from fastapi.staticfiles import StaticFiles

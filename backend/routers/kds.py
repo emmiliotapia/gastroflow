@@ -24,6 +24,7 @@ from backend.models.user import User
 from backend.schemas.order import KDSOrderUpdate, OrderCreate, OrderRead, OrderItemRead, OrderCancel
 from backend.services.inventory_service import InventoryService
 from backend.services.order_rules import authorize_courtesy, check_transition, location_code, next_folio, require_supervisor, resolve_table_label
+from backend.services.branches import bind_to_order, apply_branch_to_dto, read_branch_id, unit_price_or_409, write_branch
 from backend.websockets.kds_manager import kds_manager
 from backend.utils.n8n import trigger_order_webhook, trigger_order_ready_notification, trigger_order_status_notification
 
@@ -34,6 +35,7 @@ def _build_order_dto(order: Order) -> OrderRead:
     """Helper para serializar la orden con metadatos de producto, máquina, mesero y cancelación."""
     dto = OrderRead.model_validate(order)
     dto.machine_code = location_code(order)
+    apply_branch_to_dto(dto, order)
     dto.created_by_name = order.created_by.full_name if order.created_by else "Staff Piso"
     dto.cancelled_by_name = order.cancelled_by.full_name if hasattr(order, 'cancelled_by') and order.cancelled_by else None
     
@@ -97,9 +99,11 @@ def create_order(
 
     # 2. Iniciar Transacción de Comanda de forma Atómica
     try:
-        folio = next_folio(db)
+        branch = write_branch(db)
+        folio = next_folio(db, branch.folio_prefix if branch else "COM")
 
         order = Order(
+            branch_id=branch.id if branch else None,
             machine_id=target_machine.id if target_machine else None,
             client_order_id=payload.client_order_id.strip() if payload.client_order_id else None,
             order_number=folio,
@@ -137,7 +141,7 @@ def create_order(
                     detail=f"Producto con ID '{item.product_id}' no encontrado o inactivo."
                 )
 
-            item_price = product.price
+            item_price = unit_price_or_409(db, product, branch)
             is_courtesy = False
 
             # Cortesía automática por nivel de membresía del cliente identificado
@@ -260,6 +264,8 @@ def get_kds_orders(
         .where(Order.status.in_([OrderStatus.PENDING, OrderStatus.PREPARING, OrderStatus.READY]))
         .order_by(Order.created_at.asc())
     )
+    if read_branch_id(db):
+        stmt = stmt.where(Order.branch_id == read_branch_id(db))
 
     orders = db.execute(stmt).unique().scalars().all()
 
@@ -306,6 +312,8 @@ def get_kds_history(
         .order_by(Order.updated_at.desc())
         .limit(limit)
     )
+    if read_branch_id(db):
+        stmt = stmt.where(Order.branch_id == read_branch_id(db))
 
 
     orders = db.execute(stmt).unique().scalars().all()
@@ -379,6 +387,7 @@ def update_kds_order_status(
         .where(Order.id == order_id)
     )
     order = db.execute(stmt).unique().scalar_one_or_none()
+    bind_to_order(db, order)  # inventario y mermas van a la sucursal de la comanda
 
     if not order:
         raise HTTPException(
@@ -479,6 +488,7 @@ def cancel_order(
         .where(Order.id == order_id)
     )
     order = db.execute(stmt).unique().scalar_one_or_none()
+    bind_to_order(db, order)  # inventario y mermas van a la sucursal de la comanda
 
     if not order:
         raise HTTPException(

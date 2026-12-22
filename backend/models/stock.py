@@ -52,6 +52,13 @@ class StockLevel(Base, TimestampMixin):
         comment="Clave foránea opcional hacia el producto directo (si aplica)"
     )
 
+    branch_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("branches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment="Sucursal a la que pertenece el registro",
+    )
     location: Mapped[StockLocation] = mapped_column(
         Enum(StockLocation, name="stock_location_enum", create_type=True),
         nullable=False,
@@ -105,6 +112,13 @@ class StockTransaction(Base, TimestampMixin):
         comment="Clave foránea opcional hacia el producto directo afectado"
     )
 
+    branch_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("branches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment="Sucursal a la que pertenece el registro",
+    )
     location: Mapped[StockLocation] = mapped_column(
         Enum(StockLocation, name="stock_location_enum", create_type=False),
         nullable=False,

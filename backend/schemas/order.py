@@ -49,6 +49,9 @@ class OrderRead(BaseModel):
     machine_code: Optional[str] = Field(None, description="Código de activo de la máquina (ej. SLOT-101 o 000)")
     order_number: str
     table_label: Optional[str] = None
+    branch_id: Optional[uuid.UUID] = None
+    branch_code: Optional[str] = None
+    branch_name: Optional[str] = Field(None, description="Sucursal (solo cuando hay más de una)")
     client_order_id: Optional[str] = None
     status: OrderStatus
     total_amount: Decimal

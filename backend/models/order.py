@@ -17,6 +17,7 @@ from backend.models.base import Base, TimestampMixin
 from backend.models.enums import OrderStatus, PaymentStatus
 
 if TYPE_CHECKING:
+    from backend.models.branch import Branch
     from backend.models.machine import Machine
     from backend.models.product import Product
     from backend.models.user import User
@@ -43,6 +44,15 @@ class Order(Base, TimestampMixin):
         nullable=True,
         comment="Clave foránea opcional de la máquina/slot desde donde se originó el pedido"
     )
+
+    branch_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("branches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment="Sucursal a la que pertenece el registro",
+    )
+    branch: Mapped[Optional["Branch"]] = relationship("Branch")
 
     order_number: Mapped[str] = mapped_column(
         String(50),

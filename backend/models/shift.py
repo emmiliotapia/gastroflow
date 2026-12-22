@@ -32,6 +32,13 @@ class ShiftClosing(Base, TimestampMixin):
         comment="Identificador único del cierre de turno"
     )
 
+    branch_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("branches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment="Sucursal a la que pertenece el registro",
+    )
     folio: Mapped[str] = mapped_column(
         String(50),
         unique=True,

@@ -21,6 +21,7 @@ from backend.models.enums import KDSStation, ProductType, StockLocation, StockTr
 from backend.models.ingredient import Ingredient
 from backend.models.product import Product, RecipeItem
 from backend.models.stock import StockLevel, StockTransaction
+from backend.services.branches import branch_stock_map, is_multi_branch, read_branch_id, write_branch_id
 from backend.models.waste import WasteLog
 
 
@@ -57,15 +58,18 @@ class InventoryService:
             )
 
         # 1. Obtener o crear el nivel de stock para esta ubicación
+        branch_id = write_branch_id(db)
         stmt = select(StockLevel).where(
             StockLevel.location == location,
             StockLevel.ingredient_id == ingredient_id,
-            StockLevel.product_id == product_id
+            StockLevel.product_id == product_id,
+            StockLevel.branch_id == branch_id
         )
         stock_level = db.execute(stmt).scalar_one_or_none()
 
         if not stock_level:
             stock_level = StockLevel(
+                branch_id=branch_id,
                 ingredient_id=ingredient_id,
                 product_id=product_id,
                 location=location,
@@ -97,6 +101,7 @@ class InventoryService:
 
         # 3. Registrar transacción auditable
         tx = StockTransaction(
+            branch_id=branch_id,
             ingredient_id=ingredient_id,
             product_id=product_id,
             location=location,
@@ -210,6 +215,7 @@ class InventoryService:
 
         # 2. Registrar en log de mermas
         waste_log = WasteLog(
+                branch_id=write_branch_id(db),
             ingredient_id=ingredient_id,
             product_id=product_id,
             location=location,
@@ -433,6 +439,7 @@ class InventoryService:
         if product.product_type == ProductType.DIRECT:
             total_loss = (product.price or Decimal("0.00")) * order_quantity
             waste_log = WasteLog(
+                branch_id=write_branch_id(db),
                 product_id=product.id,
                 location=location,
                 quantity=abs(order_quantity),
@@ -449,6 +456,7 @@ class InventoryService:
                     cost = ing.cost_per_unit if ing else Decimal("0.0000")
                     total_loss = cost * required_qty
                     waste_log = WasteLog(
+                branch_id=write_branch_id(db),
                         ingredient_id=item.ingredient_id,
                         location=location,
                         quantity=abs(required_qty),
@@ -504,11 +512,25 @@ class InventoryService:
             Ingredient.is_active == True,
             Ingredient.current_stock <= Ingredient.minimum_stock
         )
-        low_ingredients = db.execute(stmt).scalars().all()
+        # Con varias sucursales, cada una se compara contra su propia existencia
+        bid = read_branch_id(db) if is_multi_branch(db) else None
+        branch_qty: Dict[Any, Decimal] = {}
+        if bid:
+            stock = branch_stock_map(db, bid)
+            all_ings = db.execute(select(Ingredient).where(Ingredient.is_active == True)).scalars().all()  # noqa: E712
+            low_ingredients = []
+            for ing in all_ings:
+                qty = stock.get(ing.id, Decimal("0"))
+                if qty <= ing.minimum_stock:
+                    branch_qty[ing.id] = qty
+                    low_ingredients.append(ing)
+        else:
+            low_ingredients = db.execute(stmt).scalars().all()
 
         alerts = []
         for ing in low_ingredients:
-            deficit = ing.minimum_stock - ing.current_stock
+            current = branch_qty.get(ing.id, ing.current_stock)
+            deficit = ing.minimum_stock - current
             suggested_purchase = max(deficit, ing.minimum_stock * Decimal("2"))
 
             alerts.append({
@@ -516,13 +538,13 @@ class InventoryService:
                 "code": ing.code,
                 "name": ing.name,
                 "unit": ing.unit_of_measure.value,
-                "current_stock": float(ing.current_stock),
+                "current_stock": float(current),
                 "minimum_stock": float(ing.minimum_stock),
                 "deficit": float(deficit),
                 "suggested_purchase_quantity": float(suggested_purchase),
                 "unit_cost": float(ing.cost_per_unit),
                 "estimated_purchase_cost": float(suggested_purchase * ing.cost_per_unit),
-                "severity": "CRITICAL" if ing.current_stock <= Decimal("0.0000") else "WARNING"
+                "severity": "CRITICAL" if current <= Decimal("0.0000") else "WARNING"
             })
 
         return alerts

@@ -21,6 +21,7 @@ from backend.models.enums import (
     PaymentStatus,
     IngredientCategory,
 )
+from backend.models.branch import Branch, ProductBranchPrice
 from backend.models.ingredient import Ingredient
 from backend.models.machine import Machine
 from backend.models.order import Order, OrderItem
@@ -36,6 +37,8 @@ from backend.models.shift import ShiftClosing
 __all__ = [
     # Base
     "Base",
+    "Branch",
+    "ProductBranchPrice",
     "TimestampMixin",
     # Enums
     "UnitOfMeasure",
