@@ -80,6 +80,8 @@ def adjust_inventory_stock(
         notes=payload.notes,
         user_id=current_user.id if current_user else None
     )
+    db.commit()
+    db.refresh(stock_level)
     return StockLevelRead.model_validate(stock_level)
 
 
@@ -242,4 +244,5 @@ def pos_deduct_test(
         location=payload.location,
         user_id=current_user.id
     )
+    db.commit()
     return POSDeductResponse(**result)

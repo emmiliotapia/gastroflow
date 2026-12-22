@@ -9,6 +9,7 @@ Este módulo encapsula la lógica de negocio pura para:
 - Cálculo de alertas de stock mínimo para reabastecimiento.
 """
 
+import logging
 import uuid
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
@@ -21,6 +22,9 @@ from backend.models.ingredient import Ingredient
 from backend.models.product import Product, RecipeItem
 from backend.models.stock import StockLevel, StockTransaction
 from backend.models.waste import WasteLog
+
+
+logger = logging.getLogger("inventory")
 
 
 class InventoryService:
@@ -103,8 +107,8 @@ class InventoryService:
             created_by_id=user_id
         )
         db.add(tx)
-        db.commit()
-        db.refresh(stock_level)
+        # Sin commit aquí: quien llama decide (una comanda completa es una sola transacción)
+        db.flush()
         return stock_level
 
     @staticmethod
@@ -156,6 +160,7 @@ class InventoryService:
             user_id=user_id
         )
 
+        db.commit()
         return {
             "macro_ingredient": macro_ing.name,
             "macro_deducted": macro_quantity,
@@ -271,10 +276,17 @@ class InventoryService:
         # B) Producto PREPARED (Descuento atómico por Receta con soporte de cascada)
         else:
             if not product.recipe_items:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"El producto preparado '{product.name}' no tiene insumos configurados en su receta."
-                )
+                # Se vende igual: frenar la venta por una ficha técnica incompleta afecta al cliente.
+                # Queda registrado para completar la receta en Catálogo.
+                logger.warning(f"[INVENTARIO] '{product.name}' sin receta: venta sin descuento de insumos.")
+                return {
+                    "status": "no_recipe",
+                    "product_sku": product.sku,
+                    "product_name": product.name,
+                    "order_quantity": float(order_quantity),
+                    "location": location.value,
+                    "deducted_components": []
+                }
 
             for item in product.recipe_items:
                 required_qty = item.quantity * order_quantity
@@ -445,7 +457,7 @@ class InventoryService:
                         recorded_by_id=user_id
                     )
                     db.add(waste_log)
-        db.commit()
+        db.flush()  # la cancelación hace commit al final
 
     @staticmethod
     def get_stock_by_location(db: Session, location: StockLocation) -> List[Dict[str, Any]]:

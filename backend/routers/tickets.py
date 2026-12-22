@@ -6,7 +6,7 @@ y cerrar tickets con validación de seguridad (PIN de supervisor).
 """
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
@@ -19,7 +19,8 @@ from backend.models.ticket import Ticket
 from backend.models.user import User
 from backend.models.machine import Machine
 from backend.schemas.ticket import TicketCreate, TicketAssign, TicketResolve, TicketClose, TicketRead
-from backend.utils.n8n import trigger_ticket_webhook, trigger_runner_alert_webhook
+from backend.utils.n8n import trigger_ticket_webhook, trigger_runner_alert_webhook, trigger_system_failure_alert
+from backend.services.order_rules import require_supervisor
 
 router = APIRouter(prefix="/api/v1/tickets", tags=["Tickets de Mantenimiento / Sistemas"])
 
@@ -83,9 +84,9 @@ def create_ticket(
             )
 
     # Generar folio incremental TKT-XXXXX
-    count_stmt = select(func.count(Ticket.id))
-    ticket_count = db.execute(count_stmt).scalar() or 0
-    folio = f"TKT-{ticket_count + 1:05d}"
+    folios = db.execute(select(Ticket.folio)).scalars().all()
+    top = max([int(f.split("-")[-1]) for f in folios if f and f.split("-")[-1].isdigit()] or [0])
+    folio = f"TKT-{top + 1:05d}"
 
     ticket = Ticket(
         folio=folio,
@@ -113,9 +114,6 @@ def create_ticket(
     final_ticket = db.execute(stmt).unique().scalar_one()
     dto = TicketRead.model_validate(final_ticket)
 
-    # Notificar webhook n8n estándar
-    trigger_ticket_webhook(dto.model_dump(mode="json"))
-
     # Extraer código de máquina si viene en el título o descripción
     desc = payload.description or ""
     machine_code = machine.asset_code if machine else None
@@ -124,13 +122,15 @@ def create_ticket(
         match = re.search(r"Máquina\s+([A-Za-z0-9\-_]+)", desc, re.IGNORECASE)
         machine_code = match.group(1) if match else "SALA"
 
-    # Despachar al canal especializado
+    # Un solo aviso, al canal que corresponde (recarga -> runners, mesero -> meseros, falla -> sistemas)
     if "[SOLICITUD DE RECARGA]" in desc:
         trigger_runner_alert_webhook(machine_id=machine_code, action="recarga")
     elif "[LLAMAR MESERO]" in desc:
         trigger_runner_alert_webhook(machine_id=machine_code, action="mesero")
     else:
-        trigger_runner_alert_webhook(machine_id=machine_code, action="falla")
+        trigger_system_failure_alert(machine_id=machine_code, description=desc,
+                                     user_name=current_user.full_name if current_user else None,
+                                     ticket_folio=dto.folio)
 
     return dto
 
@@ -259,30 +259,15 @@ def close_ticket(
             detail="Ticket no encontrado."
         )
 
-    # Buscar supervisor que valide por PIN
-    # Validamos que el PIN ingresado pertenezca a un supervisor/administrador activo
-    stmt_sup = (
-        select(User)
-        .options(joinedload(User.role))
-        .where(User.is_active == True)
-    )
-    users = db.execute(stmt_sup).unique().scalars().all()
-    supervisor = None
-    for u in users:
-        if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN]:
-            if u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin):
-                supervisor = u
-                break
+    if ticket.status == TicketStatus.FINALIZADO:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="El ticket ya está cerrado.")
 
-    if not supervisor:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="El PIN de supervisor ingresado no es válido."
-        )
+    # El PIN debe pertenecer a un Jefe de Sala / Admin activo
+    supervisor = require_supervisor(db, payload.supervisor_pin, "cerrar el ticket")
 
     ticket.status = TicketStatus.FINALIZADO
     ticket.closed_by_id = supervisor.id
-    ticket.closed_at = datetime.utcnow()
+    ticket.closed_at = datetime.now(timezone.utc)
     if payload.resolution_notes:
         ticket.resolution_notes = payload.resolution_notes
 

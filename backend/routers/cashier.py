@@ -17,15 +17,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from backend.core.deps import get_current_user, get_db, require_role, get_optional_current_user
-from backend.core.security import verify_pin
-from backend.models.enums import UserRole, PaymentStatus, OrderStatus, StockLocation, StockTransactionType, KDSStation
+from backend.core.deps import get_db, get_optional_current_user
+from backend.models.enums import PaymentStatus, OrderStatus, StockLocation, KDSStation
 from backend.models.machine import Machine
 from backend.models.order import Order, OrderItem
 from backend.models.product import Product
 from backend.models.user import User
 from backend.schemas.order import OrderRead, OrderPay, OrderCreate, OrderItemRead
 from backend.services.inventory_service import InventoryService
+from backend.services.order_rules import authorize_courtesy, business_day_range, next_folio, normalize_payment, require_supervisor
 from backend.websockets.kds_manager import kds_manager
 from backend.utils.n8n import trigger_order_webhook
 
@@ -78,7 +78,7 @@ def get_pending_orders(
             joinedload(Order.machine),
             joinedload(Order.created_by)
         )
-        .where(Order.payment_status.in_(valid_statuses))
+        .where(Order.payment_status.in_(valid_statuses), Order.status != OrderStatus.CANCELLED)
     )
 
     if machine_id:
@@ -136,9 +136,7 @@ def create_cashier_order(
 
     # 2. Iniciar Transacción de Comanda
     try:
-        count_stmt = select(func.count(Order.id))
-        order_count = db.execute(count_stmt).scalar() or 0
-        folio = f"COM-{order_count + 1:05d}"
+        folio = next_folio(db)
 
         order = Order(
             machine_id=target_machine.id if target_machine else None,
@@ -155,6 +153,7 @@ def create_cashier_order(
 
         total_accumulated = Decimal("0.00")
         stations_affected = set()
+        courtesy_ok = None
 
         for item in payload.items:
             product = db.get(Product, item.product_id)
@@ -165,17 +164,10 @@ def create_cashier_order(
                 )
 
             item_price = Decimal("0.00") if item.is_courtesy else product.price
-            
-            # Si es cortesía y se suministró PIN
-            if item.is_courtesy and payload.supervisor_pin:
-                stmt_sup = select(User).options(joinedload(User.role)).where(User.is_active == True)
-                users = db.execute(stmt_sup).unique().scalars().all()
-                supervisor = next((u for u in users if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN] and u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin)), None)
-                if not supervisor:
-                    raise HTTPException(
-                        status_code=status.HTTP_401_UNAUTHORIZED,
-                        detail="PIN de supervisor inválido para cortesía."
-                    )
+
+            # Cortesía: siempre autorizada por supervisor (sesión o PIN)
+            if item.is_courtesy and courtesy_ok is None:
+                courtesy_ok = authorize_courtesy(db, payload.supervisor_pin, current_user)
 
             subtotal = item_price * item.quantity
             total_accumulated += subtotal
@@ -281,36 +273,21 @@ def pay_order(
             detail=f"Comanda con ID '{order_id}' no encontrada."
         )
 
-    if order.payment_status == PaymentStatus.PAID:
+    if order.payment_status in (PaymentStatus.PAID, PaymentStatus.COMPLIMENTARY):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Esta comanda ya ha sido liquidada previamente."
         )
-
-    method = payload.payment_method.upper()
-    if method not in ["CASH", "CARD", "COURTESY"]:
+    if order.status == OrderStatus.CANCELLED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Método de pago no válido. Debe ser CASH, CARD o COURTESY."
+            detail="No se puede cobrar una comanda cancelada."
         )
 
+    method = normalize_payment(payload.payment_method)
+
     if method == "COURTESY":
-        if not payload.supervisor_pin:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Se requiere el PIN de supervisor para autorizar una cortesía."
-            )
-        
-        stmt_sup = select(User).options(joinedload(User.role)).where(User.is_active == True)
-        users = db.execute(stmt_sup).unique().scalars().all()
-        supervisor = next((u for u in users if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN] and u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin)), None)
-        
-        if not supervisor:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="El PIN de supervisor ingresado no es válido."
-            )
-        
+        authorize_courtesy(db, payload.supervisor_pin, current_user)
         for item in order.items:
             item.unit_price = Decimal("0.00")
             item.subtotal = Decimal("0.00")
@@ -366,16 +343,12 @@ def add_items_to_order(
     if not order:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comanda no encontrada.")
 
-    if order.payment_status == PaymentStatus.PAID:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No se pueden agregar productos a una comanda ya pagada.")
+    if order.payment_status in (PaymentStatus.PAID, PaymentStatus.COMPLIMENTARY) or order.status == OrderStatus.CANCELLED:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No se pueden agregar productos a una comanda cerrada o cancelada.")
 
-    # Validar PIN si hay cortesía
-    if any(item.is_courtesy for item in payload.items) and payload.supervisor_pin:
-        stmt_sup = select(User).options(joinedload(User.role)).where(User.is_active == True)
-        users = db.execute(stmt_sup).unique().scalars().all()
-        supervisor = next((u for u in users if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN] and u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin)), None)
-        if not supervisor:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="PIN de supervisor inválido.")
+    # Cortesía: siempre autorizada por supervisor (sesión o PIN)
+    if any(item.is_courtesy for item in payload.items):
+        authorize_courtesy(db, payload.supervisor_pin, current_user)
 
     stations_affected = set()
     total_added = Decimal("0.00")
@@ -416,6 +389,8 @@ def add_items_to_order(
             )
 
         order.total_amount += total_added
+        if order.status in (OrderStatus.READY, OrderStatus.DELIVERED):
+            order.status = OrderStatus.PREPARING  # hay platillos nuevos que preparar
         db.commit()
         db.refresh(order)
 
@@ -458,7 +433,7 @@ def get_bar_stock(
 # 6. CORTE DE CAJA / REPORTE Z Y AUDITORÍA FINANCIERA
 # ------------------------------------------------------------------------------
 
-from datetime import date, datetime, time
+from datetime import datetime, timezone
 from backend.models.waste import WasteLog
 
 class CorteCajaSummary(BaseModel):
@@ -478,6 +453,53 @@ class CorteCajaSummary(BaseModel):
     items_breakdown: List[dict]
 
 
+def _day_totals(db: Session, start_day: datetime, end_day: datetime) -> dict:
+    """
+    Totales del día de negocio. Regla única para el corte y el cierre Z:
+    - Canceladas no cuentan (ni venta ni artículos).
+    - Venta = comandas cobradas (efectivo / tarjeta).
+    - Cortesías = valor a precio de lista de todo artículo entregado en $0.
+    - Pendientes = comandas vivas sin cobrar (deben quedar en $0 antes del cierre).
+    """
+    orders = db.execute(
+        select(Order)
+        .options(joinedload(Order.items).joinedload(OrderItem.product))
+        .where(Order.created_at >= start_day, Order.created_at < end_day, Order.status != OrderStatus.CANCELLED)
+    ).unique().scalars().all()
+
+    t = {"cash_total": Decimal("0.00"), "card_total": Decimal("0.00"), "courtesy_total": Decimal("0.00"),
+         "paid_count": 0, "comp_count": 0, "pending_count": 0, "pending_amount": Decimal("0.00"),
+         "orders_count": len(orders)}
+    items_dict = {}
+    for o in orders:
+        if o.payment_status == PaymentStatus.PAID:
+            t["paid_count"] += 1
+            key = "card_total" if o.payment_method == "CARD" else "cash_total"
+            t[key] += o.total_amount
+        elif o.payment_status == PaymentStatus.COMPLIMENTARY:
+            t["comp_count"] += 1
+        elif o.payment_status == PaymentStatus.PENDING:
+            t["pending_count"] += 1
+            t["pending_amount"] += o.total_amount
+
+        for it in o.items:
+            list_price = it.product.price if it.product else Decimal("0.00")
+            if it.unit_price == 0 and list_price:
+                t["courtesy_total"] += list_price * it.quantity
+            p_name = it.product.name if it.product else "Artículo"
+            row = items_dict.setdefault(p_name, {"name": p_name, "quantity": 0.0, "total": 0.0})
+            row["quantity"] += float(it.quantity)
+            row["total"] += float(it.subtotal)
+
+    waste_logs = db.execute(
+        select(WasteLog).where(WasteLog.created_at >= start_day, WasteLog.created_at < end_day)
+    ).scalars().all()
+    t["total_waste"] = sum([w.total_cost for w in waste_logs], Decimal("0.00"))
+    t["waste_count"] = len(waste_logs)
+    t["items"] = sorted(items_dict.values(), key=lambda r: -r["total"])
+    return t
+
+
 @router.get(
     "/corte-caja",
     response_model=CorteCajaSummary,
@@ -489,89 +511,27 @@ def get_corte_caja(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user)
 ) -> CorteCajaSummary:
-    now = datetime.now()
-    if target_date:
-        try:
-            day_obj = datetime.strptime(target_date, "%Y-%m-%d").date()
-        except ValueError:
-            day_obj = now.date()
-    else:
-        day_obj = now.date()
-
-    start_day = datetime.combine(day_obj, time.min)
-    end_day = datetime.combine(day_obj, time.max)
-
-    # 1. Consultar comandas del día
-    stmt_orders = (
-        select(Order)
-        .options(
-            joinedload(Order.items).joinedload(OrderItem.product),
-            joinedload(Order.machine),
-            joinedload(Order.created_by)
-        )
-        .where(Order.created_at >= start_day, Order.created_at <= end_day)
-    )
-    orders = db.execute(stmt_orders).unique().scalars().all()
-
-    cash_total = Decimal("0.00")
-    card_total = Decimal("0.00")
-    courtesy_total = Decimal("0.00")
-    paid_orders_count = 0
-    complimentary_orders_count = 0
-    pending_orders_count = 0
-
-    items_dict = {}
-
-    for o in orders:
-        if o.payment_status == PaymentStatus.PAID:
-            paid_orders_count += 1
-            if o.payment_method == "CASH":
-                cash_total += o.total_amount
-            elif o.payment_method == "CARD":
-                card_total += o.total_amount
-            else:
-                cash_total += o.total_amount
-        elif o.payment_status == PaymentStatus.COMPLIMENTARY:
-            complimentary_orders_count += 1
-            for it in o.items:
-                orig_price = it.product.price if it.product else Decimal("0.00")
-                courtesy_total += orig_price * it.quantity
-        elif o.payment_status == PaymentStatus.PENDING:
-            pending_orders_count += 1
-
-        # Sumar ítems vendidos
-        for it in o.items:
-            p_name = it.product.name if it.product else "Artículo"
-            if p_name not in items_dict:
-                items_dict[p_name] = {"name": p_name, "quantity": 0.0, "total": 0.0}
-            items_dict[p_name]["quantity"] += float(it.quantity)
-            items_dict[p_name]["total"] += float(it.subtotal)
-
-    total_sales = cash_total + card_total
-
-    # 2. Consultar mermas del día
-    stmt_waste = (
-        select(WasteLog)
-        .where(WasteLog.created_at >= start_day, WasteLog.created_at <= end_day)
-    )
-    waste_logs = db.execute(stmt_waste).scalars().all()
-    total_waste_cost = sum([w.total_cost for w in waste_logs], Decimal("0.00"))
+    start_day, end_day, day_label = business_day_range(target_date)
+    now = datetime.now(start_day.tzinfo)
+    t = _day_totals(db, start_day, end_day)
+    total_sales = t["cash_total"] + t["card_total"]
+    total_waste_cost = t["total_waste"]
 
     return CorteCajaSummary(
-        shift_date=day_obj.isoformat(),
+        shift_date=day_label,
         generated_at=now.strftime("%Y-%m-%d %H:%M:%S"),
         total_sales_amount=float(total_sales),
-        cash_total=float(cash_total),
-        card_total=float(card_total),
-        courtesy_total=float(courtesy_total),
-        paid_orders_count=paid_orders_count,
-        complimentary_orders_count=complimentary_orders_count,
-        pending_orders_count=pending_orders_count,
-        total_orders_count=len(orders),
+        cash_total=float(t["cash_total"]),
+        card_total=float(t["card_total"]),
+        courtesy_total=float(t["courtesy_total"]),
+        paid_orders_count=t["paid_count"],
+        complimentary_orders_count=t["comp_count"],
+        pending_orders_count=t["pending_count"],
+        total_orders_count=t["orders_count"],
         total_waste_cost=float(total_waste_cost),
-        waste_records_count=len(waste_logs),
+        waste_records_count=t["waste_count"],
         net_revenue=float(total_sales - total_waste_cost),
-        items_breakdown=list(items_dict.values())
+        items_breakdown=t["items"]
     )
 
 
@@ -603,13 +563,8 @@ def get_cashier_history(
     )
 
     if target_date:
-        try:
-            day_obj = datetime.strptime(target_date, "%Y-%m-%d").date()
-            start_day = datetime.combine(day_obj, time.min)
-            end_day = datetime.combine(day_obj, time.max)
-            stmt = stmt.where(Order.created_at >= start_day, Order.created_at <= end_day)
-        except ValueError:
-            pass
+        start_day, end_day, _ = business_day_range(target_date)
+        stmt = stmt.where(Order.created_at >= start_day, Order.created_at < end_day)
 
     if payment_status:
         stmt = stmt.where(Order.payment_status == payment_status)
@@ -675,67 +630,26 @@ def close_cashier_shift(
     current_user: Optional[User] = Depends(get_optional_current_user)
 ) -> ShiftClosingRead:
     # 1. Validar PIN de supervisor
-    stmt_sup = select(User).options(joinedload(User.role)).where(User.is_active == True)
-    users = db.execute(stmt_sup).unique().scalars().all()
-    supervisor = next((u for u in users if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN] and u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin)), None)
+    supervisor = require_supervisor(db, payload.supervisor_pin, "autorizar el cierre de turno")
 
-    if not supervisor:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="El PIN de supervisor ingresado no es válido para autorizar el cierre de turno."
-        )
-
-    # 2. Calcular datos del turno actual (hoy)
-    now = datetime.now()
-    day_obj = now.date()
-    start_day = datetime.combine(day_obj, time.min)
-    end_day = datetime.combine(day_obj, time.max)
-
-    stmt_orders = (
-        select(Order)
-        .options(
-            joinedload(Order.items).joinedload(OrderItem.product),
-            joinedload(Order.machine),
-            joinedload(Order.created_by)
-        )
-        .where(Order.created_at >= start_day, Order.created_at <= end_day)
-    )
-    orders = db.execute(stmt_orders).unique().scalars().all()
-
-    cash_total = Decimal("0.00")
-    card_total = Decimal("0.00")
-    courtesy_total = Decimal("0.00")
-    paid_count = 0
-    comp_count = 0
-
-    for o in orders:
-        if o.payment_status == PaymentStatus.PAID:
-            paid_count += 1
-            if o.payment_method == "CARD":
-                card_total += o.total_amount
-            else:
-                cash_total += o.total_amount
-        elif o.payment_status == PaymentStatus.COMPLIMENTARY:
-            comp_count += 1
-            for it in o.items:
-                orig_price = it.product.price if it.product else Decimal("0.00")
-                courtesy_total += orig_price * it.quantity
-
+    # 2. Totales del día de negocio (hora local)
+    start_day, end_day, day_label = business_day_range()
+    day_obj = start_day.date()
+    t = _day_totals(db, start_day, end_day)
+    cash_total, card_total, courtesy_total = t["cash_total"], t["card_total"], t["courtesy_total"]
+    paid_count, comp_count = t["paid_count"], t["comp_count"]
     total_sales = cash_total + card_total
-
-    # Mermas
-    stmt_waste = select(WasteLog).where(WasteLog.created_at >= start_day, WasteLog.created_at <= end_day)
-    waste_logs = db.execute(stmt_waste).scalars().all()
-    total_waste = sum([w.total_cost for w in waste_logs], Decimal("0.00"))
+    total_waste = t["total_waste"]
 
     # Diferencia de arqueo
     difference = payload.declared_cash - cash_total
     net_balance = total_sales - total_waste
 
     # Generar folio único
-    count_stmt = select(func.count(ShiftClosing.id))
-    closing_count = db.execute(count_stmt).scalar() or 0
     date_str = day_obj.strftime("%Y%m%d")
+    closing_count = db.execute(
+        select(func.count(ShiftClosing.id)).where(ShiftClosing.folio.like(f"CRTE-{date_str}-%"))
+    ).scalar() or 0
     folio = f"CRTE-{date_str}-{closing_count + 1:04d}"
 
     closing = ShiftClosing(
@@ -803,13 +717,7 @@ def cancel_cashier_order(
     current_user: Optional[User] = Depends(get_optional_current_user)
 ) -> OrderRead:
     # 1. Validar PIN
-    if not payload.supervisor_pin:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="PIN de supervisor requerido.")
-    stmt_sup = select(User).options(joinedload(User.role)).where(User.is_active == True)
-    users = db.execute(stmt_sup).unique().scalars().all()
-    supervisor = next((u for u in users if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN] and u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin)), None)
-    if not supervisor:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="PIN de supervisor inválido.")
+    supervisor = require_supervisor(db, payload.supervisor_pin, "autorizar la cancelación")
 
     stmt = (
         select(Order)
@@ -825,6 +733,8 @@ def cancel_cashier_order(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comanda no encontrada.")
     if order.status == OrderStatus.CANCELLED:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="La comanda ya fue cancelada.")
+    if order.payment_status == PaymentStatus.PAID:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="La comanda ya fue cobrada; no se puede cancelar.")
 
     if order.status in [OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.DELIVERED]:
         for item in order.items:

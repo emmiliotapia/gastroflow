@@ -191,10 +191,32 @@ def get_pos_active_orders(
     return res
 
 
+from backend.services.inventory_service import InventoryService
+from backend.services.order_rules import business_day_range, normalize_payment
+from datetime import datetime, timezone
+
+
+def _load_order(db: Session, order_id: uuid.UUID) -> Order:
+    stmt = (
+        select(Order)
+        .options(
+            joinedload(Order.items).joinedload(OrderItem.product),
+            joinedload(Order.machine),
+            joinedload(Order.created_by)
+        )
+        .where(Order.id == order_id)
+    )
+    order = db.execute(stmt).unique().scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=404, detail="Comanda no encontrada")
+    return order
+
+
 @router.post(
     "/orders/{order_id}/cancel",
-    summary="Matar / Cancelar comanda o cuenta desde el comandero",
-    description="Cancela una orden activa y libera la mesa. Admite PIN de supervisor o cancelación directa por mesero."
+    summary="Cancelar comanda desde el comandero",
+    description="Si la cocina aún no la toma (PENDIENTE) el mesero puede cancelarla y el inventario se regresa. "
+                "Si ya se está preparando, pide PIN de supervisor y se registra como merma."
 )
 def kill_pos_order(
     order_id: uuid.UUID,
@@ -202,46 +224,58 @@ def kill_pos_order(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user)
 ):
-    stmt = (
-        select(Order)
-        .options(
-            joinedload(Order.items).joinedload(OrderItem.product),
-            joinedload(Order.machine),
-            joinedload(Order.created_by)
-        )
-        .where(Order.id == order_id)
-    )
-    order = db.execute(stmt).unique().scalar_one_or_none()
-    if not order:
-        raise HTTPException(status_code=404, detail="Comanda no encontrada")
+    payload = payload or {}
+    reason = (payload.get("reason") or "Cancelada desde Comandero").strip()
+    pin = payload.get("supervisor_pin")
+    order = _load_order(db, order_id)
 
-    reason = (payload or {}).get("reason") or "Cancelada desde Comandero Móvil"
-    order.status = OrderStatus.CANCELLED
-    order.cancellation_reason = reason
-    db.commit()
-    db.refresh(order)
+    if order.status in (OrderStatus.CANCELLED, OrderStatus.DELIVERED) or order.payment_status == PaymentStatus.PAID:
+        raise HTTPException(status_code=400, detail="Esta comanda ya está cerrada o cancelada.")
 
-    dto = _build_order_dto(order)
-    order_dict = dto.model_dump(mode="json")
+    if order.status != OrderStatus.PENDING or pin:
+        # En preparación o lista: flujo completo con PIN de supervisor y merma
+        if not pin:
+            raise HTTPException(status_code=400,
+                                detail="La cocina ya está preparando esta comanda: se requiere PIN de supervisor para cancelarla.")
+        if not 4 <= len(str(pin)) <= 6 or len(reason) < 3:
+            raise HTTPException(status_code=401, detail="PIN de supervisor o motivo no válido.")
+        dto = cancel_order(order_id=order_id, payload=OrderCancel(supervisor_pin=str(pin), reason=reason),
+                           db=db, current_user=current_user)
+        return {"message": f"Cuenta {order.order_number} cancelada", "order": dto.model_dump(mode="json")}
 
-    # Notificar KDS y meseros para retirar tarjeta
+    # PENDIENTE: nadie la ha cocinado -> se regresa el inventario
+    try:
+        for item in order.items:
+            InventoryService.revert_product_stock(
+                db=db, product_id=item.product_id, order_quantity=item.quantity,
+                notes=f"Reversa por cancelación comanda #{order.order_number}: {reason}",
+                user_id=current_user.id if current_user else None
+            )
+        order.status = OrderStatus.CANCELLED
+        order.cancellation_reason = reason
+        order.cancelled_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(order)
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Error cancelando la comanda: {e}")
+
+    order_dict = _build_order_dto(order).model_dump(mode="json")
     kds_manager.broadcast_sync(
         station="ALL",
-        message={
-            "event": "ORDER_CANCELLED",
-            "order_id": str(order.id),
-            "order": order_dict,
-            "reason": reason
-        }
+        message={"event": "ORDER_CANCELLED", "order_id": str(order.id), "order": order_dict, "reason": reason}
     )
     trigger_order_status_notification({**order_dict, "cancellation_reason": reason}, "CANCELLED")
-    return {"message": f"Cuenta {order.order_number} cancelada exitosamente", "order": order_dict}
+    return {"message": f"Cuenta {order.order_number} cancelada", "order": order_dict}
 
 
 @router.post(
     "/orders/{order_id}/close",
-    summary="Cerrar / Cobrar comanda desde el comandero",
-    description="Marca la comanda como cobrada/entregada (DELIVERED) y finaliza la cuenta de la mesa."
+    summary="Cobrar y cerrar comanda desde el comandero",
+    description="Marca la comanda como entregada y cobrada (efectivo o tarjeta)."
 )
 def close_pos_order(
     order_id: uuid.UUID,
@@ -249,66 +283,64 @@ def close_pos_order(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user)
 ):
-    stmt = (
-        select(Order)
-        .options(
-            joinedload(Order.items).joinedload(OrderItem.product),
-            joinedload(Order.machine),
-            joinedload(Order.created_by)
-        )
-        .where(Order.id == order_id)
-    )
-    order = db.execute(stmt).unique().scalar_one_or_none()
-    if not order:
-        raise HTTPException(status_code=404, detail="Comanda no encontrada")
+    order = _load_order(db, order_id)
+    if order.status == OrderStatus.CANCELLED:
+        raise HTTPException(status_code=400, detail="No se puede cobrar una comanda cancelada.")
+    if order.payment_status == PaymentStatus.PAID:
+        raise HTTPException(status_code=400, detail="Esta comanda ya fue cobrada.")
 
-    pay_method = (payload or {}).get("payment_method") or "EFECTIVO"
+    pay_method = normalize_payment((payload or {}).get("payment_method"), "CASH")
+    if pay_method == "COURTESY":
+        raise HTTPException(status_code=400, detail="Las cortesías se autorizan en Caja con PIN de supervisor.")
     order.status = OrderStatus.DELIVERED
-    order.payment_status = PaymentStatus.PAID
-    order.payment_method = pay_method
+    if order.payment_status != PaymentStatus.COMPLIMENTARY:
+        order.payment_status = PaymentStatus.PAID
+        order.payment_method = pay_method
     db.commit()
     db.refresh(order)
 
-    dto = _build_order_dto(order)
-    order_dict = dto.model_dump(mode="json")
-
+    order_dict = _build_order_dto(order).model_dump(mode="json")
     kds_manager.broadcast_sync(
         station="ALL",
-        message={
-            "event": "ORDER_DELIVERED",
-            "order_id": str(order.id),
-            "order": order_dict
-        }
+        message={"event": "ORDER_DELIVERED", "order_id": str(order.id), "order": order_dict}
     )
     return {"message": f"Cuenta {order.order_number} cerrada con éxito", "order": order_dict}
 
 
 @router.get(
     "/reports/summary",
-    summary="Reporte de ventas del turno para comandero",
-    description="Calcula ventas totales, comandas activas, cerradas, ticket promedio y desglose por categoría."
+    summary="Reporte de ventas del día para el comandero",
+    description="Ventas cobradas del día (hora local), comandas activas, cerradas, canceladas y ticket promedio."
 )
 def get_pos_shift_report(
+    day: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user)
 ):
-    stmt = select(Order).options(joinedload(Order.items))
+    start, end, label = business_day_range(day)
+    stmt = (
+        select(Order)
+        .options(joinedload(Order.items), joinedload(Order.machine))
+        .where(Order.created_at >= start, Order.created_at < end)
+    )
     all_orders = db.execute(stmt).unique().scalars().all()
 
-    total_sales = sum(float(o.total_amount) for o in all_orders if o.status == OrderStatus.DELIVERED or o.payment_status == PaymentStatus.PAID)
+    paid_orders = [o for o in all_orders if o.payment_status == PaymentStatus.PAID and o.status != OrderStatus.CANCELLED]
+    total_sales = sum(float(o.total_amount) for o in paid_orders)
     active_orders = [o for o in all_orders if o.status in (OrderStatus.PENDING, OrderStatus.PREPARING, OrderStatus.READY)]
     cancelled_orders = [o for o in all_orders if o.status == OrderStatus.CANCELLED]
     delivered_orders = [o for o in all_orders if o.status == OrderStatus.DELIVERED]
 
-    avg_ticket = (total_sales / len(delivered_orders)) if delivered_orders else 0.0
+    avg_ticket = (total_sales / len(paid_orders)) if paid_orders else 0.0
 
     return {
-        "shift": "Turno Actual de Salón",
+        "shift": f"Ventas del día {label}",
         "total_sales": round(total_sales, 2),
         "total_orders": len(all_orders),
         "active_count": len(active_orders),
         "delivered_count": len(delivered_orders),
         "cancelled_count": len(cancelled_orders),
+        "paid_count": len(paid_orders),
         "average_ticket": round(avg_ticket, 2),
-        "active_tables": list({(o.machine.asset_code if o.machine else "000") for o in active_orders})
+        "active_tables": sorted({(o.machine.asset_code if o.machine else "000") for o in active_orders})
     }

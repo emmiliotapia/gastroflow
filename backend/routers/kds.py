@@ -12,18 +12,18 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from backend.core.deps import get_current_user, get_db, require_role, get_optional_current_user
-from backend.core.security import verify_pin
-from backend.models.enums import KDSStation, OrderStatus, UserRole, PaymentStatus, MembershipTier
+from backend.core.deps import get_db, get_optional_current_user
+from backend.models.enums import KDSStation, OrderStatus, PaymentStatus
 from backend.models.machine import Machine
 from backend.models.order import Order, OrderItem
 from backend.models.product import Product
 from backend.models.user import User
 from backend.schemas.order import KDSOrderUpdate, OrderCreate, OrderRead, OrderItemRead, OrderCancel
 from backend.services.inventory_service import InventoryService
+from backend.services.order_rules import authorize_courtesy, check_transition, next_folio, require_supervisor
 from backend.websockets.kds_manager import kds_manager
 from backend.utils.n8n import trigger_order_webhook, trigger_order_ready_notification, trigger_order_status_notification
 
@@ -97,9 +97,7 @@ def create_order(
 
     # 2. Iniciar Transacción de Comanda de forma Atómica
     try:
-        count_stmt = select(func.count(Order.id))
-        order_count = db.execute(count_stmt).scalar() or 0
-        folio = f"COM-{order_count + 1:05d}"
+        folio = next_folio(db)
 
         order = Order(
             machine_id=target_machine.id if target_machine else None,
@@ -126,6 +124,7 @@ def create_order(
         }
 
         user_tier_str = "CLASSIC"
+        courtesy_ok = None
         if current_user and current_user.membership_tier:
             user_tier_str = current_user.membership_tier.value
 
@@ -140,24 +139,16 @@ def create_order(
             item_price = product.price
             is_courtesy = False
 
-            if item.is_courtesy:
-                is_courtesy = True
-            elif product.courtesy_tier_min:
+            # Cortesía automática por nivel de membresía del cliente identificado
+            if product.courtesy_tier_min and current_user:
                 req_tier = product.courtesy_tier_min.upper()
                 if TIER_RANKS.get(user_tier_str.upper(), 0) >= TIER_RANKS.get(req_tier, 0):
                     is_courtesy = True
-                else:
-                    if payload.supervisor_pin:
-                        stmt_sup = select(User).options(joinedload(User.role)).where(User.is_active == True)
-                        users = db.execute(stmt_sup).unique().scalars().all()
-                        supervisor = next((u for u in users if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN] and u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin)), None)
-                        if supervisor:
-                            is_courtesy = True
-                        else:
-                            raise HTTPException(
-                                status_code=status.HTTP_401_UNAUTHORIZED,
-                                detail="El PIN de supervisor ingresado no es válido para autorizar esta cortesía."
-                            )
+            # Cortesía manual: siempre con autorización de supervisor (una sola vez por comanda)
+            if item.is_courtesy and not is_courtesy:
+                if courtesy_ok is None:
+                    courtesy_ok = authorize_courtesy(db, payload.supervisor_pin, current_user)
+                is_courtesy = True
 
             if is_courtesy:
                 item_price = Decimal("0.00")
@@ -395,6 +386,7 @@ def update_kds_order_status(
         )
 
     previous_status = order.status
+    check_transition(previous_status, payload.status)
     order.status = payload.status
     db.commit()
     db.refresh(order)
@@ -473,21 +465,7 @@ def cancel_order(
     current_user: Optional[User] = Depends(get_optional_current_user)
 ) -> OrderRead:
     # 1. Validar PIN de supervisor
-    if not payload.supervisor_pin:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Se requiere el PIN de supervisor para autorizar la cancelación."
-        )
-
-    stmt_sup = select(User).options(joinedload(User.role)).where(User.is_active == True)
-    users = db.execute(stmt_sup).unique().scalars().all()
-    supervisor = next((u for u in users if u.role.name in [UserRole.JEFE_DE_SALA, UserRole.ADMIN] and u.hashed_pin and verify_pin(payload.supervisor_pin, u.hashed_pin)), None)
-
-    if not supervisor:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="El PIN de supervisor ingresado no es válido para autorizar la cancelación."
-        )
+    supervisor = require_supervisor(db, payload.supervisor_pin, "autorizar la cancelación")
 
     # 2. Consultar la comanda
     stmt = (
@@ -511,6 +489,11 @@ def cancel_order(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Esta comanda ya ha sido cancelada previamente."
+        )
+    if order.payment_status == PaymentStatus.PAID:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La comanda ya fue cobrada: haga la devolución desde Caja."
         )
 
     # 3. Lógica de Reversa o Merma según el estado de producción
