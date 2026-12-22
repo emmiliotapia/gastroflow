@@ -73,10 +73,13 @@
 - [x] Barra flotante de demo `gf-demo.js` en las 7 pantallas (navegar + reiniciar demo).
 - [x] Arreglar Comandero (`pos.html`) que no cargaba (faltaba `</script>`).
 - [x] Arreglar 404 de `notifications.js` en `/cliente`, `/pos`, `/kds`, etc.
-- [ ] Ensayar flujo completo en el navegador de la junta: QR → Validar QR → KDS → Caja.
+- [x] Flujo completo probado en producción (2026-12-22): pedido QR por ntfy → validación en Comandero (sin duplicar) → KDS → entregado → cobro con tarjeta → corte del día. Falta ensayarlo en el navegador de la junta.
 - [ ] Decidir datos del catálogo: hoy trae el menú/costos reales de Prestige (ej. "HAMBURGUESA PRESTIGE"). Opción: cargar un menú de ejemplo genérico para demos.
 - [ ] Corregir costos de insumos capturados por caja en lugar de por pieza (márgenes de -2,900% en `catalogo`): SOUFLES 2 Oz ($932), TAPADERA 2 Oz ($950.20), PAPEL ENCERADO ($245), PAPAS GAJO ($911.87/GR).
-- [ ] Retoque visual de las 7 pantallas con la paleta/tipografía de la landing; quitar jerga técnica en `alerts.html` ("pipeline ./notify.sh") y `staff.html`.
-- [ ] Número de WhatsApp en el cotizador (`requestProposalWhatsApp`, hoy `wa.me/?text=` sin número).
-- [ ] Levantar n8n (`smartops-n8n`, detenido) y ntfy (`ntfy.smartopsia.com` responde 525) para avisos en vivo; agregar CORS en ntfy para `gastroflow.smartopsia.com`.
-- [ ] Revisar que los demos no avisen a los canales reales de Prestige (`NTFY_TOPIC_PREFIX=prestige-`) cuando ntfy vuelva: usar un prefijo de demo.
+- [x] Tema visual único `gf-theme.js` en las 7 pantallas; Avisos reescrita (bitácora en vivo, suscripción del celular), Staff con indicadores reales, Caja reescrita sobre la API.
+- [x] WhatsApp del cotizador: `wa.me/526863290382`.
+- [x] ntfy propio en el compose de GastroFlow (64 MB) + proxy host 44 en NPM; n8n limitado a 512 MB con un solo flujo (`GastroFlow - Despachador de avisos`).
+- [x] Demos avisan solo a canales `demo-*` (`NTFY_TOPIC_PREFIX=demo-`); flujo viejo de Prestige en n8n desactivado.
+- [x] Reglas de negocio revisadas: PIN de supervisor para cortesías/cancelaciones, KDS solo hacia adelante, corte en hora de Tijuana, inventario transaccional, folios sin choque, mesa en la comanda (`table_label`).
+- [ ] Doble descuento de insumos en sub-recetas (cascada de inventario): pendiente de decidir.
+- [ ] `tests/test_restaurant_e2e.py` falla junto con `test_integration.py` (BD en memoria compartida; ya fallaba antes). Solo pasa sola.

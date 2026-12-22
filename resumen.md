@@ -43,7 +43,7 @@ Para entender el proyecto en orden recomendado, sigue esta secuencia:
 * **[`backend/main.py`](backend/main.py):** Punto de entrada FastAPI, enrutamiento según host/subdominio (`menu.*`, `pos.*`, `kds.*`, `caja.*`) y servicio de archivos estáticos.
 * **[`backend/routers/kds.py`](backend/routers/kds.py):** Núcleo de comandas (`POST /api/v1/orders/`), listado KDS (`GET /api/v1/kds/orders`), actualización de estados (`PATCH /api/v1/kds/orders/{id}/status`), cancelación con PIN y canal WebSocket (`/api/v1/ws/kds`).
 * **[`backend/routers/pos.py`](backend/routers/pos.py):** Configuración de botonera POS y alias `POST /api/v1/pos/order` para compatibilidad directa con los formularios frontend de pedidos.
-* **[`backend/utils/n8n.py`](backend/utils/n8n.py):** Despachador asíncrono en pool de hilos (`ThreadPoolExecutor`) hacia n8n webhooks y push notifications en ntfy. Cuenta con User-Agent personalizado (`GastroFlow/1.0`) para evitar bloqueos de Cloudflare y difusión garantizada a topics `prestige-kds`, `prestige-meseros`, etc.
+* **[`backend/utils/n8n.py`](backend/utils/n8n.py):** Despachador asíncrono en pool de hilos (`ThreadPoolExecutor`) hacia n8n webhooks y push notifications en ntfy. Cuenta con User-Agent personalizado (`GastroFlow/1.0`). Con `NOTIFY_VIA=n8n` manda `{channel, ntfy}` al webhook `gastroflow-avisos` de n8n y, si n8n no responde, publica directo en ntfy. Topics con prefijo `demo-` (`demo-kds`, `demo-meseros`, `demo-runners`, `demo-comandas`, `demo-alertas`, `demo-sistemas`).
 * **[`backend/core/database.py`](backend/core/database.py):** Motor SQLAlchemy adaptativo con soporte `postgresql+psycopg2`.
 * **[`backend/db/seed_recipes.py`](backend/db/seed_recipes.py):** Script de inicialización de datos demo (insumos reales, hamburguesas, boneless, bebidas, categorías y usuarios).
 * **[`frontend/kds.html`](frontend/kds.html):** Pantalla KDS con conexión triple en vivo: polling continuo de respaldo cada 4s, WebSocket `/api/v1/ws/kds` y Server-Sent Events a `https://ntfy.smartopsia.com/prestige-kds/sse`.
@@ -79,8 +79,8 @@ En este VPS **ya existe otra instancia previa en producción** (`/opt/smartops/c
 | **Puerto Web / API Host** | **`8002`** (Interno: `8000`) | `8001` | **Libre y Verificado (200 OK)** |
 | **Puerto PostgreSQL Host** | **`5441`** (Interno: `5432`) | `5434` | **Libre y Verificado** |
 | **NTFY Server** | `https://ntfy.smartopsia.com` | `https://ntfy.smartopsia.com` | Compartido |
-| **NTFY Topic KDS** | `prestige-kds` | `prestige-kds` | Verificado con Prioridad 5 |
-| **NTFY Topic Meseros** | `prestige-meseros` | `prestige-meseros` | Verificado |
+| **NTFY Topic KDS** | `demo-kds` | `demo-kds` | ntfy propio (`gastroflow_ntfy`, 64 MB) |
+| **NTFY Topic Meseros** | `demo-meseros` | `demo-meseros` | Pedidos QR: `demo-qr-pedidos` (JSON) |
 
 ---
 
@@ -97,13 +97,13 @@ El flujo de una orden desde cualquier módulo hasta la cocina y los dispositivos
        │       ├─► Descuenta inventario de insumos (recetas/escandallos)
        │       ├─► Emite WebSocket a clientes conectados (`/api/v1/ws/kds`)
        │       └─► `trigger_order_webhook`:
-       │               ├─► POST n8n webhook (`https://n8n.smartopsia.com/webhook/ordenes-nuevas`)
+       │               ├─► POST n8n `http://172.17.0.1:5678/webhook/gastroflow-avisos` (respaldo: directo a ntfy)
        │               └─► POST HTTP a `https://ntfy.smartopsia.com` con topics:
-       │                       - `prestige-kds` (Prioridad 5, tags: fire, cooking)
-       │                       - `prestige-comandas`
+       │                       - `demo-kds` (Prioridad 5) + `demo-kds-<estación>`
+       │                       - `demo-comandas`
        │
-       ├─► 2. Respaldo directo de navegador:
-       │       └─► POST `https://ntfy.smartopsia.com/prestige-kds` (Prioridad Urgent)
+       ├─► 2. Pedido QR: el celular publica en `demo-qr-pedidos`; el Comandero lo escucha (SSE) y al validarlo crea la comanda con `client_order_id=QR-<folio>` (no se duplica).
+       │       └─► (sin respaldo directo del navegador: los avisos salen del backend)
        │
        └─► 3. Pantalla KDS (`frontend/kds.html`):
                ├─► Recibe evento WebSocket instantáneo
@@ -181,7 +181,8 @@ Para publicar subdominios en el reverse proxy NPM del VPS:
 ## ⚠️ 6. Puntos de Atención y Trampas Comunes
 1. **Nunca usar `docker-compose.yml` genérico en `/opt/smartops/gastroflow`:** Usa siempre `-f docker-compose.gastroflow.yml` para evitar chocar con los nombres `casino_backend` o puertos `8001/5434`.
 2. **User-Agent en llamados a ntfy:** Cloudflare bloquea peticiones de Python con `Python-urllib` (Error 1010). Siempre incluir `User-Agent: GastroFlow/1.0` en cualquier petición HTTP saliente.
-3. **Prefijo de NTFY en .env:** La variable `NTFY_TOPIC_PREFIX` en `/opt/smartops/gastroflow/.env` debe estar fijada en `prestige-` para que coincida con las suscripciones móviles de los supervisores y cocineros (`prestige-kds`, `prestige-meseros`).
+3. **Prefijo de NTFY en .env:** La variable `NTFY_TOPIC_PREFIX` en `/opt/smartops/gastroflow/.env` está en `demo-`: los demos nunca deben sonar en los canales reales de Prestige (`prestige-*`). n8n: `/root/infra/docker-compose.yml`, límite 512 MB (heap 320 MB), solo el flujo `gfAvisosNtfy0001`; tarda ~90 s en registrar webhooks al arrancar.
+7. **Caché de Cloudflare (4 h) en `/frontend/*.js`:** al cambiar `notifications.js`, `gf-theme.js` o `gf-demo.js`, subir la versión `?v=` en los 7 HTML, si no los navegadores siguen con la versión vieja.
 4. **Driver de Base de Datos:** En `backend/core/database.py`, se asegura el prefijo `postgresql+psycopg2://` porque SQLAlchemy 2.0 por defecto busca `psycopg` (v3). No remover esta adaptación.
 5. **Tipos Enum en PostgreSQL:** En `backend/models/ticket.py`, el enum `ticket_status_enum` debe conservar `create_type=True` para que PostgreSQL cree el tipo compuesto si se levanta una base de datos limpia.
 6. **Enfoque Comercial del Frontend:** Mantener las descripciones de `index.html` orientadas a beneficios de negocio (rotación de mesas, control de mermas, cero papel) y no a jerga técnica de desarrollo.
@@ -192,10 +193,10 @@ Para publicar subdominios en el reverse proxy NPM del VPS:
 ## 📍 7. Estado actual y cómo retomar (actualizado 2026-12-22)
 - **En producción:** https://gastroflow.smartopsia.com (landing nueva) y los 7 demos (`/cliente`, `/pos`, `/kds`, `/cashier`, `/catalogo`, `/staff`, `/alerts`).
 - **Cómo dar la demo:** abrir la landing → sección "Pruébalo" (`#demo`) → abrir los 4 pasos en orden, todos en el mismo navegador. En cada pantalla, botón "Demo" abajo a la izquierda para cambiar de módulo o "Reiniciar demo" al terminar.
-- **Qué falta (detalle en `task.md`, Fase 6):** datos de demo genéricos vs. datos de Prestige, costos de 4 insumos, retoque visual de las 7 pantallas, número de WhatsApp, levantar n8n + ntfy con prefijo de demo.
-- **Errores recientes:** ver `errors.md` (E-2026-12-22-01 a 04).
+- **Qué falta (detalle en `task.md`, Fase 6):** datos de demo genéricos vs. datos de Prestige, costos de insumos (márgenes negativos), doble descuento en sub-recetas, aislamiento de pruebas.
+- **Errores recientes:** ver `errors.md` (E-2026-12-22-01 a 10).
 - **Regla:** no editar datos de la BD (catálogo, costos) sin confirmación de Emilio; pueden ser datos reales de Prestige.
 
 - **Dónde se trabaja (desde 2026-12-22):** copia local en `C:\Users\Ger-sistemas\Desktop\gastroflow` (git). Remotos: `origin` = GitHub `emmiliotapia/gastroflow` (fuente principal) y `vps` = `smartops:/opt/smartops/gastroflow`.
-- **Flujo para publicar:** editar en local → `git commit` → `git push origin main` → en el VPS `cd /opt/smartops/gastroflow && git pull origin main`. Los HTML de `frontend/` se ven al instante (volumen montado); cambios de `backend/` requieren reiniciar el contenedor con `docker compose -f docker-compose.gastroflow.yml up -d --build backend`.
+- **Flujo para publicar:** editar en local → `git commit` → `git push origin main` → en el VPS `cd /opt/smartops/gastroflow && git pull origin main`. Los HTML de `frontend/` se ven al instante (volumen montado); cambios de `backend/` requieren reiniciar el contenedor (`docker restart gastroflow_backend`; si cambian dependencias, `docker-compose -f docker-compose.gastroflow.yml up -d --build backend`).
 - **No editar directo en el VPS** salvo emergencias; si se hace, commit ahí mismo y `git push origin main` para que GitHub no se quede atrás (el 2026-12-22 GitHub y el VPS estaban desfasados: 2 arreglos de catálogo del 2026-10-21 nunca se habían publicado).

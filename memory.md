@@ -118,3 +118,11 @@
 - **Flujo entre pantallas:** Menú QR guarda el pedido en `localStorage` (`gastro_pending_qr_orders`); el Comandero lo valida en "Validar QR" y lo manda a la API; la Cocina (KDS) consulta `/api/v1/kds/orders` cada 4 s. Por eso la demo debe hacerse con todas las pestañas **en el mismo navegador**.
 - **Respaldo de los HTML originales:** `/root/backups_vault/gastroflow_frontend_20261222/`.
 - **Commits:** `e9a41fc` (landing), `1de02b1` (arreglos de demos + barra).
+
+## Avisos en vivo, reglas de negocio y pantallas conectadas - 2026-12-22 (tarde)
+- **Avisos:** ntfy propio (`gastroflow_ntfy`, 64 MB, en `docker-compose.gastroflow.yml`, publicado por NPM como `ntfy.smartopsia.com`, proxy host 44). n8n (`/root/infra`) limitado a 512 MB con un solo flujo activo: `GastroFlow - Despachador de avisos (ntfy)` (webhook `gastroflow-avisos`). El flujo viejo de Prestige quedó desactivado. Prefijo `demo-`: los demos no suenan en canales `prestige-*`.
+- **Flujo entre pantallas (reemplaza lo anterior):** el pedido del Menú QR viaja por ntfy (`demo-qr-pedidos`), así que ya funciona **de un celular a la tableta**, no solo en el mismo navegador. El Comandero lo valida y crea la comanda con `client_order_id=QR-<folio>` (si se toca dos veces no se duplica).
+- **Reglas de negocio** en `backend/services/order_rules.py`: PIN de supervisor (JEFE_DE_SALA/ADMIN) para cortesías y cancelaciones ya en cocina; KDS solo avanza; día de negocio en hora de Tijuana; formas de pago CASH/CARD/COURTESY; folios por máximo; mesa en la comanda (`orders.table_label`, se crea sola al arrancar).
+- **Pantallas:** tema único `frontend/gf-theme.js`; helpers `gfApi`, `gfNtfy`, `GastroNotify.pin/choose` en `notifications.js`. Caja reescrita sobre la API (cobro, cambio, cortesía con PIN, corte del día y cierre Z). Avisos con bitácora real de 12 h. Catálogo ajusta existencias con movimiento auditado (`/api/v1/inventory/adjust`).
+- **Probado en producción:** QR → validar → cocina → entregado → cobro con tarjeta → corte ($45, comanda COM-00007). La de prueba COM-00006 se canceló.
+- **Commits:** `5ad0612`, `9de099b`, `13fe958`, `9ce7023`, `2f08bf9`.
