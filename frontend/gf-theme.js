@@ -149,8 +149,16 @@
     // "Gastro<span>POS</span>" → "A La Mexicana <span>POS</span>"
     for (var i = 0; i < h1.childNodes.length; i++) {
       var n = h1.childNodes[i];
-      if (n.nodeType === 3 && /Gastro/.test(n.textContent)) { n.textContent = n.textContent.replace(/Gastro\s*/, BRAND.short + ' '); break; }
+      if (n.nodeType === 3 && /Gastro/.test(n.textContent)) {
+        n.textContent = n.textContent.replace(/Gastro\s*/, BRAND.short + ' ');
+        // En el menú del comensal "Flow" sobra: queda solo la marca del restaurante.
+        var next = n.nextSibling && n.nextSibling.nodeType === 3 ? n.nextSibling.nextSibling : n.nextSibling;
+        if (next && next.nodeType === 1 && /^Flow$/.test(next.textContent.trim())) next.remove();
+        break;
+      }
     }
+    var search = document.getElementById('client-search');
+    if (search && BRAND.searchHint) search.placeholder = BRAND.searchHint;
   }
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
