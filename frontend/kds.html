@@ -19,42 +19,9 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#fff7ed',
-              500: '#f97316',
-              600: '#ea580c',
-            },
-            accent: {
-              500: '#10b981',
-              600: '#059669',
-            }
-          },
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-            outfit: ['Outfit', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          boxShadow: {
-            'card': '0 4px 15px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.02)',
-            'urgent': '0 0 20px -3px rgba(239, 68, 68, 0.35)',
-          }
-        }
-      }
-    }
-  </script>
+  <script src="/frontend/gf-theme.js"></script>
 
   <style>
-    body {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
     /* Barra de scroll horizontal limpia para comanderos KDS */
     ::-webkit-scrollbar {
       height: 8px;
@@ -80,7 +47,7 @@
     
     <!-- Branding & Estación -->
     <div class="flex items-center gap-4">
-      <a href="index.html" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="Ir al Catálogo de Soluciones">
+      <a href="/" aria-label="Volver al inicio" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="Ir al Catálogo de Soluciones">
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
       </a>
       <div class="flex items-center gap-3">
@@ -182,199 +149,104 @@
     let currentFilter = 'ALL';
     let audioEnabled = true;
 
-    // Órdenes iniciales de demostración para restaurantes
-    let orders = [
-      {
-        id: 'ORD-104',
-        table: 'MESA 04',
-        waiter: 'Carlos M.',
-        station: 'KITCHEN',
-        status: 'PREPARING', // PENDING, PREPARING, READY
-        createdAt: Date.now() - (1000 * 60 * 8), // Hace 8 min (Ámbar)
-        items: [
-          { qty: 2, name: 'Hamburguesa Smash Trufada', notes: 'Término medio, sin cebolla en una' },
-          { qty: 1, name: 'Papas Rústicas con Parmesano', notes: 'Salsa tártara extra' }
-        ]
-      },
-      {
-        id: 'ORD-105',
-        table: 'TERRAZA 02',
-        waiter: 'Ana R.',
-        station: 'BAR',
-        status: 'PENDING',
-        createdAt: Date.now() - (1000 * 60 * 3), // Hace 3 min (Verde)
-        items: [
-          { qty: 2, name: 'Cóctel Gin Tonic Frutos Rojos', notes: 'Poco hielo' },
-          { qty: 1, name: 'Cerveza Artesanal IPA 355ml', notes: 'Vaso escarchado' }
-        ]
-      },
-      {
-        id: 'ORD-103',
-        table: 'MESA 09',
-        waiter: 'Carlos M.',
-        station: 'KITCHEN',
-        status: 'READY',
-        createdAt: Date.now() - (1000 * 60 * 14),
-        items: [
-          { qty: 1, name: 'Pizza Margherita Napolitana', notes: 'Bien dorada' },
-          { qty: 1, name: 'Tacos de Rib Eye con Tuétano', notes: 'Salsa habanera aparte' }
-        ]
-      }
-    ];
+    // Comandas vivas (PENDIENTE / EN PREPARACIÓN / LISTA) traídas del servidor.
+    let orders = [];
+    let knownIds = null;        // para sonar solo con comandas nuevas
+    let syncing = false;
+    let lastSyncOk = true;
 
     const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
     const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const API_BASE = window.location.port === '8001' || window.location.port === '8000' || window.location.port === '8002' ? '' : `${proto}//${window.location.host}`;
 
-    // Cargar órdenes persistidas o usar las predeterminadas
-    function initOrders() {
-      const stored = localStorage.getItem('gastro_orders');
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            orders = parsed;
-            return;
-          }
-        } catch(e) {}
-      }
-      localStorage.setItem('gastro_orders', JSON.stringify(orders));
+    function tableLabel(code) {
+      if (!code || code === '000') return 'Sala / Barra';
+      const c = code.toUpperCase();
+      return /^(MESA|TERRAZA|BARRA)/.test(c) ? c : `Máq. ${c}`;
+    }
+
+    function mapOrder(o) {
+      const items = (o.items || []).map(it => ({
+        qty: parseFloat(it.quantity) || 1,
+        name: it.product_name || 'Platillo',
+        station: it.destination_kds === 'BAR' ? 'BAR' : 'KITCHEN'
+      }));
+      return {
+        id: o.order_number || o.id,
+        db_id: o.id,
+        table: tableLabel(o.machine_code),
+        waiter: o.created_by_name || 'Staff de piso',
+        status: o.status || 'PENDING',
+        createdAt: o.created_at ? new Date(o.created_at).getTime() : Date.now(),
+        notes: o.notes || '',
+        items
+      };
     }
 
     async function fetchOrdersFromAPI() {
+      if (syncing) return;
+      syncing = true;
       try {
         const res = await fetch(`${API_BASE}/api/v1/kds/orders`);
-        if (!res.ok) return;
-        const apiOrders = await res.json();
-        if (Array.isArray(apiOrders) && apiOrders.length > 0) {
-          const mapped = apiOrders.map(o => {
-            const isBar = o.items && o.items.some(i => i.destination_kds === 'BAR');
-            return {
-              id: o.order_number || o.id,
-              db_id: o.id,
-              table: o.machine_code && o.machine_code !== '000' ? (o.machine_code.toUpperCase().includes('MESA') ? o.machine_code : `MESA ${o.machine_code}`) : 'SALA / BARRA',
-              waiter: o.created_by_name || 'Staff Piso',
-              station: isBar ? 'BAR' : 'KITCHEN',
-              status: o.status || 'PENDING',
-              createdAt: o.created_at ? new Date(o.created_at).getTime() : Date.now(),
-              items: (o.items || []).map(it => ({
-                qty: parseInt(it.quantity) || 1,
-                name: it.product_name || 'Platillo',
-                notes: it.notes || o.notes || ''
-              }))
-            };
+        if (!res.ok) throw new Error(res.status);
+        const fresh = (await res.json()).map(mapOrder);
+        const newOnes = knownIds ? fresh.filter(o => !knownIds.has(o.db_id)) : [];
+        knownIds = new Set(fresh.map(o => o.db_id));
+        orders = fresh;
+        newOnes.forEach(o => {
+          playBeep();
+          GastroNotify.show({
+            title: `Nueva comanda #${o.id}`,
+            message: `${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')} · ${o.table}`,
+            type: 'order',
+            duration: 5000
           });
-
-          // Mezclar con órdenes locales existentes sin perder las no sincronizadas
-          let changed = false;
-          mapped.forEach(mo => {
-            const idx = orders.findIndex(x => x.id === mo.id || x.db_id === mo.db_id);
-            if (idx === -1) {
-              orders.unshift(mo);
-              changed = true;
-              playBeep();
-              if (window.GastroNotify) {
-                GastroNotify.show({
-                  title: `🔥 Nueva Comanda #${mo.id}`,
-                  message: `${mo.items.map(i => `${i.qty}x ${i.name}`).join(', ')} • ${mo.table}`,
-                  type: 'order',
-                  duration: 5000
-                });
-              }
-            } else {
-              // Actualizar estado si cambió
-              if (orders[idx].status !== mo.status) {
-                orders[idx].status = mo.status;
-                changed = true;
-              }
-            }
-          });
-
-          if (changed) {
-            saveOrders();
-            renderOrders();
-          }
-        }
+        });
+        setConnection(true);
+        renderOrders();
       } catch (err) {
-        console.debug('KDS API sync error:', err);
+        setConnection(false);
+      } finally {
+        syncing = false;
       }
     }
 
-    // Suscripción WebSocket a eventos de cocina en tiempo real
+    function setConnection(ok) {
+      if (ok === lastSyncOk) return;
+      lastSyncOk = ok;
+      GastroNotify.show(ok
+        ? { title: 'Conexión restablecida', message: 'La pantalla vuelve a estar al día.', type: 'success' }
+        : { title: 'Sin conexión con el servidor', message: 'Reintentando… las comandas pueden no estar al día.', type: 'error', duration: 8000 });
+    }
+
+    // Tiempo real: WebSocket del backend + ntfy como respaldo; sondeo cada 5 s por si ambos caen.
     function connectKDSWebSocket() {
       try {
-        const wsHost = window.location.host;
-        const wsUrl = `${wsProto}//${wsHost}/api/v1/ws/kds?station=ALL`;
-        const ws = new WebSocket(wsUrl);
-
-        ws.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            if (data.event === 'NEW_ORDER' && data.order) {
-              fetchOrdersFromAPI();
-            } else if (data.event === 'ORDER_STATUS_CHANGED' || data.event === 'ORDER_CANCELLED') {
-              fetchOrdersFromAPI();
-            }
-          } catch (e) {}
-        };
-
-        ws.onclose = () => {
-          setTimeout(connectKDSWebSocket, 4000);
-        };
-      } catch (e) {
-        console.debug('WS error:', e);
-      }
+        const ws = new WebSocket(`${wsProto}//${window.location.host}/api/v1/ws/kds?station=ALL`);
+        ws.onmessage = () => fetchOrdersFromAPI();
+        ws.onclose = () => setTimeout(connectKDSWebSocket, 4000);
+      } catch (e) { console.debug('WS error:', e); }
     }
 
-    // Suscripción SSE directa a ntfy demo-kds (para sincronización instantánea multicliente)
     function connectNtfySSE() {
       try {
-        const evtSource = new EventSource('https://ntfy.smartopsia.com/demo-kds/sse');
-        evtSource.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            if (data.event === 'message') {
-              fetchOrdersFromAPI();
-            }
-          } catch(e) {}
-        };
-      } catch(e) {}
+        const cfg = window.GF_CONFIG;
+        const es = new EventSource(`${cfg.ntfy}/${cfg.prefix}kds/sse`);
+        es.onmessage = () => fetchOrdersFromAPI();
+      } catch (e) {}
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      initOrders();
+      updateClock();
       renderOrders();
       fetchOrdersFromAPI();
       connectKDSWebSocket();
       connectNtfySSE();
       setInterval(updateClock, 1000);
-      setInterval(renderOrders, 10000);
-      setInterval(fetchOrdersFromAPI, 4000); // Polling continuo cada 4 segundos
-
-      // Escuchar comandas entrantes desde Menú QR o Comandero en vivo
-      window.addEventListener('storage', (e) => {
-        if (e.key === 'gastro_new_order_event' && e.newValue) {
-          try {
-            const newOrder = JSON.parse(e.newValue);
-            if (!orders.some(o => o.id === newOrder.id)) {
-              orders.unshift(newOrder);
-              playBeep();
-              renderOrders();
-            }
-          } catch(err) {}
-        } else if (e.key === 'gastro_orders' && e.newValue) {
-          try {
-            orders = JSON.parse(e.newValue);
-            renderOrders();
-          } catch(err) {}
-        }
-      });
+      setInterval(renderOrders, 30000);   // refresca semáforo de tiempos
+      setInterval(fetchOrdersFromAPI, 5000);
     });
-
-    function saveOrders() {
-      localStorage.setItem('gastro_orders', JSON.stringify(orders));
-    }
 
     function updateClock() {
       const now = new Date();
@@ -446,11 +318,10 @@
       board.innerHTML = '';
 
       // Filtrado
-      let filtered = orders.filter(o => {
-        const matchStation = currentStation === 'ALL' || o.station === currentStation;
-        const matchStatus = currentFilter === 'ALL' || o.status === currentFilter;
-        return matchStation && matchStatus;
-      });
+      const stationOrders = orders
+        .map(o => ({ ...o, items: currentStation === 'ALL' ? o.items : o.items.filter(i => i.station === currentStation) }))
+        .filter(o => o.items.length > 0);
+      let filtered = stationOrders.filter(o => currentFilter === 'ALL' || o.status === currentFilter);
 
       // Conteo de badges
       document.getElementById('count-all').innerText = orders.length;
@@ -501,23 +372,23 @@
         let actionBtn = '';
         if (order.status === 'PENDING') {
           actionBtn = `
-            <button onclick="advanceOrder('${order.id}', 'PREPARING')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <button onclick="advanceOrder('${order.id}', 'PREPARING')" class="w-full min-h-[56px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition">
               <i data-lucide="flame" class="w-3.5 h-3.5 text-brand-400"></i>
-              <span>Iniciar Preparación</span>
+              <span>Empezar a preparar</span>
             </button>
           `;
         } else if (order.status === 'PREPARING') {
           actionBtn = `
-            <button onclick="advanceOrder('${order.id}', 'READY')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <button onclick="advanceOrder('${order.id}', 'READY')" class="w-full min-h-[56px] rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition">
               <i data-lucide="check" class="w-3.5 h-3.5"></i>
-              <span>Marcar Listo para Entrega</span>
+              <span>Lista para entregar</span>
             </button>
           `;
         } else if (order.status === 'READY') {
           actionBtn = `
-            <button onclick="finishOrder('${order.id}')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <button onclick="finishOrder('${order.id}')" class="w-full min-h-[56px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center gap-1.5 transition">
               <i data-lucide="archive" class="w-3.5 h-3.5"></i>
-              <span>Archivar Comanda Despachada</span>
+              <span>Entregada · quitar de pantalla</span>
             </button>
           `;
         }
@@ -525,12 +396,12 @@
         const itemsHtml = order.items.map(it => `
           <div class="py-2 border-b border-slate-100 last:border-0">
             <div class="flex items-start gap-2.5">
-              <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
+              <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-mono font-bold text-sm flex items-center justify-center flex-shrink-0">
                 ${it.qty}
               </span>
               <div class="flex-1">
-                <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${it.name}</p>
-                ${it.notes ? `<p class="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded mt-1 border border-amber-100">${it.notes}</p>` : ''}
+                <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${it.name}</p>
+                ${currentStation === 'ALL' ? `<p class="text-[10px] font-mono font-bold uppercase tracking-wider ${it.station === 'BAR' ? 'text-sky-700' : 'text-brand-600'}">${it.station === 'BAR' ? 'Barra' : 'Cocina'}</p>` : ''}
               </div>
             </div>
           </div>
@@ -563,6 +434,7 @@
 
             <!-- Card Body Items -->
             <div class="p-4 flex-1 overflow-y-auto max-h-[calc(100vh-270px)]">
+              ${order.notes ? `<p class="mb-2 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200"><i data-lucide="sticky-note" class="w-3.5 h-3.5 inline -mt-0.5"></i> ${order.notes}</p>` : ''}
               ${itemsHtml}
             </div>
 
@@ -578,67 +450,48 @@
       lucide.createIcons();
     }
 
-    async function advanceOrder(id, nextStatus) {
+    async function setOrderStatus(id, nextStatus) {
       const ord = orders.find(o => o.id === id);
-      if (ord) {
-        ord.status = nextStatus;
+      if (!ord || !ord.db_id) return;
+      const prev = ord.status;
+      ord.status = nextStatus;              // respuesta inmediata en pantalla
+      renderOrders();
+      try {
+        await gfApi(`${API_BASE}/api/v1/kds/orders/${ord.db_id}/status`, { method: 'PATCH', body: { status: nextStatus } });
         playBeep();
-        saveOrders();
+        if (nextStatus === 'READY') GastroNotify.show({ title: `#${ord.id} lista`, message: `Meseros avisados para llevarla a ${ord.table}.`, type: 'success' });
+      } catch (e) {
+        ord.status = prev;
         renderOrders();
-
-        if (ord.db_id) {
-          try {
-            await fetch(`${API_BASE}/api/v1/kds/orders/${ord.db_id}/status`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ status: nextStatus })
-            });
-          } catch(e) {}
-        }
+        GastroNotify.modal({ title: 'No se actualizó la comanda', message: e.message, type: 'error', icon: 'alert-triangle' });
       }
+      fetchOrdersFromAPI();
     }
 
-    async function finishOrder(id) {
-      const ord = orders.find(o => o.id === id);
-      const dbId = ord ? ord.db_id : null;
-      orders = orders.filter(o => o.id !== id);
-      playBeep();
-      saveOrders();
-      renderOrders();
+    function advanceOrder(id, nextStatus) { return setOrderStatus(id, nextStatus); }
+    function finishOrder(id) { return setOrderStatus(id, 'DELIVERED'); }
 
-      if (dbId) {
-        try {
-          await fetch(`${API_BASE}/api/v1/kds/orders/${dbId}/status`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 'DELIVERED' })
-          });
-        } catch(e) {}
+    // Botón de demo: genera una comanda REAL con platillos del menú (pasa por todo el flujo)
+    async function injectDemoOrder() {
+      try {
+        const products = (await gfApi(`${API_BASE}/api/v1/products`)).filter(p => p.is_active !== false);
+        if (!products.length) throw new Error('El menú está vacío.');
+        const pick = () => products[Math.floor(Math.random() * products.length)];
+        const chosen = [...new Map([pick(), pick()].map(p => [p.id, p])).values()];
+        const tables = ['MESA 01', 'MESA 05', 'TERRAZA 04', 'BARRA 02'];
+        await gfApi(`${API_BASE}/api/v1/pos/order`, {
+          method: 'POST',
+          body: {
+            client_order_id: `KDS-DEMO-${Date.now()}`,
+            table_label: tables[Math.floor(Math.random() * tables.length)],
+            notes: 'Comanda de prueba',
+            items: chosen.map(p => ({ product_id: p.id, quantity: 1 }))
+          }
+        });
+        fetchOrdersFromAPI();
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se pudo crear la comanda de prueba', message: e.message, type: 'error', icon: 'alert-triangle' });
       }
-    }
-
-    function injectDemoOrder() {
-      const randomTables = ['MESA 01', 'MESA 05', 'TERRAZA 04', 'BARRA 02'];
-      const randomProducts = [
-        { qty: 1, name: 'Bacon Cheese Burger Clásica', notes: 'Papas bien doradas' },
-        { qty: 2, name: 'Tacos de Rib Eye con Tuétano', notes: 'Con limón extra' },
-        { qty: 1, name: 'Cóctel Gin Tonic Frutos Rojos', notes: 'Copa fría' }
-      ];
-
-      const newId = `ORD-${Math.floor(100 + Math.random() * 900)}`;
-      orders.unshift({
-        id: newId,
-        table: randomTables[Math.floor(Math.random() * randomTables.length)],
-        waiter: 'Mariana V.',
-        station: 'KITCHEN',
-        status: 'PENDING',
-        createdAt: Date.now(),
-        items: [randomProducts[Math.floor(Math.random() * randomProducts.length)]]
-      });
-
-      playBeep();
-      saveOrders();
-      renderOrders();
     }
   </script>
 <script src="/frontend/gf-demo.js" defer></script>

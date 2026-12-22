@@ -125,8 +125,10 @@ def _items_by_station(order_data: dict) -> dict:
 
 
 def _order_location(order_data: dict) -> str:
-    machine = order_data.get("machine_code") or "000"
-    return "Sala / Barra" if machine == "000" else f"Máq. {machine}"
+    code = order_data.get("machine_code") or "000"
+    if code == "000":
+        return "Sala / Barra"
+    return code if code.upper().startswith(("MESA", "BARRA", "TERRAZA")) else f"Máq. {code}"
 
 
 def trigger_order_webhook(order_data: dict):
@@ -221,12 +223,12 @@ def trigger_order_ready_notification(order_data: dict):
     Notifica a meseros y runners que una orden ha sido marcada como READY con alarma sonora y vibración.
     """
     order_num = order_data.get("order_number", "COM-XXXX")
-    machine = order_data.get("machine_code") or order_data.get("machine_id") or "SALA / BARRA"
+    where = _order_location(order_data)
     
     items_summary = ", ".join([f"{it.get('quantity', 1)}x {it.get('product_name', 'Item')}" for it in order_data.get('items', [])]) or "Platillos listos"
 
     title = f"🚨 ¡ORDEN LISTA PARA ENTREGA! #{order_num}"
-    msg = f"Comanda #{order_num} lista en barra/cocina para MÁQUINA {machine}.\nDetalle: {items_summary}"
+    msg = f"Comanda #{order_num} lista para llevar a {where}.\nDetalle: {items_summary}"
     
     actions = [{"action": "view", "label": "Ver en POS", "url": f"{PUBLIC_BASE_URL}/pos"}]
     executor.submit(_execute_notify_script, "meseros", title, msg, order_data, "5", "rotating_light,bell,plate,runner", f"{PUBLIC_BASE_URL}/pos", actions)

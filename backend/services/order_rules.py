@@ -122,3 +122,22 @@ def business_day_range(day: Optional[str] = None) -> Tuple[datetime, datetime, s
             pass
     start = datetime.combine(today, time.min, tzinfo=BUSINESS_TZ)
     return start, start + timedelta(days=1), today.isoformat()
+
+
+GENERIC_LOCATIONS = {"", "000", "SALA", "BARRA"}
+
+
+def resolve_table_label(payload_table: Optional[str], machine_code: Optional[str], has_machine: bool) -> Optional[str]:
+    """Mesa a guardar: la enviada, o el código libre que no correspondió a ninguna máquina (ej. 'MESA 04')."""
+    label = (payload_table or "").strip()
+    if not label and not has_machine:
+        label = (machine_code or "").strip()
+    label = label.upper()[:40]
+    return None if label in GENERIC_LOCATIONS else label
+
+
+def location_code(order) -> str:
+    """Código visible de ubicación: máquina > mesa > 000 (sala/barra)."""
+    if getattr(order, "machine", None):
+        return order.machine.asset_code
+    return getattr(order, "table_label", None) or "000"

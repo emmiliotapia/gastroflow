@@ -19,33 +19,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              500: '#f97316',
-              600: '#ea580c',
-            }
-          },
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-            outfit: ['Outfit', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
+  <script src="/frontend/gf-theme.js"></script>
 
   <style>
-    body {
-      background-color: #f8fafc;
-      color: #0f172a;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
     @media print {
       body * {
         visibility: hidden;
@@ -72,356 +48,469 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col select-none">
-
-  <!-- HEADER CAJA -->
-  <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex justify-between items-center shadow-xs">
-    <div class="flex items-center gap-3">
-      <a href="index.html" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+<body class="min-h-screen flex flex-col">
+  <!-- ENCABEZADO -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex justify-between items-center gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="/" aria-label="Volver al inicio" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
       </a>
-      <div>
-        <h1 class="font-outfit text-xl font-black text-slate-900 flex items-center gap-2">
-          Gastro<span class="text-brand-500">Cashier</span>
-          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">CAJA CENTRAL</span>
+      <div class="min-w-0">
+        <h1 class="font-outfit text-xl font-extrabold text-slate-900 flex items-center gap-2">
+          Caja <span class="hidden sm:inline text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200 tracking-wider">COBRO Y CORTE</span>
         </h1>
-        <p class="text-xs text-slate-500">Caja 01 • Turno Tarde • Cajero: Laura S.</p>
+        <p class="text-xs text-slate-500 truncate" id="hdr-date">Cuentas abiertas del salón y la barra</p>
       </div>
     </div>
-
-    <div class="flex items-center gap-3">
-      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-mono font-bold text-emerald-800">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        Fondo Inicial: $1,500.00
-      </div>
-      <button onclick="promptCashClose()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
-        <i data-lucide="archive" class="w-4 h-4 text-brand-400"></i>
-        <span>Cierre de Turno (Corte Z)</span>
+    <div class="flex items-center gap-2">
+      <span id="conn-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-accent-50 border border-accent-100 text-xs font-bold text-accent-700">
+        <span class="w-2 h-2 rounded-full bg-accent-500 animate-pulse"></span> En vivo
+      </span>
+      <button onclick="openCorte()" class="min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+        <i data-lucide="calculator" class="w-4 h-4 text-brand-400"></i><span>Corte del día</span>
       </button>
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL: 2 COLUMNAS (Mesas por cobrar y Detalle de cuenta) -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-    
-    <!-- COL 1 & 2: CUENTAS ACTIVAS / MESAS CON PEDIDO -->
-    <div class="lg:col-span-2 space-y-4">
-      
-      <div class="flex items-center justify-between">
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <!-- CUENTAS ABIERTAS -->
+    <section class="lg:col-span-2 space-y-4" aria-labelledby="accounts-title">
+      <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="font-outfit text-lg font-bold text-slate-900">Cuentas Abiertas en Salón & Barra</h2>
-          <p class="text-xs text-slate-500">Selecciona una mesa para liquidar o emitir ticket</p>
+          <h2 id="accounts-title" class="font-outfit text-2xl font-extrabold text-slate-900">Cuentas por cobrar</h2>
+          <p class="text-sm text-slate-500">Toca una cuenta para ver el detalle y cobrar.</p>
         </div>
-        <div class="text-xs font-mono font-bold text-brand-600 bg-orange-50 px-3 py-1 rounded-lg border border-orange-200">
-          3 Mesas por Cobrar
+        <div class="flex items-center gap-2">
+          <span id="open-count" class="text-xs font-mono font-bold text-brand-700 bg-brand-50 px-3 py-1.5 rounded-lg border border-brand-200">0 cuentas</span>
+          <span id="open-sum" class="text-xs font-mono font-bold text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200">$0.00</span>
         </div>
       </div>
-
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="tables-grid">
-        
-        <!-- Mesa 04 (Seleccionada) -->
-        <div onclick="selectTableBill('MESA 04', 440, 'Carlos M.')" class="bg-white p-5 rounded-2xl border-2 border-brand-500 shadow-md cursor-pointer transition relative">
-          <div class="flex justify-between items-start mb-2">
-            <span class="font-outfit font-black text-base text-slate-900">Mesa 04</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">Por Cobrar</span>
-          </div>
-          <p class="text-xs text-slate-500">Mesero: Carlos M. • 3 Platillos</p>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-baseline">
-            <span class="text-xs font-semibold text-slate-600">Total a Pagar:</span>
-            <span class="font-mono text-xl font-black text-brand-600">$440.00</span>
-          </div>
-        </div>
+        <div class="sm:col-span-2 py-16 text-center text-sm text-slate-400"><i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto mb-2 text-brand-500"></i>Cargando cuentas…</div>
+      </div>
+    </section>
 
-        <!-- Terraza 02 -->
-        <div onclick="selectTableBill('TERRAZA 02', 225, 'Ana R.')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs cursor-pointer transition">
-          <div class="flex justify-between items-start mb-2">
-            <span class="font-outfit font-black text-base text-slate-900">Terraza 02</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">Por Cobrar</span>
-          </div>
-          <p class="text-xs text-slate-500">Mesero: Ana R. • 3 Bebidas</p>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-baseline">
-            <span class="text-xs font-semibold text-slate-600">Total a Pagar:</span>
-            <span class="font-mono text-xl font-black text-slate-900">$225.00</span>
-          </div>
-        </div>
-
-        <!-- Mesa 09 -->
-        <div onclick="selectTableBill('MESA 09', 385, 'Carlos M.')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs cursor-pointer transition">
-          <div class="flex justify-between items-start mb-2">
-            <span class="font-outfit font-black text-base text-slate-900">Mesa 09</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">Por Cobrar</span>
-          </div>
-          <p class="text-xs text-slate-500">Mesero: Carlos M. • 2 Platillos</p>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-baseline">
-            <span class="text-xs font-semibold text-slate-600">Total a Pagar:</span>
-            <span class="font-mono text-xl font-black text-slate-900">$385.00</span>
-          </div>
-        </div>
-
+    <!-- TERMINAL DE COBRO -->
+    <aside class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-card lg:sticky lg:top-24" aria-labelledby="checkout-title">
+      <div id="checkout-empty" class="py-14 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3"><i data-lucide="receipt" class="w-7 h-7 text-slate-400"></i></div>
+        <h3 id="checkout-title" class="font-outfit text-lg font-bold text-slate-900">Selecciona una cuenta</h3>
+        <p class="text-sm text-slate-500 mt-1">Aquí verás el desglose y el cobro.</p>
       </div>
 
-    </div>
-
-    <!-- COL 3: TERMINAL DE COBRO DE LA CUENTA SELECCIONADA -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-      <div>
-        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+      <div id="checkout-panel" class="hidden">
+        <div class="flex justify-between items-start border-b border-slate-100 pb-3 gap-3">
           <div>
-            <span class="text-[11px] font-mono font-bold text-brand-600 uppercase" id="checkout-table-badge">MESA 04</span>
-            <h3 class="font-outfit text-lg font-bold text-slate-900">Desglose de Liquidación</h3>
+            <span class="text-[11px] font-mono font-bold text-brand-600 uppercase tracking-wider" id="checkout-folio">#COM-00000</span>
+            <h3 class="font-outfit text-2xl font-extrabold text-slate-900 leading-tight" id="checkout-table">Mesa</h3>
+            <p class="text-xs text-slate-500" id="checkout-waiter">Mesero</p>
           </div>
-          <span class="text-xs text-slate-400 font-mono" id="checkout-waiter">Mesero: Carlos M.</span>
+          <span id="checkout-status" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border">Estado</span>
         </div>
 
-        <!-- Breakdown Items -->
-        <div class="py-4 space-y-2.5 text-xs text-slate-700 border-b border-slate-100" id="checkout-items">
-          <div class="flex justify-between">
-            <span>2x Hamburguesa Smash Trufada</span>
-            <span class="font-mono font-bold text-slate-900">$370.00</span>
-          </div>
-          <div class="flex justify-between">
-            <span>1x Papas Rústicas con Parmesano</span>
-            <span class="font-mono font-bold text-slate-900">$95.00</span>
-          </div>
-          <div class="flex justify-between text-emerald-600">
-            <span>Descuento Cortesía de la Casa</span>
-            <span class="font-mono font-bold">-$25.00</span>
-          </div>
-        </div>
+        <div class="py-4 space-y-2 text-sm text-slate-700 border-b border-slate-100 max-h-64 overflow-y-auto" id="checkout-items"></div>
 
-        <!-- Total Box -->
         <div class="py-4 space-y-1.5 border-b border-slate-100">
-          <div class="flex justify-between text-xs text-slate-500">
-            <span>Subtotal:</span>
-            <span class="font-mono text-slate-800" id="subtotal-val">$440.00</span>
+          <div class="flex justify-between items-baseline">
+            <span class="text-sm font-bold text-slate-900">Total a cobrar</span>
+            <span class="font-mono text-3xl font-black text-slate-900" id="checkout-total">$0.00</span>
           </div>
-          <div class="flex justify-between text-xs text-slate-500">
-            <span>Sugerencia Propina (10%):</span>
-            <span class="font-mono text-slate-800" id="tip-val">$44.00</span>
-          </div>
-          <div class="flex justify-between items-baseline pt-2">
-            <span class="text-sm font-bold text-slate-900">Total a Cobrar:</span>
-            <span class="font-mono text-2xl font-black text-brand-600" id="checkout-total">$484.00</span>
-          </div>
+          <p class="text-[11px] text-slate-500 flex justify-between"><span>Propina sugerida 10% (aparte)</span><span class="font-mono" id="tip-val">$0.00</span></p>
         </div>
 
-        <!-- Métodos de Pago -->
         <div class="mt-4">
-          <label class="block text-xs font-bold text-slate-700 mb-2">Seleccionar Método de Pago:</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="setPaymentMethod('Efectivo')" class="p-3 rounded-xl border-2 border-brand-500 bg-orange-50/50 text-slate-900 font-bold text-xs flex flex-col items-center gap-1 pay-btn">
-              <i data-lucide="banknote" class="w-4 h-4 text-brand-600"></i>
-              <span>Efectivo</span>
-            </button>
-            <button onclick="setPaymentMethod('Tarjeta')" class="p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs flex flex-col items-center gap-1 pay-btn">
-              <i data-lucide="credit-card" class="w-4 h-4 text-slate-500"></i>
-              <span>Tarjeta</span>
-            </button>
-            <button onclick="setPaymentMethod('Transfer')" class="p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs flex flex-col items-center gap-1 pay-btn">
-              <i data-lucide="smartphone" class="w-4 h-4 text-slate-500"></i>
-              <span>Transferencia</span>
-            </button>
+          <p class="text-xs font-bold text-slate-700 mb-2">Forma de pago</p>
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Forma de pago">
+            <button type="button" data-pay="CASH" onclick="setPaymentMethod('CASH')" class="pay-btn min-h-[64px] rounded-xl border-2 font-bold text-xs flex flex-col items-center justify-center gap-1"><i data-lucide="banknote" class="w-5 h-5"></i>Efectivo</button>
+            <button type="button" data-pay="CARD" onclick="setPaymentMethod('CARD')" class="pay-btn min-h-[64px] rounded-xl border-2 font-bold text-xs flex flex-col items-center justify-center gap-1"><i data-lucide="credit-card" class="w-5 h-5"></i>Tarjeta</button>
+            <button type="button" data-pay="COURTESY" onclick="setPaymentMethod('COURTESY')" class="pay-btn min-h-[64px] rounded-xl border-2 font-bold text-xs flex flex-col items-center justify-center gap-1"><i data-lucide="gift" class="w-5 h-5"></i>Cortesía</button>
+          </div>
+
+          <div id="cash-box" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <label for="cash-received" class="block text-xs font-bold text-slate-700">Efectivo recibido</label>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="font-mono text-slate-500">$</span>
+              <input id="cash-received" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0.00" oninput="updateChange()" class="flex-1 min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white font-mono text-base font-bold focus:border-brand-500 focus:outline-none">
+            </div>
+            <p class="mt-2 text-sm flex justify-between"><span class="text-slate-600">Cambio</span><span class="font-mono font-black" id="cash-change">$0.00</span></p>
+          </div>
+          <p id="courtesy-box" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">La cortesía deja la cuenta en $0 y pide el PIN de un supervisor.</p>
+        </div>
+
+        <div class="mt-5 space-y-2">
+          <button id="btn-pay" onclick="confirmPayment()" class="w-full min-h-[56px] rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-sm shadow-float flex items-center justify-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i><span>Cobrar e imprimir ticket</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="splitBillPrompt()" class="min-h-[48px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="users" class="w-4 h-4"></i>Dividir cuenta</button>
+            <button onclick="cancelActive()" class="min-h-[48px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="x-circle" class="w-4 h-4"></i>Cancelar cuenta</button>
           </div>
         </div>
       </div>
-
-      <div class="mt-6 space-y-2">
-        <button onclick="confirmPayment()" class="w-full py-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
-          <i data-lucide="check-circle" class="w-4 h-4"></i>
-          <span>Cobrar & Imprimir Ticket</span>
-        </button>
-        <button onclick="splitBillPrompt()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-          Dividir Cuenta entre Comensales
-        </button>
-      </div>
-
-    </div>
-
+    </aside>
   </main>
 
+  <!-- MODAL CORTE DEL DÍA -->
+  <div id="corte-modal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="corte-title">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex justify-between items-start">
+        <div>
+          <p class="text-[11px] font-mono font-bold text-brand-600 tracking-wider uppercase" id="corte-date">Hoy</p>
+          <h3 id="corte-title" class="font-outfit text-2xl font-extrabold text-slate-900">Corte del día</h3>
+        </div>
+        <button onclick="closeCorte()" aria-label="Cerrar" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">Efectivo esperado</p><p class="font-mono text-xl font-black" id="c-cash">$0.00</p></div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">Tarjeta</p><p class="font-mono text-xl font-black" id="c-card">$0.00</p></div>
+          <div class="p-3 rounded-2xl bg-brand-50 border border-brand-200"><p class="text-[11px] font-bold text-brand-700">Venta total</p><p class="font-mono text-xl font-black text-brand-700" id="c-total">$0.00</p></div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">Cortesías (precio lista)</p><p class="font-mono text-xl font-black" id="c-courtesy">$0.00</p></div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">Mermas</p><p class="font-mono text-xl font-black text-rose-600" id="c-waste">$0.00</p></div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">Cuentas</p><p class="text-sm font-bold" id="c-counts">—</p></div>
+        </div>
+        <p id="c-pending-warn" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800"></p>
+        <div>
+          <p class="text-xs font-bold text-slate-700 mb-1.5">Lo más vendido</p>
+          <div id="c-items" class="text-sm divide-y divide-slate-100 max-h-40 overflow-y-auto"></div>
+        </div>
+        <div class="p-4 rounded-2xl border-2 border-slate-900">
+          <p class="font-outfit text-lg font-extrabold">Cierre de turno (Reporte Z)</p>
+          <p class="text-xs text-slate-500 mb-3">Cuenta el efectivo del cajón. El cierre queda registrado y lo autoriza un supervisor con su PIN.</p>
+          <label for="declared-cash" class="block text-xs font-bold text-slate-700">Efectivo contado</label>
+          <input id="declared-cash" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0.00" oninput="updateDiff()" class="w-full min-h-[44px] mt-1 px-3 rounded-lg border border-slate-300 font-mono text-base font-bold focus:border-brand-500 focus:outline-none">
+          <p class="mt-2 text-sm flex justify-between"><span class="text-slate-600">Diferencia</span><span class="font-mono font-black" id="c-diff">$0.00</span></p>
+          <button onclick="closeShift()" class="mt-3 w-full min-h-[52px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="lock" class="w-4 h-4"></i>Cerrar turno</button>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-700 mb-1.5">Cierres anteriores</p>
+          <div id="c-closures" class="text-xs divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKET TÉRMICO 80 mm (solo impresión) -->
+  <div id="thermal-receipt-container" class="hidden text-black font-mono">
+    <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;">
+      <h2 style="font-size: 18px; font-weight: 900; margin: 0;">RESTAURANTE DEMO</h2>
+      <p style="font-size: 11px; margin: 2px 0;">Ticket de consumo · no fiscal</p>
+      <p style="font-size: 10px; margin: 2px 0;" id="receipt-ticket-date"></p>
+      <div style="font-size: 15px; font-weight: 900; margin: 4px 0;" id="receipt-ticket-table"></div>
+      <p style="font-size: 10px; margin: 0;" id="receipt-ticket-folio"></p>
+    </div>
+    <div style="font-size: 12px; margin-bottom: 8px;" id="receipt-ticket-items"></div>
+    <div style="border-top: 1px dashed #000; padding-top: 6px; font-size: 12px;">
+      <div style="display:flex; justify-content:space-between; font-size: 15px; font-weight: 900;">
+        <span>TOTAL:</span><span id="receipt-ticket-total"></span>
+      </div>
+      <div style="text-align: right; font-size: 10px; margin-top: 2px;" id="receipt-ticket-method"></div>
+      <div style="text-align: right; font-size: 10px;" id="receipt-ticket-change"></div>
+      <div style="font-size: 10px; margin-top: 4px;">Propina sugerida 10%: <span id="receipt-ticket-tip"></span></div>
+    </div>
+    <div style="text-align: center; margin-top: 15px; font-size: 10px; border-top: 1px dotted #888; padding-top: 8px;">
+      <p style="margin: 0; font-weight: bold;">¡GRACIAS POR SU PREFERENCIA!</p>
+    </div>
+  </div>
+
   <script>
-    let activeTable = 'MESA 04';
-    let activeTotal = 440;
-    let selectedPay = 'Efectivo';
+    const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const API_BASE = ['8000', '8001', '8002'].includes(window.location.port) ? '' : `${proto}//${window.location.host}`;
+    const money = n => '$' + (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      loadActiveBills();
+    let openOrders = [];
+    let activeId = null;
+    let selectedPay = 'CASH';
+    let paying = false;
+    let corteData = null;
 
-      // Escuchar nuevas comandas en tiempo real
-      window.addEventListener('storage', (e) => {
-        if (e.key === 'gastro_orders' || e.key === 'gastro_new_order_event') {
-          loadActiveBills();
-        }
-      });
-    });
+    const STATUS = {
+      PENDING: { label: 'En cola', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+      PREPARING: { label: 'En cocina', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+      READY: { label: 'Lista', cls: 'bg-accent-50 text-accent-700 border-accent-100' },
+      DELIVERED: { label: 'Entregada', cls: 'bg-sky-50 text-sky-800 border-sky-200' }
+    };
 
-    function loadActiveBills() {
-      const stored = localStorage.getItem('gastro_orders');
-      if (!stored) return;
-      try {
-        const orders = JSON.parse(stored);
-        if (!Array.isArray(orders) || orders.length === 0) return;
-
-        const grid = document.getElementById('tables-grid');
-        grid.innerHTML = '';
-
-        orders.forEach((ord, idx) => {
-          const total = ord.items.reduce((s, i) => s + ((i.price || 150) * i.qty), 0);
-          const isFirst = idx === 0;
-
-          grid.innerHTML += `
-            <div onclick="selectTableBill('${ord.table}', ${total}, '${ord.waiter}')" class="bg-white p-5 rounded-2xl border ${isFirst ? 'border-2 border-brand-500 shadow-md' : 'border-slate-200 hover:border-slate-300'} shadow-xs cursor-pointer transition">
-              <div class="flex justify-between items-start mb-2">
-                <span class="font-outfit font-black text-base text-slate-900">${ord.table}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">Por Cobrar</span>
-              </div>
-              <p class="text-xs text-slate-500">Comanda ${ord.id} • ${ord.waiter} • ${ord.items.length} Platillos</p>
-              <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-baseline">
-                <span class="text-xs font-semibold text-slate-600">Total a Pagar:</span>
-                <span class="font-mono text-xl font-black ${isFirst ? 'text-brand-600' : 'text-slate-900'}">$${total.toFixed(2)}</span>
-              </div>
-            </div>
-          `;
-
-          if (isFirst) {
-            selectTableBill(ord.table, total, ord.waiter, ord.items);
-          }
-        });
-      } catch(e) {}
+    function place(code) {
+      if (!code || code === '000') return 'Sala / Barra';
+      const c = code.toUpperCase();
+      return /^(MESA|TERRAZA|BARRA)/.test(c) ? c : `Máq. ${c}`;
     }
 
-    function selectTableBill(table, total, waiter, items = null) {
-      activeTable = table;
-      activeTotal = total;
-      document.getElementById('checkout-table-badge').innerText = table;
-      document.getElementById('checkout-waiter').innerText = `Mesero: ${waiter}`;
-      document.getElementById('subtotal-val').innerText = `$${total.toFixed(2)}`;
-      
-      const tip = Math.round(total * 0.10);
-      document.getElementById('tip-val').innerText = `$${tip.toFixed(2)}`;
-      document.getElementById('checkout-total').innerText = `$${(total + tip).toFixed(2)}`;
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('hdr-date').innerText = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+      lucide.createIcons();
+      setPaymentMethod('CASH');
+      loadActiveBills();
+      setInterval(loadActiveBills, 6000);
+      try {
+        const connect = () => {
+          const ws = new WebSocket(`${wsProto}//${window.location.host}/api/v1/ws/kds?station=ALL`);
+          ws.onmessage = () => loadActiveBills();
+          ws.onclose = () => setTimeout(connect, 4000);
+        };
+        connect();
+      } catch (e) {}
+    });
 
-      if (items && Array.isArray(items)) {
-        const cItems = document.getElementById('checkout-items');
-        cItems.innerHTML = '';
-        items.forEach(it => {
-          const itemPrice = (it.price || 150) * it.qty;
-          cItems.innerHTML += `
-            <div class="flex justify-between">
-              <span>${it.qty}x ${it.name}</span>
-              <span class="font-mono font-bold text-slate-900">$${itemPrice.toFixed(2)}</span>
-            </div>
-          `;
-        });
+    async function loadActiveBills() {
+      try {
+        openOrders = await gfApi(`${API_BASE}/api/v1/cashier/orders?include_complimentary=false`);
+        document.getElementById('conn-pill').classList.remove('opacity-40');
+      } catch (e) {
+        document.getElementById('conn-pill').classList.add('opacity-40');
+        return;
       }
+      renderBills();
+      if (activeId && !openOrders.find(o => o.id === activeId)) { activeId = null; renderCheckout(); }
+      else if (activeId) renderCheckout();
+    }
+
+    function renderBills() {
+      const grid = document.getElementById('tables-grid');
+      document.getElementById('open-count').innerText = `${openOrders.length} ${openOrders.length === 1 ? 'cuenta' : 'cuentas'}`;
+      document.getElementById('open-sum').innerText = money(openOrders.reduce((s, o) => s + parseFloat(o.total_amount || 0), 0));
+      if (!openOrders.length) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 bg-white border border-slate-200 rounded-3xl p-12 text-center">
+            <i data-lucide="party-popper" class="w-10 h-10 mx-auto text-accent-500 mb-2"></i>
+            <p class="font-outfit text-lg font-bold text-slate-900">Todo cobrado</p>
+            <p class="text-sm text-slate-500">No hay cuentas abiertas en este momento.</p>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+      grid.innerHTML = openOrders.map(o => {
+        const st = STATUS[o.status] || STATUS.PENDING;
+        const sel = o.id === activeId;
+        const n = (o.items || []).reduce((s, i) => s + parseFloat(i.quantity || 0), 0);
+        const mins = Math.max(0, Math.round((Date.now() - new Date(o.created_at).getTime()) / 60000));
+        return `
+          <button type="button" onclick="selectBill('${o.id}')" class="text-left bg-white p-5 rounded-2xl border-2 ${sel ? 'border-brand-500 shadow-float' : 'border-slate-200 hover:border-slate-300 shadow-card'}">
+            <div class="flex justify-between items-start gap-2 mb-1">
+              <span class="font-outfit font-extrabold text-lg text-slate-900">${esc(place(o.machine_code))}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${st.cls}">${st.label}</span>
+            </div>
+            <p class="text-xs text-slate-500">#${esc(o.order_number)} · ${esc(o.created_by_name || 'Staff')} · ${n} art. · hace ${mins} min</p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-baseline">
+              <span class="text-xs font-semibold text-slate-600">Total</span>
+              <span class="font-mono text-2xl font-black ${sel ? 'text-brand-600' : 'text-slate-900'}">${money(o.total_amount)}</span>
+            </div>
+          </button>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectBill(id) {
+      activeId = id;
+      document.getElementById('cash-received').value = '';
+      renderBills();
+      renderCheckout();
+    }
+
+    function activeOrder() { return openOrders.find(o => o.id === activeId); }
+
+    function renderCheckout() {
+      const o = activeOrder();
+      document.getElementById('checkout-empty').classList.toggle('hidden', !!o);
+      document.getElementById('checkout-panel').classList.toggle('hidden', !o);
+      if (!o) return;
+      const st = STATUS[o.status] || STATUS.PENDING;
+      document.getElementById('checkout-folio').innerText = `#${o.order_number}`;
+      document.getElementById('checkout-table').innerText = place(o.machine_code);
+      document.getElementById('checkout-waiter').innerText = `Atiende: ${o.created_by_name || 'Staff de piso'}`;
+      const badge = document.getElementById('checkout-status');
+      badge.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold border ${st.cls}`;
+      badge.innerText = st.label;
+      document.getElementById('checkout-items').innerHTML = (o.items || []).map(it => `
+        <div class="flex justify-between gap-3">
+          <span><b>${parseFloat(it.quantity)}x</b> ${esc(it.product_name)}${parseFloat(it.unit_price) === 0 ? ' <span class="text-[10px] font-bold text-accent-700 bg-accent-50 px-1.5 rounded">CORTESÍA</span>' : ''}</span>
+          <span class="font-mono font-bold text-slate-900">${money(it.subtotal)}</span>
+        </div>`).join('') + (o.notes ? `<p class="text-xs italic text-slate-500 pt-1">Nota: ${esc(o.notes)}</p>` : '');
+      const total = parseFloat(o.total_amount || 0);
+      document.getElementById('checkout-total').innerText = money(total);
+      document.getElementById('tip-val').innerText = money(Math.round(total * 0.10));
+      updateChange();
     }
 
     function setPaymentMethod(method) {
       selectedPay = method;
       document.querySelectorAll('.pay-btn').forEach(btn => {
-        if (btn.innerText.includes(method)) {
-          btn.className = 'p-3 rounded-xl border-2 border-brand-500 bg-orange-50/50 text-slate-900 font-bold text-xs flex flex-col items-center gap-1 pay-btn';
-        } else {
-          btn.className = 'p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs flex flex-col items-center gap-1 pay-btn';
-        }
+        const on = btn.dataset.pay === method;
+        btn.setAttribute('aria-checked', on);
+        btn.setAttribute('role', 'radio');
+        btn.className = `pay-btn min-h-[64px] rounded-xl border-2 font-bold text-xs flex flex-col items-center justify-center gap-1 ${on ? 'border-brand-500 bg-brand-50 text-slate-900' : 'border-slate-200 hover:border-slate-300 text-slate-600'}`;
       });
+      document.getElementById('cash-box').classList.toggle('hidden', method !== 'CASH');
+      document.getElementById('courtesy-box').classList.toggle('hidden', method !== 'COURTESY');
     }
 
-    function confirmPayment() {
-      // 1. Preparar Ticket Fiscal Térmico
-      document.getElementById('receipt-ticket-table').innerText = activeTable;
-      document.getElementById('receipt-ticket-date').innerText = new Date().toLocaleString();
-      document.getElementById('receipt-ticket-total').innerText = `$${(activeTotal * 1.1).toFixed(2)}`;
-      document.getElementById('receipt-ticket-method').innerText = `PAGO: ${selectedPay.toUpperCase()}`;
-
-      // Disparar impresión
-      setTimeout(() => {
-        window.print();
-      }, 150);
-
-      GastroNotify.modal({
-        title: "¡Cobro Exitoso!",
-        message: `Monto recibido: $${(activeTotal * 1.1).toFixed(2)}\nMétodo: ${selectedPay.toUpperCase()} • ${activeTable}\nTicket fiscal enviado a impresión térmica.`,
-        type: "success",
-        icon: "receipt",
-        confirmText: "Imprimir y Cerrar"
-      });
+    function updateChange() {
+      const o = activeOrder();
+      const total = o ? parseFloat(o.total_amount || 0) : 0;
+      const rec = parseFloat(document.getElementById('cash-received').value || '0');
+      const el = document.getElementById('cash-change');
+      if (!rec) { el.innerText = money(0); el.className = 'font-mono font-black'; return; }
+      const diff = rec - total;
+      el.innerText = diff >= 0 ? money(diff) : `Faltan ${money(-diff)}`;
+      el.className = `font-mono font-black ${diff >= 0 ? 'text-accent-700' : 'text-rose-600'}`;
     }
 
-    async function splitBillPrompt() {
-      const parts = await GastroNotify.prompt("¿Entre cuántas personas deseas dividir la cuenta?", "2", "Dividir Cuenta");
-      if (parts && parseInt(parts) > 0) {
-        const perPerson = ((activeTotal * 1.1) / parseInt(parts)).toFixed(2);
-        GastroNotify.modal({
-          title: "División de Cuenta Calculada",
-          message: `Total dividido en ${parts} partes iguales.\n\nCada persona paga: $${perPerson}`,
-          type: "order",
-          icon: "calculator",
-          confirmText: "Cobrar por Separado"
+    async function confirmPayment() {
+      const o = activeOrder();
+      if (!o || paying) return;
+      const total = parseFloat(o.total_amount || 0);
+      const received = parseFloat(document.getElementById('cash-received').value || '0');
+      if (selectedPay === 'CASH' && received && received < total) {
+        GastroNotify.modal({ title: 'Efectivo insuficiente', message: `Faltan ${money(total - received)} para cubrir la cuenta.`, type: 'warning', icon: 'banknote' });
+        return;
+      }
+      const body = { payment_method: selectedPay };
+      if (selectedPay === 'COURTESY') {
+        const pin = await GastroNotify.pin(`Cortesía de ${money(total)} para ${place(o.machine_code)}.`);
+        if (!pin) return;
+        body.supervisor_pin = pin;
+      }
+      paying = true;
+      document.getElementById('btn-pay').disabled = true;
+      try {
+        const paid = await gfApi(`${API_BASE}/api/v1/cashier/orders/${o.id}/pay`, { method: 'POST', body });
+        printReceipt(o, paid, received);
+        const label = { CASH: 'Efectivo', CARD: 'Tarjeta', COURTESY: 'Cortesía' }[selectedPay];
+        GastroNotify.show({
+          title: `${place(o.machine_code)} cobrada`,
+          message: `${label} · ${money(paid.total_amount)}${selectedPay === 'CASH' && received ? ` · cambio ${money(received - total)}` : ''}`,
+          type: 'success'
         });
+        activeId = null;
+        renderCheckout();
+        loadActiveBills();
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se pudo cobrar', message: e.message, type: 'error', icon: 'alert-triangle' });
+      } finally {
+        paying = false;
+        document.getElementById('btn-pay').disabled = false;
       }
     }
 
-    function promptCashClose() {
+    function printReceipt(o, paid, received) {
+      const total = parseFloat(paid.total_amount || 0);
+      document.getElementById('receipt-ticket-table').innerText = place(o.machine_code);
+      document.getElementById('receipt-ticket-date').innerText = new Date().toLocaleString('es-MX');
+      document.getElementById('receipt-ticket-folio').innerText = `Comanda #${o.order_number}`;
+      document.getElementById('receipt-ticket-items').innerHTML = (paid.items || o.items || []).map(it => `
+        <div style="display:flex; justify-content:space-between; margin-bottom: 3px;">
+          <span>${parseFloat(it.quantity)}x ${esc(it.product_name)}</span><span>${money(it.subtotal)}</span>
+        </div>`).join('');
+      document.getElementById('receipt-ticket-total').innerText = money(total);
+      document.getElementById('receipt-ticket-method').innerText = `PAGO: ${{ CASH: 'EFECTIVO', CARD: 'TARJETA', COURTESY: 'CORTESÍA' }[paid.payment_method] || paid.payment_method}`;
+      document.getElementById('receipt-ticket-change').innerText = paid.payment_method === 'CASH' && received ? `RECIBIDO ${money(received)} · CAMBIO ${money(received - total)}` : '';
+      document.getElementById('receipt-ticket-tip').innerText = money(Math.round(total * 0.10));
+      setTimeout(() => window.print(), 150);
+    }
+
+    async function cancelActive() {
+      const o = activeOrder();
+      if (!o) return;
+      const reason = await GastroNotify.prompt(`Motivo para cancelar la cuenta de ${place(o.machine_code)}:`, '', 'Cancelar cuenta');
+      if (!reason || reason.trim().length < 3) return;
+      const pin = await GastroNotify.pin(o.status === 'PENDING' ? 'El inventario se regresa al almacén.' : 'Ya se preparó: se registrará como merma.');
+      if (!pin) return;
+      try {
+        await gfApi(`${API_BASE}/api/v1/cashier/orders/${o.id}/cancel`, { method: 'POST', body: { supervisor_pin: pin, reason: reason.trim() } });
+        GastroNotify.show({ title: 'Cuenta cancelada', message: `#${o.order_number} · ${reason.trim()}`, type: 'warning' });
+        activeId = null;
+        renderCheckout();
+        loadActiveBills();
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se pudo cancelar', message: e.message, type: 'error', icon: 'alert-triangle' });
+      }
+    }
+
+    async function splitBillPrompt() {
+      const o = activeOrder();
+      if (!o) return;
+      const parts = parseInt(await GastroNotify.prompt('¿Entre cuántas personas se divide la cuenta?', '2', 'Dividir cuenta'));
+      if (!parts || parts < 2) return;
+      const total = parseFloat(o.total_amount || 0);
       GastroNotify.modal({
-        title: "Corte Z de Caja (Turno Cuadrado)",
-        message: "Ventas Totales: $8,420.00\n• Efectivo en Cajón: $3,210.00\n• Terminales Tarjetas: $5,210.00\n\nDiferencia: $0.00 (Cierre exitoso verificado).",
-        type: "order",
-        icon: "shield-check",
-        confirmText: "Descargar Reporte Z"
+        title: 'Cuenta dividida',
+        message: `${money(total)} entre ${parts} personas:\ncada quien paga ${money(total / parts)}.\n\nCobra la cuenta completa al final con la forma de pago que más se usó.`,
+        type: 'order', icon: 'users', confirmText: 'Entendido'
       });
     }
+
+    // ---------- Corte del día y cierre Z ----------
+    async function openCorte() {
+      document.getElementById('corte-modal').classList.remove('hidden');
+      try {
+        corteData = await gfApi(`${API_BASE}/api/v1/cashier/corte-caja`);
+      } catch (e) {
+        closeCorte();
+        GastroNotify.modal({ title: 'No se pudo calcular el corte', message: e.message, type: 'error', icon: 'alert-triangle' });
+        return;
+      }
+      const c = corteData;
+      document.getElementById('corte-date').innerText = new Date(c.shift_date + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('c-cash').innerText = money(c.cash_total);
+      document.getElementById('c-card').innerText = money(c.card_total);
+      document.getElementById('c-total').innerText = money(c.total_sales_amount);
+      document.getElementById('c-courtesy').innerText = money(c.courtesy_total);
+      document.getElementById('c-waste').innerText = money(c.total_waste_cost);
+      document.getElementById('c-counts').innerText = `${c.paid_orders_count} cobradas · ${c.complimentary_orders_count} cortesías`;
+      const warn = document.getElementById('c-pending-warn');
+      warn.classList.toggle('hidden', !c.pending_orders_count);
+      warn.innerText = `Hay ${c.pending_orders_count} cuenta(s) sin cobrar. Cóbralas o cancélalas antes de cerrar el turno.`;
+      document.getElementById('c-items').innerHTML = (c.items_breakdown || []).slice(0, 8).map(i => `
+        <div class="py-1.5 flex justify-between"><span>${parseFloat(i.quantity)}x ${esc(i.name)}</span><span class="font-mono">${money(i.total)}</span></div>`).join('') || '<p class="py-2 text-slate-400">Sin ventas todavía.</p>';
+      document.getElementById('declared-cash').value = '';
+      updateDiff();
+      try {
+        const list = await gfApi(`${API_BASE}/api/v1/cashier/corte-caja/closures?limit=5`);
+        document.getElementById('c-closures').innerHTML = list.map(z => `
+          <div class="py-1.5 flex justify-between gap-2"><span class="font-mono">${esc(z.folio)}</span><span>${esc(z.supervisor_name || '')}</span><span class="font-mono ${parseFloat(z.difference) < 0 ? 'text-rose-600' : 'text-slate-700'}">${money(z.difference)}</span></div>`).join('') || '<p class="py-2 text-slate-400">Aún no hay cierres.</p>';
+      } catch (e) {}
+      lucide.createIcons();
+    }
+
+    function closeCorte() { document.getElementById('corte-modal').classList.add('hidden'); }
+
+    function updateDiff() {
+      const el = document.getElementById('c-diff');
+      const v = document.getElementById('declared-cash').value;
+      if (!corteData || v === '') { el.innerText = money(0); el.className = 'font-mono font-black'; return; }
+      const d = parseFloat(v) - parseFloat(corteData.cash_total || 0);
+      el.innerText = (d > 0 ? '+' : '') + money(d).replace('$-', '-$');
+      el.className = `font-mono font-black ${Math.abs(d) < 0.01 ? 'text-accent-700' : d < 0 ? 'text-rose-600' : 'text-amber-700'}`;
+    }
+
+    async function closeShift() {
+      const v = document.getElementById('declared-cash').value;
+      if (v === '') {
+        GastroNotify.modal({ title: 'Falta el efectivo contado', message: 'Escribe cuánto efectivo hay en el cajón.', type: 'warning', icon: 'banknote' });
+        return;
+      }
+      if (corteData && corteData.pending_orders_count) {
+        const ok = await GastroNotify.confirm(`Quedan ${corteData.pending_orders_count} cuenta(s) sin cobrar. ¿Cerrar el turno de todos modos?`, 'Cuentas pendientes');
+        if (!ok) return;
+      }
+      const pin = await GastroNotify.pin('El supervisor autoriza el cierre de turno.');
+      if (!pin) return;
+      try {
+        const z = await gfApi(`${API_BASE}/api/v1/cashier/corte-caja/close`, { method: 'POST', body: { declared_cash: parseFloat(v), supervisor_pin: pin, cashier_name: 'Caja 01' } });
+        GastroNotify.modal({
+          title: `Turno cerrado · ${z.folio}`,
+          message: `Efectivo esperado ${money(z.expected_cash)}\nEfectivo contado ${money(z.declared_cash)}\nDiferencia ${money(z.difference)}\n\nAutorizó: ${z.supervisor_name}`,
+          type: 'success', icon: 'shield-check', confirmText: 'Listo'
+        });
+        openCorte();
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se cerró el turno', message: e.message, type: 'error', icon: 'alert-triangle' });
+      }
+    }
   </script>
-
-  <!-- PLANTILLA OCULTA DE TICKET FISCAL DE CAJA 80MM -->
-  <div id="thermal-receipt-container" class="hidden text-black font-mono">
-    <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;">
-      <h2 style="font-size: 18px; font-weight: 900; margin: 0;">RESTAURANTE GASTROFLOW</h2>
-      <p style="font-size: 11px; margin: 2px 0;">RFC: GFL260101-ABC • Av. Central 123</p>
-      <p style="font-size: 10px; margin: 2px 0;" id="receipt-ticket-date">19/10/2026 18:00</p>
-      <div style="font-size: 15px; font-weight: 900; margin: 4px 0;" id="receipt-ticket-table">MESA 04</div>
-      <p style="font-size: 10px; margin: 0;">Cajero: Laura S. • Ticket #TK-8492</p>
-    </div>
-
-    <!-- Items -->
-    <div style="font-size: 12px; margin-bottom: 8px;">
-      <div style="display:flex; justify-content:space-between; margin-bottom: 3px;">
-        <span>2x HAmb. Smash Trufada</span>
-        <span>$370.00</span>
-      </div>
-      <div style="display:flex; justify-content:space-between; margin-bottom: 3px;">
-        <span>1x Papas Rústicas</span>
-        <span>$95.00</span>
-      </div>
-      <div style="display:flex; justify-content:space-between; color:#444;">
-        <span>Desc. Cortesía</span>
-        <span>-$25.00</span>
-      </div>
-    </div>
-
-    <!-- Totales -->
-    <div style="border-top: 1px dashed #000; padding-top: 6px; font-size: 12px;">
-      <div style="display:flex; justify-content:space-between;">
-        <span>SUBTOTAL:</span>
-        <span>$440.00</span>
-      </div>
-      <div style="display:flex; justify-content:space-between;">
-        <span>PROPINA (10%):</span>
-        <span>$44.00</span>
-      </div>
-      <div style="display:flex; justify-content:space-between; font-size: 15px; font-weight: 900; margin-top: 4px; border-top: 1px solid #000; padding-top: 4px;">
-        <span>TOTAL COBRADO:</span>
-        <span id="receipt-ticket-total">$484.00</span>
-      </div>
-      <div style="text-align: right; font-size: 10px; margin-top: 2px;" id="receipt-ticket-method">PAGO: EFECTIVO</div>
-    </div>
-
-    <div style="text-align: center; margin-top: 15px; font-size: 10px; border-top: 1px dotted #888; padding-top: 8px;">
-      <p style="margin: 0; font-weight: bold;">¡GRACIAS POR SU PREFERENCIA!</p>
-      <p style="margin: 2px 0;">Facturación en línea: factura.gastroflow.com</p>
-    </div>
-  </div>
 <script src="/frontend/gf-demo.js" defer></script>
 </body>
 </html>

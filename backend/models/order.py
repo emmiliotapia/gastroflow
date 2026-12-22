@@ -58,6 +58,12 @@ class Order(Base, TimestampMixin):
         comment="Estado operativo del pedido"
     )
 
+    table_label: Mapped[Optional[str]] = mapped_column(
+        String(40),
+        nullable=True,
+        comment="Mesa o ubicación libre (ej. MESA 04, BARRA) cuando el pedido no viene de una máquina"
+    )
+
     total_amount: Mapped[Decimal] = mapped_column(
         Numeric(10, 2),
         default=Decimal("0.00"),

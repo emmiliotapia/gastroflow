@@ -23,7 +23,7 @@ from backend.models.product import Product
 from backend.models.user import User
 from backend.schemas.order import KDSOrderUpdate, OrderCreate, OrderRead, OrderItemRead, OrderCancel
 from backend.services.inventory_service import InventoryService
-from backend.services.order_rules import authorize_courtesy, check_transition, next_folio, require_supervisor
+from backend.services.order_rules import authorize_courtesy, check_transition, location_code, next_folio, require_supervisor, resolve_table_label
 from backend.websockets.kds_manager import kds_manager
 from backend.utils.n8n import trigger_order_webhook, trigger_order_ready_notification, trigger_order_status_notification
 
@@ -33,7 +33,7 @@ router = APIRouter(tags=["Comandas y KDS (Kitchen Display System)"])
 def _build_order_dto(order: Order) -> OrderRead:
     """Helper para serializar la orden con metadatos de producto, máquina, mesero y cancelación."""
     dto = OrderRead.model_validate(order)
-    dto.machine_code = order.machine.asset_code if order.machine else "000"
+    dto.machine_code = location_code(order)
     dto.created_by_name = order.created_by.full_name if order.created_by else "Staff Piso"
     dto.cancelled_by_name = order.cancelled_by.full_name if hasattr(order, 'cancelled_by') and order.cancelled_by else None
     
@@ -103,6 +103,7 @@ def create_order(
             machine_id=target_machine.id if target_machine else None,
             client_order_id=payload.client_order_id.strip() if payload.client_order_id else None,
             order_number=folio,
+            table_label=resolve_table_label(payload.table_label, payload.machine_code, bool(target_machine)),
             status=OrderStatus.PENDING,
             total_amount=Decimal("0.00"),
             notes=payload.notes,
@@ -336,7 +337,7 @@ def get_kds_history(
                 "id": str(o.id),
                 "order_number": o.order_number,
                 "status": o.status.value,
-                "machine_code": o.machine.asset_code if o.machine else "000",
+                "machine_code": location_code(o),
                 "created_by": o.created_by.full_name if o.created_by else "Staff Piso",
                 "total_amount": float(o.total_amount),
                 "created_at": o.created_at.isoformat() if o.created_at else None,

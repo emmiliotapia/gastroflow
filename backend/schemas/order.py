@@ -40,6 +40,7 @@ class OrderCreate(BaseModel):
     items: List[OrderItemCreate] = Field(..., min_length=1, description="Detalle de productos ordenados")
     supervisor_pin: Optional[str] = Field(None, description="PIN opcional de supervisor para autorizar cortesía si excede el nivel")
     client_name: Optional[str] = Field(None, description="Nombre o identificación de cliente VIP si aplica")
+    table_label: Optional[str] = Field(None, max_length=40, description="Mesa o ubicación (ej. MESA 04) si no hay máquina")
 
 
 class OrderRead(BaseModel):
@@ -47,6 +48,7 @@ class OrderRead(BaseModel):
     machine_id: Optional[uuid.UUID] = None
     machine_code: Optional[str] = Field(None, description="Código de activo de la máquina (ej. SLOT-101 o 000)")
     order_number: str
+    table_label: Optional[str] = None
     client_order_id: Optional[str] = None
     status: OrderStatus
     total_amount: Decimal

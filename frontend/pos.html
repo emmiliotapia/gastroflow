@@ -21,37 +21,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#fff7ed',
-              500: '#f97316',
-              600: '#ea580c',
-            }
-          },
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-            outfit: ['Outfit', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          boxShadow: {
-            'card': '0 2px 10px -1px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.03)',
-            'float': '0 15px 30px -5px rgba(249, 115, 22, 0.3)',
-          }
-        }
-      }
-    }
-  </script>
+  <script src="/frontend/gf-theme.js"></script>
 
   <style>
-    body {
-      background-color: #f8fafc;
-      color: #0f172a;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
     .scrollbar-none::-webkit-scrollbar {
       display: none;
     }
@@ -88,7 +60,7 @@
   <!-- TOP HEADER -->
   <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-30 flex justify-between items-center shadow-xs">
     <div class="flex items-center gap-3">
-      <a href="index.html" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+      <a href="/" aria-label="Volver al inicio" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
       </a>
       <div>
@@ -96,7 +68,7 @@
           Gastro<span class="text-brand-500">POS</span>
           <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-700">MESEROS</span>
         </h1>
-        <p class="text-[10px] text-slate-500">Mesero: Carlos M. • Zona: Salón Principal</p>
+        <p class="text-[10px] text-slate-500">Mesero en turno • Salón principal</p>
       </div>
     </div>
 
@@ -357,7 +329,7 @@
       <h2 style="font-size: 18px; font-weight: 900; margin: 0; text-transform: uppercase;">GASTROFLOW OS</h2>
       <p style="font-size: 11px; margin: 2px 0;">*** TICKET DE COMANDA COCINA ***</p>
       <div style="font-size: 16px; font-weight: 900; margin: 6px 0;" id="print-ticket-table">MESA: 04</div>
-      <p style="font-size: 10px; margin: 0;" id="print-ticket-meta">Mesero: Carlos M. • Fecha: 19/10/2026 18:00</p>
+      <p style="font-size: 10px; margin: 0;" id="print-ticket-meta">Mesero en turno</p>
     </div>
 
     <!-- Lista de Platillos para Cocina -->
@@ -558,107 +530,66 @@
       document.getElementById('pos-modal').classList.add('hidden');
     }
 
-    function confirmSendToKitchen(shouldPrint = false) {
-      if (posCart.length === 0) return;
+    let sendingOrder = false;
+    function newClientId(prefix) {
+      return (crypto.randomUUID ? crypto.randomUUID() : `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+    }
 
-      if (shouldPrint) {
-        // 1. Preparar el contenido del Ticket Térmico 80mm
-        document.getElementById('print-ticket-table').innerText = `MESA: ${currentTable}`;
-        const now = new Date();
-        document.getElementById('print-ticket-meta').innerText = `Mesero: Carlos M. • ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+    function printKitchenTicket(cart, table) {
+      document.getElementById('print-ticket-table').innerText = `MESA: ${table}`;
+      const now = new Date();
+      document.getElementById('print-ticket-meta').innerText = `Mesero en turno • ${now.toLocaleDateString('es-MX')} ${now.toLocaleTimeString('es-MX')}`;
+      const box = document.getElementById('print-ticket-items');
+      box.innerHTML = cart.map(item => `
+        <div style="margin-bottom: 6px;">
+          <div style="display: flex; justify-content: space-between; font-weight: bold;">
+            <span>[${item.qty}] ${item.product.name}</span>
+            <span>${item.product.destination === 'BAR' ? 'BARRA' : 'COCINA'}</span>
+          </div>
+          ${item.notes ? `<div style="font-size: 11px; background: #eee; padding: 2px 4px; margin-top: 2px; border-left: 2px solid #000;">>> NOTA: ${item.notes}</div>` : ''}
+        </div>`).join('');
+      document.getElementById('print-ticket-count').innerText = cart.reduce((s, i) => s + i.qty, 0);
+      setTimeout(() => window.print(), 150);
+    }
 
-        const ticketItemsContainer = document.getElementById('print-ticket-items');
-        ticketItemsContainer.innerHTML = '';
-
-        posCart.forEach(item => {
-          ticketItemsContainer.innerHTML += `
-            <div style="margin-bottom: 6px;">
-              <div style="display: flex; justify-content: space-between; font-weight: bold;">
-                <span>[${item.qty}] ${item.product.name}</span>
-                <span>${item.product.destination}</span>
-              </div>
-              ${item.notes ? `<div style="font-size: 11px; background: #eee; padding: 2px 4px; margin-top: 2px; border-left: 2px solid #000;">>> NOTA: ${item.notes}</div>` : ''}
-            </div>
-          `;
-        });
-
-        const totalItemsCount = posCart.reduce((s, i) => s + i.qty, 0);
-        document.getElementById('print-ticket-count').innerText = totalItemsCount;
-
-        // Disparar ventana de impresión térmica
-        setTimeout(() => {
-          window.print();
-        }, 150);
+    async function confirmSendToKitchen(shouldPrint = false) {
+      if (posCart.length === 0 || sendingOrder) return;
+      if (posCart.some(i => !i.product.id || String(i.product.id).length < 20)) {
+        GastroNotify.modal({ title: 'Menú sin conexión', message: 'No se pudo cargar el menú del servidor. Recarga la página para tomar la comanda.', type: 'error', icon: 'wifi-off' });
+        return;
       }
+      sendingOrder = true;
+      const cart = posCart.map(i => ({ ...i }));
+      const table = currentTable;
+      const notes = cart.filter(i => i.notes).map(i => `${i.product.name}: ${i.notes}`).join(' | ');
 
-      const newOrderId = `ORD-${Math.floor(100 + Math.random() * 900)}`;
-      const orderData = {
-        id: newOrderId,
-        table: currentTable,
-        waiter: 'Carlos M.',
-        station: posCart.some(i => i.product.destination === 'BAR') ? 'BAR' : 'KITCHEN',
-        status: 'PENDING',
-        createdAt: Date.now(),
-        items: posCart.map(i => ({
-          qty: i.qty,
-          name: i.product.name,
-          price: i.product.price,
-          notes: i.notes || ''
-        }))
-      };
-
-      // Guardar y sincronizar con KDS y Caja en vivo
       try {
-        const stored = JSON.parse(localStorage.getItem('gastro_orders') || '[]');
-        stored.unshift(orderData);
-        localStorage.setItem('gastro_orders', JSON.stringify(stored));
-        localStorage.setItem('gastro_new_order_event', JSON.stringify(orderData));
-      } catch (e) {}
-
-      // Enviar a Backend API si está disponible
-      try {
-        const payload = {
-          machine_code: currentTable,
-          notes: posCart.map(i => i.notes).filter(Boolean).join(" | ") || "Comanda desde Terminal POS",
-          items: posCart.map(i => ({
-            product_id: (i.product.id && i.product.id.length > 20) ? i.product.id : "430bb253-e7a9-429a-9cc7-21e75a188e71",
-            quantity: i.qty,
-            is_courtesy: false
-          }))
-        };
-        fetch(`${API_BASE}/api/v1/pos/order`, {
+        const order = await gfApi(`${API_BASE}/api/v1/pos/order`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        }).catch(() => null);
-      } catch (e) {}
-
-      // Enviar Push a ntfy demo-kds
-      try {
-        fetch(`https://ntfy.smartopsia.com/demo-kds`, {
-          method: 'POST',
-          headers: {
-            'Title': `🔥 Comanda POS #${newOrderId} (${currentTable})`,
-            'Priority': 'urgent',
-            'Tags': 'rotating_light,fire,cooking',
-            'Click': `${window.location.origin}/kds`
-          },
-          body: `${posCart.map(i => `${i.qty}x ${i.product.name}`).join(', ')}\nMesero: Carlos M. • ${currentTable}`
-        }).catch(() => null);
-      } catch (e) {}
-
-      // Notificación moderna de despacho
-      GastroNotify.show({
-        title: `Comanda ${newOrderId} Despachada`,
-        message: `Enviada a Cocina & Barra para ${currentTable}.${shouldPrint ? ' Ticket impreso.' : ''}`,
-        type: 'order',
-        duration: 4500
-      });
-
-      posCart = [];
-      updatePosCartUI();
-      closePosModal();
-      loadActiveAccounts();
+          body: {
+            client_order_id: newClientId('POS'),
+            table_label: table,
+            machine_code: table,
+            notes: notes || null,
+            items: cart.map(i => ({ product_id: i.product.id, quantity: i.qty }))
+          }
+        });
+        if (shouldPrint) printKitchenTicket(cart, table);
+        GastroNotify.show({
+          title: `Comanda #${order.order_number} enviada`,
+          message: `${table} · ${cart.reduce((s, i) => s + i.qty, 0)} artículos a Cocina/Barra.${shouldPrint ? ' Ticket impreso.' : ''}`,
+          type: 'order',
+          duration: 4500
+        });
+        posCart = [];
+        updatePosCartUI();
+        closePosModal();
+        loadActiveAccounts();
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se envió la comanda', message: e.message, type: 'error', icon: 'alert-triangle' });
+      } finally {
+        sendingOrder = false;
+      }
     }
 
     function dismissAlert(btn) {
@@ -715,18 +646,12 @@
       const container = document.getElementById('pos-accounts-list');
       container.innerHTML = '<div class="py-12 text-center text-xs text-slate-400"><i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto mb-2 text-brand-500"></i>Cargando cuentas activas...</div>';
       lucide.createIcons();
-
       try {
-        const res = await fetch(`${API_BASE}/api/v1/pos/orders`);
-        if (res.ok) {
-          cachedAccounts = await res.json();
-        } else {
-          cachedAccounts = JSON.parse(localStorage.getItem('gastro_orders') || '[]');
-        }
+        cachedAccounts = await gfApi(`${API_BASE}/api/v1/pos/orders`);
       } catch (e) {
-        cachedAccounts = JSON.parse(localStorage.getItem('gastro_orders') || '[]');
+        cachedAccounts = [];
+        GastroNotify.show({ title: 'Sin conexión', message: e.message, type: 'error' });
       }
-
       renderActiveAccounts();
     }
 
@@ -777,7 +702,7 @@
                   <span class="font-mono text-[10px] text-slate-400">#${num}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] border ${statusMap.color}">${statusMap.label}</span>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-0.5">Mesero: ${o.created_by_name || o.waiter || 'Carlos M.'} ${o.notes ? `• <span class="italic text-slate-700">Nota: ${o.notes}</span>` : ''}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Mesero: ${o.created_by_name || 'Staff de piso'} ${o.notes ? `• <span class="italic text-slate-700">Nota: ${o.notes}</span>` : ''}</p>
               </div>
               <div class="text-right">
                 <div class="text-base font-mono font-black text-slate-900">$${total.toFixed(2)}</div>
@@ -798,8 +723,8 @@
             <!-- Acciones: Cobrar y Matar Cuenta -->
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <button onclick="killActiveOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 transition">
-                <i data-lucide="skull" class="w-4 h-4"></i>
-                <span>Matar Cuenta</span>
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                <span>Cancelar cuenta</span>
               </button>
               
               <button onclick="closeActiveOrder('${o.id}', '${table}', ${total})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
@@ -814,79 +739,134 @@
     }
 
     async function killActiveOrder(orderId) {
-      const reason = await GastroNotify.prompt("Motivo de la cancelación / matar cuenta:", "Mesa canceló / Comanda errónea", "Matar Cuenta");
-      if (!reason) return;
+      const o = cachedAccounts.find(x => x.id === orderId);
+      const reason = await GastroNotify.prompt(
+        o && o.status !== 'PENDING'
+          ? 'La cocina ya la está preparando: se registrará como merma y pedirá PIN de supervisor.\nMotivo de la cancelación:'
+          : 'Motivo de la cancelación (el inventario se regresa):',
+        '', 'Cancelar cuenta');
+      if (!reason || reason.trim().length < 3) return;
 
-      try {
-        const res = await fetch(`${API_BASE}/api/v1/pos/orders/${orderId}/cancel`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reason })
-        });
-      } catch(e) {}
-
-      // Eliminar de caché local
-      cachedAccounts = cachedAccounts.filter(o => o.id !== orderId);
-      try {
-        const local = JSON.parse(localStorage.getItem('gastro_orders') || '[]');
-        localStorage.setItem('gastro_orders', JSON.stringify(local.filter(o => o.id !== orderId)));
-      } catch(e) {}
-
-      GastroNotify.show({
-        title: "Cuenta Cancelada",
-        message: `La comanda fue eliminada y se liberó la mesa.`,
-        type: "error"
+      const send = (pin) => gfApi(`${API_BASE}/api/v1/pos/orders/${orderId}/cancel`, {
+        method: 'POST', body: pin ? { reason: reason.trim(), supervisor_pin: pin } : { reason: reason.trim() }
       });
-
-      renderActiveAccounts();
+      try {
+        try {
+          await send(null);
+        } catch (e) {
+          if (e.status !== 400 || !/PIN/i.test(e.message)) throw e;
+          const pin = await GastroNotify.pin(e.message);
+          if (!pin) return;
+          await send(pin);
+        }
+        GastroNotify.show({ title: 'Cuenta cancelada', message: `${o ? (o.machine_code || '') : ''} liberada. Cocina ya fue avisada.`, type: 'warning' });
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se pudo cancelar', message: e.message, type: 'error', icon: 'alert-triangle' });
+      }
+      loadActiveAccounts();
     }
 
     async function closeActiveOrder(orderId, table, total) {
-      const method = await GastroNotify.modal({
-        title: `Cerrar Cuenta • ${table}`,
-        message: `Monto total a cobrar: $${total.toFixed(2)}\nSelecciona la forma de pago del cliente para liquidar el ticket:`,
-        type: "order",
-        icon: "credit-card",
-        confirmText: "Cobrar Efectivo / Tarjeta",
-        cancelText: "Volver"
+      const method = await GastroNotify.choose({
+        title: `Cobrar ${table}`,
+        message: `Total a cobrar: $${total.toFixed(2)}`,
+        icon: 'credit-card',
+        options: [
+          { value: 'CASH', label: 'Efectivo', icon: 'banknote' },
+          { value: 'CARD', label: 'Tarjeta', icon: 'credit-card' }
+        ]
       });
-
       if (!method) return;
-
       try {
-        await fetch(`${API_BASE}/api/v1/pos/orders/${orderId}/close`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ payment_method: "PAGADO_SALA" })
-        });
-      } catch(e) {}
-
-      // Actualizar local
-      cachedAccounts = cachedAccounts.filter(o => o.id !== orderId);
-      try {
-        const local = JSON.parse(localStorage.getItem('gastro_orders') || '[]');
-        localStorage.setItem('gastro_orders', JSON.stringify(local.filter(o => o.id !== orderId)));
-      } catch(e) {}
-
-      GastroNotify.show({
-        title: `¡Cuenta ${table} Pagada!`,
-        message: `Monto liquidado: $${total.toFixed(2)}. Mesa liberada con éxito.`,
-        type: "success"
-      });
-
-      renderActiveAccounts();
+        await gfApi(`${API_BASE}/api/v1/pos/orders/${orderId}/close`, { method: 'POST', body: { payment_method: method } });
+        GastroNotify.show({ title: `${table} cobrada`, message: `$${total.toFixed(2)} en ${method === 'CARD' ? 'tarjeta' : 'efectivo'}. Mesa liberada.`, type: 'success' });
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se pudo cobrar', message: e.message, type: 'error', icon: 'alert-triangle' });
+      }
+      loadActiveAccounts();
     }
 
     // ==========================================
     // VALIDACIÓN DE PEDIDOS QR DE CLIENTES
+    // Los pedidos del Menú QR llegan por ntfy (canal qr-pedidos): funcionan
+    // aunque el cliente use su propio celular. El mesero valida en la mesa
+    // y solo entonces la comanda entra a cocina (evita bromas y errores).
     // ==========================================
-    function loadPendingQROrders() {
+    const QR_HANDLED_KEY = 'gastro_qr_handled';
+    const QR_TTL_MS = 6 * 60 * 60 * 1000;
+    let qrById = {};
+
+    function qrHandled() {
+      try { return JSON.parse(localStorage.getItem(QR_HANDLED_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function markQRHandled(id, action) {
+      const h = qrHandled();
+      h[id] = Date.now();
+      Object.keys(h).forEach(k => { if (Date.now() - h[k] > QR_TTL_MS) delete h[k]; });
+      localStorage.setItem(QR_HANDLED_KEY, JSON.stringify(h));
+      delete qrById[id];
       try {
-        cachedPendingQR = JSON.parse(localStorage.getItem('gastro_pending_qr_orders') || '[]');
-      } catch(e) {
-        cachedPendingQR = [];
+        const local = JSON.parse(localStorage.getItem('gastro_pending_qr_orders') || '[]');
+        localStorage.setItem('gastro_pending_qr_orders', JSON.stringify(local.filter(o => o.id !== id)));
+      } catch (e) {}
+      // Avisar a las otras tabletas de meseros que ya se atendió
+      gfNtfy('qr-pedidos', { message: JSON.stringify({ type: 'handled', id, action }) });
+    }
+
+    function ingestQRMessage(raw) {
+      let data;
+      try { data = JSON.parse(raw); } catch (e) { return false; }
+      if (!data || !data.id) return false;
+      if (data.type === 'handled') {
+        const h = qrHandled(); h[data.id] = Date.now();
+        localStorage.setItem(QR_HANDLED_KEY, JSON.stringify(h));
+        delete qrById[data.id];
+        return false;
       }
+      if (data.type !== 'order' || qrHandled()[data.id]) return false;
+      if (Date.now() - (data.createdAt || 0) > QR_TTL_MS) return false;
+      const isNew = !qrById[data.id];
+      qrById[data.id] = data;
+      return isNew;
+    }
+
+    function refreshQRList() {
+      cachedPendingQR = Object.values(qrById).sort((a, b) => a.createdAt - b.createdAt);
       renderPendingQROrders();
+    }
+
+    async function loadPendingQROrders() {
+      // Respaldo local (mismo navegador, sin internet)
+      try {
+        JSON.parse(localStorage.getItem('gastro_pending_qr_orders') || '[]')
+          .forEach(o => ingestQRMessage(JSON.stringify({ type: 'order', ...o })));
+      } catch (e) {}
+      try {
+        const cfg = window.GF_CONFIG;
+        const res = await fetch(`${cfg.ntfy}/${cfg.prefix}qr-pedidos/json?poll=1&since=6h`);
+        const text = await res.text();
+        text.split('\n').filter(Boolean).forEach(line => {
+          try { const m = JSON.parse(line); if (m.event === 'message') ingestQRMessage(m.message); } catch (e) {}
+        });
+      } catch (e) { console.warn('ntfy no disponible:', e); }
+      refreshQRList();
+    }
+
+    function connectQRStream() {
+      const cfg = window.GF_CONFIG;
+      try {
+        const es = new EventSource(`${cfg.ntfy}/${cfg.prefix}qr-pedidos/sse`);
+        es.onmessage = (ev) => {
+          let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+          if (m.event !== 'message') return;
+          const isNew = ingestQRMessage(m.message);
+          refreshQRList();
+          if (isNew) {
+            let o = null; try { o = qrById[JSON.parse(m.message).id]; } catch (e) {}
+            GastroNotify.show({ title: `Nuevo pedido QR · ${o ? o.table : ''}`, message: 'Acércate a la mesa a validarlo antes de mandarlo a cocina.', type: 'bell', duration: 6000 });
+          }
+        };
+      } catch (e) { console.warn('SSE QR no disponible', e); }
     }
 
     function renderPendingQROrders() {
@@ -897,117 +877,88 @@
       if (cachedPendingQR.length === 0) {
         container.innerHTML = `
           <div class="bg-white border border-slate-200 rounded-3xl p-10 text-center text-slate-400">
-            <i data-lucide="shield-check" class="w-10 h-10 mx-auto text-emerald-400 mb-2"></i>
-            <h4 class="font-bold text-slate-800 text-sm">Todo al Día</h4>
-            <p class="text-xs text-slate-400 mt-1">No hay autopedidos QR pendientes por validar a pie de mesa.</p>
-          </div>
-        `;
+            <i data-lucide="shield-check" class="w-10 h-10 mx-auto text-accent-500 mb-2"></i>
+            <h4 class="font-bold text-slate-800 text-sm">Todo al día</h4>
+            <p class="text-xs text-slate-500 mt-1">No hay pedidos del Menú QR esperando validación.</p>
+          </div>`;
         lucide.createIcons();
         return;
       }
 
-      container.innerHTML = '';
-      cachedPendingQR.forEach((qr, idx) => {
-        container.innerHTML += `
+      container.innerHTML = cachedPendingQR.map((qr) => {
+        const total = qr.items.reduce((s, it) => s + (parseFloat(it.price) || 0) * it.qty, 0);
+        const mins = Math.max(0, Math.round((Date.now() - qr.createdAt) / 60000));
+        return `
           <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 shadow-card">
             <div class="flex justify-between items-start gap-2 border-b border-slate-100 pb-2.5">
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="font-outfit font-black text-sm text-slate-900">${qr.table}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Menú QR Cliente</span>
+                  <span class="font-outfit font-black text-base text-slate-900">${qr.table}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Menú QR</span>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-0.5">Folio: ${qr.id} • Hace unos momentos</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Folio ${qr.id} · hace ${mins < 1 ? 'un momento' : mins + ' min'}</p>
               </div>
-              <span class="text-xs font-mono font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200">Revisión a pie de mesa</span>
+              <span class="text-sm font-mono font-black text-slate-900">$${total.toFixed(2)}</span>
             </div>
-
-            <div class="py-3 text-xs text-slate-800 space-y-1">
+            <div class="py-3 text-xs text-slate-800 space-y-1.5">
               ${qr.items.map(it => `
-                <div class="flex justify-between">
-                  <span class="font-semibold">${it.qty}x ${it.name}</span>
-                  <span class="font-mono text-slate-500">${it.notes ? `(${it.notes})` : ''} $${parseFloat((it.price || 0) * it.qty).toFixed(2)}</span>
-                </div>
-              `).join('')}
+                <div class="flex justify-between gap-3">
+                  <span><b>${it.qty}x</b> ${it.name}${it.notes ? ` <span class="italic text-slate-500">(${it.notes})</span>` : ''}</span>
+                  <span class="font-mono text-slate-500">$${((parseFloat(it.price) || 0) * it.qty).toFixed(2)}</span>
+                </div>`).join('')}
             </div>
-
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <button onclick="cancelQROrder(${idx})" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 font-bold text-xs flex items-center gap-1.5 transition">
-                <i data-lucide="x" class="w-4 h-4"></i>
-                <span>Rechazar / Bromas</span>
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+              <button onclick="cancelQROrder('${qr.id}')" class="min-h-[48px] px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="x" class="w-4 h-4"></i><span>Rechazar</span>
               </button>
-              
-              <button onclick="confirmQROrder(${idx})" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-float transition active:scale-95">
-                <i data-lucide="chef-hat" class="w-4 h-4"></i>
-                <span>Validado • Mandar a Cocina</span>
+              <button onclick="confirmQROrder('${qr.id}')" class="min-h-[48px] px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-float active:scale-95">
+                <i data-lucide="chef-hat" class="w-4 h-4"></i><span>Validado · a cocina</span>
               </button>
             </div>
-          </div>
-        `;
-      });
+          </div>`;
+      }).join('');
       lucide.createIcons();
     }
 
-    async function confirmQROrder(idx) {
-      const qr = cachedPendingQR[idx];
+    async function confirmQROrder(id) {
+      const qr = qrById[id];
       if (!qr) return;
-
-      // 1. Enviar formalmente al backend como orden confirmada para cocina
-      try {
-        const payload = {
-          machine_code: qr.table.replace('MESA ', ''),
-          notes: `Comanda QR validada por mesero: ${qr.items.map(i => i.notes).filter(Boolean).join(' | ')}`,
-          items: qr.items.map(it => ({
-            product_id: "430bb253-e7a9-429a-9cc7-21e75a188e71",
-            quantity: it.qty,
-            is_courtesy: false
-          }))
-        };
-        await fetch(`${API_BASE}/api/v1/pos/order`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      } catch(e) {}
-
-      // 2. Disparar ntfy demo-kds para encender fogones
-      try {
-        fetch(`https://ntfy.smartopsia.com/demo-kds`, {
-          method: 'POST',
-          headers: {
-            'Title': `🔥 Comanda QR CONFIRMADA (${qr.table})`,
-            'Priority': 'urgent',
-            'Tags': 'rotating_light,fire,cooking',
-            'Click': `${window.location.origin}/kds`
-          },
-          body: `${qr.items.map(i => `${i.qty}x ${i.name}`).join(', ')}\nValidado en sala por Carlos M.`
-        });
-      } catch(e) {}
-
-      // 3. Eliminar de pendientes QR
-      cachedPendingQR.splice(idx, 1);
-      localStorage.setItem('gastro_pending_qr_orders', JSON.stringify(cachedPendingQR));
-
-      GastroNotify.show({
-        title: "¡Comanda Validada!",
-        message: `${qr.table} despachada con éxito a Cocina (KDS).`,
-        type: "order"
+      const items = qr.items.map(it => {
+        const pid = it.product_id || (POS_ITEMS.find(p => p.name === it.name) || {}).id;
+        return { product_id: pid, quantity: it.qty };
       });
-
-      renderPendingQROrders();
+      if (items.some(i => !i.product_id || String(i.product_id).length < 20)) {
+        GastroNotify.modal({ title: 'Platillo no encontrado', message: 'Algún platillo del pedido ya no está en el menú. Captúralo manualmente.', type: 'error', icon: 'alert-triangle' });
+        return;
+      }
+      const notes = qr.items.filter(i => i.notes).map(i => `${i.name}: ${i.notes}`).join(' | ');
+      try {
+        const order = await gfApi(`${API_BASE}/api/v1/pos/order`, {
+          method: 'POST',
+          body: {
+            client_order_id: `QR-${qr.id}`,
+            table_label: qr.table,
+            machine_code: qr.table,
+            notes: `Pedido QR validado en mesa${notes ? ' · ' + notes : ''}`,
+            items
+          }
+        });
+        markQRHandled(id, 'validated');
+        refreshQRList();
+        GastroNotify.show({ title: `Comanda #${order.order_number} en cocina`, message: `${qr.table} validada y enviada.`, type: 'order' });
+      } catch (e) {
+        GastroNotify.modal({ title: 'No se envió a cocina', message: e.message, type: 'error', icon: 'alert-triangle' });
+      }
     }
 
-    function cancelQROrder(idx) {
-      const qr = cachedPendingQR[idx];
-      cachedPendingQR.splice(idx, 1);
-      localStorage.setItem('gastro_pending_qr_orders', JSON.stringify(cachedPendingQR));
-
-      GastroNotify.show({
-        title: "Pedido QR Descartado",
-        message: `El pedido de ${qr.table} fue cancelado sin llegar a cocina.`,
-        type: "warning"
-      });
-
-      renderPendingQROrders();
+    async function cancelQROrder(id) {
+      const qr = qrById[id];
+      if (!qr) return;
+      const ok = await GastroNotify.confirm(`¿Rechazar el pedido de ${qr.table}? No llegará a cocina.`, 'Rechazar pedido QR');
+      if (!ok) return;
+      markQRHandled(id, 'rejected');
+      refreshQRList();
+      GastroNotify.show({ title: 'Pedido QR rechazado', message: `${qr.table}: no se mandó a cocina.`, type: 'warning' });
     }
 
     // ==========================================
@@ -1042,18 +993,10 @@
       });
     }
 
-    // Escuchar nuevos pedidos QR entrantes en tiempo real
+    // Pedidos QR en vivo: ntfy (otros dispositivos) + evento local (misma computadora)
+    document.addEventListener('DOMContentLoaded', () => { loadPendingQROrders(); connectQRStream(); });
     window.addEventListener('storage', (e) => {
-      if (e.key === 'gastro_new_qr_event') {
-        loadPendingQROrders();
-        if (window.GastroNotify) {
-          GastroNotify.show({
-            title: "🛎️ Nuevo Pedido QR de Cliente",
-            message: "Hay una comanda nueva esperando validación de mesero.",
-            type: "bell"
-          });
-        }
-      }
+      if (e.key === 'gastro_new_qr_event') loadPendingQROrders();
     });
 </script>
 <script src="/frontend/gf-demo.js" defer></script>

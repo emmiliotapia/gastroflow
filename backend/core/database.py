@@ -68,6 +68,7 @@ def auto_patch_schema():
                 "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancellation_reason TEXT;",
                 "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled_by_id UUID REFERENCES users(id);",
                 "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP WITH TIME ZONE;",
+                "ALTER TABLE orders ADD COLUMN IF NOT EXISTS table_label VARCHAR(40);",
                 # Tabla products
                 "ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url VARCHAR(500);",
                 # Tabla users

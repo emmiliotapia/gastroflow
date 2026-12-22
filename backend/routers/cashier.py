@@ -25,7 +25,7 @@ from backend.models.product import Product
 from backend.models.user import User
 from backend.schemas.order import OrderRead, OrderPay, OrderCreate, OrderItemRead
 from backend.services.inventory_service import InventoryService
-from backend.services.order_rules import authorize_courtesy, business_day_range, next_folio, normalize_payment, require_supervisor
+from backend.services.order_rules import authorize_courtesy, business_day_range, location_code, next_folio, normalize_payment, require_supervisor, resolve_table_label
 from backend.websockets.kds_manager import kds_manager
 from backend.utils.n8n import trigger_order_webhook
 
@@ -35,7 +35,7 @@ router = APIRouter(prefix="/api/v1/cashier", tags=["Portal de Caja y Control de 
 def _build_cashier_order_dto(order: Order) -> OrderRead:
     """Helper para estructurar la comanda con datos de máquina y colaborador."""
     dto = OrderRead.model_validate(order)
-    dto.machine_code = order.machine.asset_code if order.machine else "000"
+    dto.machine_code = location_code(order)
     dto.created_by_name = order.created_by.full_name if order.created_by else "Cajero / Barra"
     
     dto.items = []
@@ -142,6 +142,7 @@ def create_cashier_order(
             machine_id=target_machine.id if target_machine else None,
             client_order_id=payload.client_order_id.strip() if payload.client_order_id else None,
             order_number=folio,
+            table_label=resolve_table_label(payload.table_label, payload.machine_code, bool(target_machine)),
             status=OrderStatus.PENDING,
             total_amount=Decimal("0.00"),
             notes=payload.notes,

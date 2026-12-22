@@ -192,7 +192,7 @@ def get_pos_active_orders(
 
 
 from backend.services.inventory_service import InventoryService
-from backend.services.order_rules import business_day_range, normalize_payment
+from backend.services.order_rules import business_day_range, location_code, normalize_payment
 from datetime import datetime, timezone
 
 
@@ -342,5 +342,5 @@ def get_pos_shift_report(
         "cancelled_count": len(cancelled_orders),
         "paid_count": len(paid_orders),
         "average_ticket": round(avg_ticket, 2),
-        "active_tables": sorted({(o.machine.asset_code if o.machine else "000") for o in active_orders})
+        "active_tables": sorted({location_code(o) for o in active_orders})
     }

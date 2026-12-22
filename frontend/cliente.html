@@ -21,44 +21,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              500: '#f97316',
-              600: '#ea580c',
-              700: '#c2410c'
-            },
-            accent: {
-              50: '#ecfdf5',
-              500: '#10b981',
-              600: '#059669',
-            }
-          },
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-            outfit: ['Outfit', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          boxShadow: {
-            'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02)',
-            'float': '0 20px 30px -10px rgba(249, 115, 22, 0.25)',
-          }
-        }
-      }
-    }
-  </script>
+  <script src="/frontend/gf-theme.js"></script>
 
   <style>
-    body {
-      background-color: #f8fafc;
-      color: #0f172a;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
     .scrollbar-none::-webkit-scrollbar {
       display: none;
     }
@@ -73,7 +38,7 @@
   <!-- TOP HEADER CON IDENTIFICADOR DE MESA -->
   <header class="bg-white/95 border-b border-slate-200/80 px-4 py-3 sticky top-0 z-30 backdrop-blur-md flex justify-between items-center shadow-sm">
     <div class="flex items-center gap-3">
-      <a href="index.html" class="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200 text-brand-600 flex items-center justify-center hover:bg-orange-100 transition" title="Volver al Catálogo">
+      <a href="/" aria-label="Volver al inicio" class="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200 text-brand-600 flex items-center justify-center hover:bg-orange-100 transition" title="Volver al Catálogo">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
       </a>
       <div>
@@ -547,126 +512,118 @@
       }
     }
 
+    let submittingOrder = false;
     async function submitOrderToKitchen() {
+      if (submittingOrder || clientCart.length === 0) return;
+      submittingOrder = true;
       const btn = document.getElementById('btn-submit-order');
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Enviando Comanda...</span>`;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Enviando…</span>`;
       lucide.createIcons();
 
-      const newOrderId = `ORD-${Math.floor(100 + Math.random() * 900)}`;
+      const folio = 'QR' + Date.now().toString(36).toUpperCase().slice(-5);
+      const table = `MESA ${clientTable}`;
+      const summary = clientCart.map(i => `${i.quantity}x ${i.product.name}`).join(', ');
       const orderData = {
-        id: newOrderId,
-        table: `MESA ${clientTable}`,
-        waiter: 'Pendiente Validación Mesero',
-        station: clientCart.some(i => i.product.destination_kds === 'BAR') ? 'BAR' : 'KITCHEN',
-        status: 'PENDING_CONFIRMATION', // En espera de que el mesero la autorice en el comandero
+        type: 'order',
+        id: folio,
+        table,
         createdAt: Date.now(),
         items: clientCart.map(i => ({
+          product_id: i.product.id,
           qty: i.quantity,
           name: i.product.name,
-          price: i.product.price,
+          price: parseFloat(i.product.price) || 0,
           notes: i.notes || ''
         }))
       };
 
-      // 1. Guardar en bus local de órdenes pendientes de validación
+      // 1. Respaldo local (misma computadora / sin internet)
       try {
-        const pendingOrders = JSON.parse(localStorage.getItem('gastro_pending_qr_orders') || '[]');
-        pendingOrders.unshift(orderData);
-        localStorage.setItem('gastro_pending_qr_orders', JSON.stringify(pendingOrders));
-        localStorage.setItem('gastro_new_qr_event', JSON.stringify(orderData));
+        const pending = JSON.parse(localStorage.getItem('gastro_pending_qr_orders') || '[]');
+        pending.unshift(orderData);
+        localStorage.setItem('gastro_pending_qr_orders', JSON.stringify(pending.slice(0, 30)));
+        localStorage.setItem('gastro_new_qr_event', JSON.stringify({ id: folio, t: Date.now() }));
       } catch (e) {}
 
-      // 2. Notificar inmediatamente al comandero de meseros por ntfy
-      try {
-        fetch(`https://ntfy.smartopsia.com/demo-meseros`, {
-          method: 'POST',
-          headers: {
-            'Title': `🛎️ Pedido QR pendiente en Mesa ${clientTable}`,
-            'Priority': 'urgent',
-            'Tags': 'bell,plate,waiter',
-            'Click': `${window.location.origin}/pos`
-          },
-          body: `El comensal generó el pedido #${newOrderId} (${clientCart.map(i => `${i.quantity}x ${i.product.name}`).join(', ')}).\nPor favor acércate a confirmar a la Mesa ${clientTable}.`
-        }).catch(() => null);
-      } catch (e) {}
+      // 2. Canal de pedidos QR (lo escucha el Comandero en cualquier tableta) + aviso a meseros
+      const sent = await gfNtfy('qr-pedidos', { message: JSON.stringify(orderData) });
+      gfNtfy('meseros', {
+        title: `Pedido QR por validar · ${table}`,
+        message: `${summary}\nAcércate a confirmar antes de mandarlo a cocina.`,
+        priority: 5,
+        tags: ['bell', 'plate_with_cutlery'],
+        click: `${window.location.origin}/pos`
+      });
 
-      // 3. Notificación visual moderna en pantalla
       GastroNotify.modal({
-        title: "¡Pedido Enviado al Mesero!",
-        message: `Orden #${newOrderId} registrada.\n\nPara evitar errores o cancelaciones, un mesero acudirá de inmediato a la MESA ${clientTable} a validar los platillos antes de encender fogones en cocina.`,
-        type: "order",
-        icon: "user-check",
-        confirmText: "De acuerdo"
+        title: '¡Pedido enviado!',
+        message: `Folio ${folio}.\nUn mesero llegará a tu ${table.toLowerCase()} para confirmarlo y enseguida pasa a cocina.`,
+        type: 'order',
+        icon: 'user-check',
+        confirmText: 'De acuerdo'
       });
-
-      GastroNotify.show({
-        title: `Mesa ${clientTable} • Notificación Enviada`,
-        message: "Mesero avisado para confirmar tu comanda.",
-        type: "bell",
-        duration: 5000
-      });
+      if (!sent || !sent.ok) {
+        GastroNotify.show({ title: 'Conexión débil', message: 'Si el mesero no llega en unos minutos, usa "Llamar mesero".', type: 'warning', duration: 6000 });
+      }
 
       clientCart = [];
       updateCartUI();
       closeOrderModal();
-
+      submittingOrder = false;
       btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Confirmar Pedido con Mesero</span>`;
+      btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Confirmar pedido con mesero</span>`;
       lucide.createIcons();
     }
 
-    function callWaiter() {
-      try {
-        fetch(`https://ntfy.smartopsia.com/demo-meseros`, {
-          method: 'POST',
-          headers: {
-            'Title': `🛎️ Mesa ${clientTable} solicita asistencia`,
-            'Priority': 'urgent',
-            'Tags': 'bell,waiter'
-          },
-          body: `El comensal en Mesa ${clientTable} solicita un mesero en sala.`
-        }).catch(() => null);
-      } catch (e) {}
+    let lastServiceCall = {};
+    function serviceThrottle(kind) {
+      const now = Date.now();
+      if (lastServiceCall[kind] && now - lastServiceCall[kind] < 30000) {
+        GastroNotify.show({ title: 'Ya avisamos', message: 'Tu solicitud anterior sigue en camino. Un momento, por favor.', type: 'bell' });
+        return false;
+      }
+      lastServiceCall[kind] = now;
+      return true;
+    }
 
+    function callWaiter() {
+      if (!serviceThrottle('mesero')) return;
+      gfNtfy('meseros', {
+        title: `Mesa ${clientTable} llama a un mesero`,
+        message: `El cliente de la mesa ${clientTable} solicita atención.`,
+        priority: 5,
+        tags: ['bell', 'raising_hand'],
+        click: `${window.location.origin}/pos`
+      });
       GastroNotify.modal({
-        title: "¡Mesero Notificado!",
-        message: `Hemos enviado una alerta prioritaria a los meseros de sala.\nUn compañero se acercará de inmediato a la Mesa ${clientTable}.`,
-        type: "bell",
-        icon: "bell-ring",
-        confirmText: "Gracias"
+        title: 'Mesero avisado',
+        message: `Un compañero se acercará en breve a la mesa ${clientTable}.`,
+        type: 'bell',
+        icon: 'bell-ring',
+        confirmText: 'Gracias'
       });
     }
 
     async function requestBill() {
-      try {
-        fetch(`https://ntfy.smartopsia.com/demo-meseros`, {
-          method: 'POST',
-          headers: {
-            'Title': `🧾 Mesa ${clientTable} pide la cuenta`,
-            'Priority': 'high',
-            'Tags': 'receipt,credit_card'
-          },
-          body: `El comensal en Mesa ${clientTable} ha solicitado su cuenta final.`
-        }).catch(() => null);
-      } catch (e) {}
-
-      const method = await GastroNotify.modal({
-        title: "¿Cómo deseas pagar?",
-        message: `Solicitud de cuenta generada para la Mesa ${clientTable}.\nEl mesero llevará la cuenta a tu mesa en unos momentos.`,
-        type: "order",
-        icon: "credit-card",
-        confirmText: "Efectivo / Tarjeta",
-        cancelText: "Cerrar"
+      const method = await GastroNotify.choose({
+        title: 'Pedir la cuenta',
+        message: `¿Cómo quieres pagar en la mesa ${clientTable}?`,
+        icon: 'receipt',
+        options: [
+          { value: 'Efectivo', label: 'Efectivo', icon: 'banknote' },
+          { value: 'Tarjeta', label: 'Tarjeta', icon: 'credit-card', hint: 'El mesero lleva la terminal' }
+        ]
       });
-
-      if (method) {
-        GastroNotify.show({
-          title: "Cuenta Solicitada",
-          message: `El mesero se dirige a la Mesa ${clientTable}.`,
-          type: "success"
-        });
-      }
+      if (!method || !serviceThrottle('cuenta')) return;
+      gfNtfy('meseros', {
+        title: `Mesa ${clientTable} pide la cuenta`,
+        message: `Pagará con ${method.toLowerCase()}.`,
+        priority: 4,
+        tags: ['receipt'],
+        click: `${window.location.origin}/pos`
+      });
+      GastroNotify.show({ title: 'Cuenta solicitada', message: `El mesero lleva tu cuenta (${method.toLowerCase()}).`, type: 'success' });
     }
   </script>
 <script src="/frontend/gf-demo.js" defer></script>

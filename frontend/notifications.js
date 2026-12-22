@@ -223,7 +223,7 @@
 
             ${input ? `
               <div class="w-full mt-4 text-left">
-                <input type="text" id="gf-modal-input" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm font-semibold focus:outline-none focus:border-brand-500" placeholder="${input.placeholder || ''}" value="${input.value || ''}" autofocus>
+                <input type="${input.type || 'text'}" ${input.type === 'password' ? 'inputmode="numeric" autocomplete="one-time-code" maxlength="6"' : ''} id="gf-modal-input" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm font-semibold focus:outline-none focus:border-brand-500" placeholder="${input.placeholder || ''}" value="${input.value || ''}" autofocus>
               </div>
             ` : ''}
 
@@ -315,6 +315,50 @@
     },
 
     /**
+     * PIN de supervisor (enmascarado, teclado numérico). Regresa el PIN o null.
+     */
+    pin(message = 'Ingresa el PIN de supervisor para autorizar.', title = 'Autorización de supervisor') {
+      return this.modal({
+        title, message, type: 'warning', icon: 'shield-check',
+        input: { type: 'password', placeholder: '••••' },
+        confirmText: 'Autorizar', cancelText: 'Cancelar'
+      }).then(v => (v && String(v).trim()) || null);
+    },
+
+    /**
+     * Elegir una opción: options = [{ value, label, icon, hint }]. Regresa value o null.
+     */
+    choose({ title = 'Elige una opción', message = '', icon = 'list-checks', options = [], cancelText = 'Cancelar' } = {}) {
+      return new Promise((resolve) => {
+        ensureContainers();
+        modalContainer.innerHTML = `
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-7 max-w-sm sm:max-w-md w-full shadow-2xl text-center flex flex-col items-center" id="gf-modal-card" role="dialog" aria-modal="true">
+            <div class="w-14 h-14 rounded-2xl border flex items-center justify-center mb-4 bg-brand-50 text-brand-600 border-brand-200"><i data-lucide="${icon}" class="w-7 h-7"></i></div>
+            <h4 class="text-base sm:text-lg font-outfit font-black text-slate-900 leading-snug">${title}</h4>
+            ${message ? `<p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed whitespace-pre-line">${message}</p>` : ''}
+            <div class="grid gap-2.5 w-full mt-5">
+              ${options.map((o, i) => `
+                <button type="button" data-i="${i}" class="gf-choice w-full min-h-[56px] px-4 py-3 rounded-2xl border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50 flex items-center gap-3 text-left">
+                  ${o.icon ? `<span class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><i data-lucide="${o.icon}" class="w-5 h-5 text-slate-700"></i></span>` : ''}
+                  <span class="flex-1"><span class="block text-sm font-bold text-slate-900">${o.label}</span>${o.hint ? `<span class="block text-[11px] text-slate-500">${o.hint}</span>` : ''}</span>
+                </button>`).join('')}
+            </div>
+            <button type="button" id="gf-btn-cancel" class="w-full mt-3 py-3 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">${cancelText}</button>
+          </div>`;
+        if (window.lucide) window.lucide.createIcons({ root: modalContainer });
+        modalContainer.classList.remove('opacity-0', 'pointer-events-none');
+        modalContainer.classList.add('opacity-100');
+        const done = (v) => {
+          modalContainer.classList.remove('opacity-100');
+          modalContainer.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => { modalContainer.innerHTML = ''; resolve(v); }, 150);
+        };
+        modalContainer.querySelectorAll('.gf-choice').forEach(b => b.onclick = () => done(options[+b.dataset.i].value));
+        document.getElementById('gf-btn-cancel').onclick = () => done(null);
+      });
+    },
+
+    /**
      * Reemplazo directo para window.confirm()
      */
     confirm(message, title = '¿Estás seguro?') {
@@ -327,6 +371,44 @@
         cancelText: 'Cancelar'
       });
     }
+  };
+
+  /**
+   * Llamada a la API que SÍ reporta errores: regresa el JSON o lanza Error con el mensaje del servidor.
+   * err.status trae el código HTTP (401 = PIN inválido, 400 = regla de negocio, etc.).
+   */
+  window.gfApi = async function (path, { method = 'GET', body } = {}) {
+    let res;
+    try {
+      res = await fetch(path, {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) {
+      const err = new Error('Sin conexión con el servidor. Revisa el internet e intenta de nuevo.');
+      err.status = 0;
+      throw err;
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* sin cuerpo */ }
+    if (!res.ok) {
+      let msg = data && data.detail;
+      if (Array.isArray(msg)) msg = msg.map(d => d.msg).join('. ');
+      const err = new Error(msg || `Error ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  };
+
+  /** Publica en ntfy (avisos del navegador: Menú QR). */
+  window.gfNtfy = function (channel, payload) {
+    const cfg = window.GF_CONFIG || {};
+    return fetch(cfg.ntfy || 'https://ntfy.smartopsia.com', {
+      method: 'POST',
+      body: JSON.stringify(Object.assign({ topic: (cfg.prefix || 'demo-') + channel }, payload))
+    }).catch(() => null);
   };
 
   // Reemplazar globalmente las funciones nativas para interceptar llamadas
