@@ -95,3 +95,9 @@ Decisiones de Emilio: instancia aparte (`alamexicana.smartopsia.com`, su propia 
 - Nota: el sitio actual (hecho por un tercero) está preparado para un sistema "RestaIQ" que no existe aún; datos en `/data/sitio.json` y `/data/menu-<suc>.json`.
 - Resultado: https://alamexicana.smartopsia.com (inicio, /carta, /eventos, /sucursales, /sistema). Prueba en producción: folios AME-/ANA-, precio por sucursal, cocina separada, cobros, agotado solo en una sucursal (409), corte por sucursal (CRTE-AME-/CRTE-ANA-) y rechazado en "Todas". BD regresada a limpia después.
 - Respaldo previo: `/root/backups_vault/gastroflow_20261222_alm/` (BD genérica, BD A La Mexicana limpia, base de NPM).
+
+## Fase 8: Fotos y versión celular de A La Mexicana (2026-12-22)
+- [x] 22 fotos ilustrativas de licencia libre (`frontend/brands/alamexicana/fotos/`), con créditos en el pie de página.
+- [x] Versión celular: encabezados compactos, favoritos deslizables, categoría activa a la vista y una sola barra abajo (llamar o pedido).
+- [x] Encabezado fijo en todas las páginas y "1 platillo" en singular.
+- Resultado: publicado (commit `784b034`) y probado en línea en 375 px y 1366 px: sin desbordes ni fotos rotas.
